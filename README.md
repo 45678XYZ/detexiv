@@ -12,7 +12,7 @@
 Detexiv is an open-source search engine for research papers in information retrieval and natural language processing. It starts with papers from [arXiv](https://arxiv.org) and will update itself every day.
 
 > [!NOTE]
-> Detexiv is in the planning stage. There is no public site and no code to run yet.
+> Detexiv is in early development. There is no public site yet, and search does not work yet.
 
 ## Features
 
