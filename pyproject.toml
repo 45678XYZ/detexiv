@@ -1,0 +1,32 @@
+[project]
+name = "detexiv"
+version = "0.1.0.dev0"
+description = "Search engine for research papers in information retrieval and natural language processing"
+license = "Apache-2.0"
+requires-python = ">=3.14"
+dependencies = [
+    "django>=6.1.4,<6.2",
+    "environs>=15.3.0",
+    "gunicorn>=27.0.1",
+    "opensearch-py>=3.2.0",
+    "psycopg[binary]>=3.3.11",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest]
+DJANGO_SETTINGS_MODULE = "detexiv.settings"
+testpaths = ["tests"]
+strict = true
+filterwarnings = ["error"]
+
+[tool.ruff]
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["B", "DJ", "E", "F", "I", "UP", "W"]
