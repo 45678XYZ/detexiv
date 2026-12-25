@@ -6,6 +6,11 @@ from pylatexenc import latex2text, latexwalker
 from pylatexenc.latex2text import MacroTextSpec
 from pylatexenc.macrospec import std_macro
 
+# Many abstracts have ``double'' and `single' quotes like these, even without other TeX.
+# An apostrophe within a word does not end them, and neither does an accent, as in \"o.
+SINGLE_QUOTES = re.compile(r"(?<![\w`\\])`([^\s`][^`]*?)(?<!\\)'(?!\w)")
+DOUBLE_QUOTES = re.compile(r"``\s*(.+?)\s*(?:''|(?<!\\)\")")
+
 # TeX gives these characters a meaning. Where they are plain text, a private character
 # takes their place during the conversion.
 STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$-")}
@@ -161,9 +166,9 @@ converter = make_converter()
 def clean_text(text):
     """Return the text without TeX, and whether that worked.
 
-    If it did not work, the text is the original one.
+    If it did not work, the text still contains TeX.
     """
-    original = join_lines(text)
+    original = convert_quotes(join_lines(text))
     if not re.search(r"[\\$]", original):
         return original, True
     try:
@@ -174,6 +179,11 @@ def clean_text(text):
     if count_letters(cleaned) < (1 - MAX_LOST_LETTERS) * expected:
         return original, False
     return cleaned, True
+
+
+def convert_quotes(text):
+    text = SINGLE_QUOTES.sub(r"‘\1’", text)
+    return DOUBLE_QUOTES.sub(r"“\1”", text)
 
 
 def convert(text):
