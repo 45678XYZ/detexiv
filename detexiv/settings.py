@@ -122,6 +122,15 @@ AUTH_PASSWORD_VALIDATORS = [
     ]
 ]
 
+# Logging. By default, Django only writes to the console in debug mode.
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django": {"handlers": ["console"], "level": "INFO"}},
+}
+
 # Language and time
 
 LANGUAGE_CODE = "en-us"
