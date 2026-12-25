@@ -1,0 +1,19 @@
+# A stage of its own, so that Dependabot can update the version.
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
+
+FROM python:3.14.11-slim-trixie AS build
+COPY --from=uv /uv /bin/
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+
+FROM python:3.14.11-slim-trixie
+RUN useradd --system --create-home detexiv
+WORKDIR /app
+COPY --from=build /app/.venv .venv
+COPY . .
+ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
+USER detexiv
+EXPOSE 8000
+CMD ["gunicorn", "detexiv.wsgi", "--bind=0.0.0.0:8000"]
