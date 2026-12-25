@@ -79,7 +79,8 @@ class Client:
         if since:
             parameters["from"] = since.isoformat()
         while parameters:
-            page = read_page(self.fetch({"verb": "ListRecords", **parameters}))
+            root = self.fetch({"verb": "ListRecords", **parameters})
+            page = read_page(root, can_be_empty="from" in parameters)
             yield page
             parameters = {"resumptionToken": page.token} if page.token else None
 
@@ -113,11 +114,14 @@ def get_retry_after(error):
     return int(value) if value.isdigit() else None
 
 
-def read_page(root):
-    """Turn a response into a Page."""
+def read_page(root, can_be_empty=False):
+    """Turn a response into a Page.
+
+    Only an answer about changes can be empty. Anywhere else, papers would be missing.
+    """
     content = root.find("oai:ListRecords", NAMESPACES)
     nothing_new = root.find("oai:error[@code='noRecordsMatch']", NAMESPACES)
-    if content is None and nothing_new is None:
+    if content is None and (nothing_new is None or not can_be_empty):
         raise ArxivError(ElementTree.tostring(root, encoding="unicode")[:1000])
 
     sent_at = root.findtext("oai:responseDate", None, NAMESPACES)

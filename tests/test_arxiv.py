@@ -100,15 +100,23 @@ def test_client_gives_up_after_five_more_tries(fake_arxiv):
     assert next_request - last_try >= 3
 
 
-def test_answers_can_be_empty():
-    root = ElementTree.fromstring("""
+def test_only_answers_about_changes_can_be_empty(fake_arxiv, first_answer):
+    empty = b"""
         <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
           <responseDate>2026-12-26T05:30:00Z</responseDate>
           <error code="noRecordsMatch">Nothing has changed.</error>
         </OAI-PMH>
-    """)
+    """
+    fake_arxiv(*[(200, {}, empty)] * 2, first_answer, (200, {}, empty))
+    client = arxiv.Client()
 
-    assert arxiv.read_page(root) == arxiv.Page(sent_on=date(2026, 12, 26))
+    pages = client.get_pages("cs:cs:IR", since=date(2026, 12, 24))
+    assert list(pages) == [arxiv.Page(sent_on=date(2026, 12, 26))]
+
+    with pytest.raises(arxiv.ArxivError, match="noRecordsMatch"):
+        list(client.get_pages("cs:cs:IR"))
+    with pytest.raises(arxiv.ArxivError, match="noRecordsMatch"):  # on the second page
+        list(client.get_pages("cs:cs:IR", since=date(2026, 12, 24)))
 
 
 def test_deleted_and_unreadable_records_do_not_block_others(arxiv_page):
