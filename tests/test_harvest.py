@@ -1,0 +1,70 @@
+from datetime import UTC, date, datetime
+
+import pytest
+from django.core.management import call_command
+
+from detexiv.papers.models import Paper, SourceRecord
+
+
+@pytest.mark.django_db
+def test_harvest_saves_papers(arxiv_page, capsys):
+    call_command("harvest", file=arxiv_page)
+
+    assert "40 new" in capsys.readouterr().out
+    record = SourceRecord.objects.get(source_id="1212.2477")
+    assert record.source == SourceRecord.Source.ARXIV
+    assert record.authors.startswith("Shyong (Tony) K. Lam, David M Pennock,")
+    assert record.categories == ["cs.IR", "cs.CL"]
+    assert record.comments.startswith("Appears in Proceedings")
+    assert record.doi == ""
+    assert record.modified_on == date(2012, 12, 12)
+    assert record.paper.title.startswith("1 Billion Pages")
+    assert record.paper.authors[:2] == ["Shyong K. Lam", "David M Pennock"]
+
+
+@pytest.mark.django_db
+def test_harvest_removes_tex_but_keeps_the_original(arxiv_page):
+    call_command("harvest", file=arxiv_page)
+
+    record = SourceRecord.objects.get(source_id="cs/0510020")
+    assert record.title.startswith(r"Sur le statut r\'{e}f\'{e}rentiel des entit\'{e}s")
+    assert record.paper.title.startswith("Sur le statut référentiel des entités")
+
+
+@pytest.mark.django_db
+def test_harvest_saves_the_dates_of_the_first_and_the_latest_version(arxiv_page):
+    call_command("harvest", file=arxiv_page)
+
+    paper = Paper.objects.get(records__source_id="2510.25401")
+    assert paper.first_version_at == datetime(2025, 10, 29, 11, 20, 10, tzinfo=UTC)
+    assert paper.latest_version_at == datetime(2026, 12, 19, 13, 55, 16, tzinfo=UTC)
+
+
+@pytest.mark.django_db
+def test_second_harvest_only_saves_changes(arxiv_page, tmp_path, capsys):
+    call_command("harvest", file=arxiv_page)
+    paper = Paper.objects.get(records__source_id="cs/0412098")
+    changed_page = tmp_path / "page.xml"
+    changed_page.write_text(
+        arxiv_page.read_text().replace("The Google Similarity Distance", "A New Title")
+    )
+
+    call_command("harvest", file=arxiv_page)
+    assert "40 unchanged" in capsys.readouterr().out
+
+    call_command("harvest", file=changed_page)
+    assert "Total: 1 changed, 39 unchanged" in capsys.readouterr().out
+    assert Paper.objects.count() == 40
+    paper.refresh_from_db()
+    assert paper.title == "A New Title"
+
+
+@pytest.mark.django_db
+def test_admin_site_shows_papers(admin_client, arxiv_page):
+    call_command("harvest", file=arxiv_page)
+    paper = Paper.objects.get(records__source_id="1212.2477")
+
+    papers = admin_client.get("/admin/papers/paper/", {"q": "1212.2477"})
+    assert "1 Billion Pages" in papers.text
+    details = admin_client.get(f"/admin/papers/paper/{paper.pk}/change/")
+    assert "Shyong (Tony) K. Lam" in details.text
