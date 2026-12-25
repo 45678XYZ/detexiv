@@ -70,7 +70,20 @@ TEMPLATES = [
     },
 ]
 
+# Style sheets and other static files. The development server finds them by itself. On a
+# server, WhiteNoise serves copies whose names contain a hash of the content, so that
+# browsers can keep them for good.
+
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        }
+    }
 
 # PostgreSQL and OpenSearch
 
