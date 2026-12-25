@@ -44,12 +44,12 @@ class Command(BaseCommand):
 
     def get_pages(self, sets, pages, file):
         if file:
-            yield file, arxiv.read_page(ElementTree.parse(file).getroot())[0]
+            yield file, arxiv.read_page(ElementTree.parse(file).getroot()).records
             return
         client = arxiv.Client()
         for name in sets:
-            for records in islice(client.get_pages(name), pages):
-                yield name, records
+            for page in islice(client.get_pages(name), pages):
+                yield name, page.records
 
 
 def describe(counts):

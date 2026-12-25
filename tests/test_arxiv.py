@@ -1,3 +1,4 @@
+from datetime import date
 from xml.etree import ElementTree
 
 import pytest
@@ -31,46 +32,13 @@ def test_ids_are_found_in_links_and_citations(text, arxiv_id):
     assert arxiv.find_id(text) == arxiv_id
 
 
-class FakeArxiv:
-    """Gives prepared answers, on a clock that only moves while the client sleeps."""
-
-    def __init__(self, *answers):
-        self.answers = list(answers)
-        self.requests = []
-        self.now = 100
-
-    def monotonic(self):
-        return self.now
-
-    def sleep(self, seconds):
-        self.now += seconds
-
-    def request(self, method, url, params, **kwargs):
-        self.requests.append((self.now, params))
-        response = requests.Response()
-        response.status_code, response.headers, response._content = self.answers.pop(0)
-        return response
-
-
-@pytest.fixture
-def fake_arxiv(monkeypatch):
-    def start(*answers):
-        fake = FakeArxiv(*answers)
-        monkeypatch.setattr(requests.Session, "request", fake.request)
-        monkeypatch.setattr(arxiv, "time", fake)
-        return fake
-
-    return start
-
-
-def test_client_follows_the_pages_of_a_set(fake_arxiv, arxiv_page):
-    first_page = arxiv_page.read_bytes()
-    last_page = first_page.replace(b"resumptionToken", b"somethingElse")
-    fake = fake_arxiv((200, {}, first_page), (200, {}, last_page))
+def test_client_follows_the_pages_of_a_set(fake_arxiv, first_answer, last_answer):
+    fake = fake_arxiv(first_answer, last_answer)
 
     pages = list(arxiv.Client().get_pages("cs:cs:IR"))
 
-    assert [len(records) for records in pages] == [40, 40]
+    assert [len(page.records) for page in pages] == [40, 40]
+    assert pages[0].sent_on == date(2026, 12, 24)
     (first_time, first), (second_time, second) = fake.requests
     assert first == {
         "verb": "ListRecords",
@@ -78,14 +46,35 @@ def test_client_follows_the_pages_of_a_set(fake_arxiv, arxiv_page):
         "set": "cs:cs:IR",
     }
     assert second.keys() == {"verb", "resumptionToken"}
-    assert second_time - first_time >= 3  # arXiv's limit
+    # arXiv's limit, which also counts a command that has just ended
+    assert first_time - fake.start >= 3
+    assert second_time - first_time >= 3
+
+
+def test_client_asks_for_changes_since_a_date(fake_arxiv, first_answer, last_answer):
+    fake = fake_arxiv(first_answer, last_answer)
+
+    list(arxiv.Client().get_pages("cs:cs:IR", since=date(2026, 12, 24)))
+
+    (_, first), (_, second) = fake.requests
+    assert first["from"] == "2026-12-24"
+    assert "from" not in second  # the token stands for it
 
 
 def test_client_waits_as_long_as_arxiv_asks(fake_arxiv):
     fake = fake_arxiv((503, {"Retry-After": "30"}, b""), (200, {}, b"<answer/>"))
 
     assert arxiv.Client().fetch({}).tag == "answer"
-    assert [time for time, _ in fake.requests] == [100, 130]
+    (first_time, _), (second_time, _) = fake.requests
+    assert second_time - first_time == 30
+
+
+def test_client_does_not_wait_for_hours(fake_arxiv):
+    fake = fake_arxiv((503, {"Retry-After": "86400"}, b""), (200, {}, b"<answer/>"))
+
+    with pytest.raises(requests.HTTPError):
+        arxiv.Client().fetch({})
+    assert len(fake.requests) == 1
 
 
 def test_client_repeats_requests_after_damaged_answers(fake_arxiv):
@@ -101,6 +90,34 @@ def test_client_gives_up_after_five_more_tries(fake_arxiv):
     with pytest.raises(requests.HTTPError):
         arxiv.Client().fetch({})
     assert not fake.answers
+
+
+def test_answers_can_be_empty():
+    root = ElementTree.fromstring("""
+        <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+          <responseDate>2026-12-26T05:30:00Z</responseDate>
+          <error code="noRecordsMatch">Nothing has changed.</error>
+        </OAI-PMH>
+    """)
+
+    assert arxiv.read_page(root) == arxiv.Page(sent_on=date(2026, 12, 26))
+
+
+def test_deleted_and_unreadable_records_do_not_block_others(arxiv_page):
+    root = ElementTree.parse(arxiv_page).getroot()
+    [first, second, third, *_] = root.iter(
+        "{http://www.openarchives.org/OAI/2.0/}record"
+    )
+    first[0].set("status", "deleted")
+    first.remove(first[1])
+    second.remove(second[1])
+    third[1][0].remove(third[1][0].find("{http://arxiv.org/OAI/arXivRaw/}title"))
+
+    page = arxiv.read_page(root)
+
+    assert page.deleted == ["2510.25401"]
+    assert page.unreadable == ["2610.26339", "2605.00327"]
+    assert len(page.records) == 37
 
 
 def test_answers_without_papers_are_errors():

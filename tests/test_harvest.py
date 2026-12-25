@@ -65,7 +65,7 @@ def test_second_harvest_only_saves_changes(arxiv_page, tmp_path, capsys):
 
 @pytest.mark.django_db
 def test_repeated_records_are_saved_once(arxiv_page):
-    records, _ = arxiv.read_page(ElementTree.parse(arxiv_page).getroot())
+    records = arxiv.read_page(ElementTree.parse(arxiv_page).getroot()).records
 
     counts = save_records(SourceRecord.Source.ARXIV, records + records)
 
