@@ -5,6 +5,7 @@ https://info.arxiv.org/help/oa/index.html
 """
 
 import logging
+import re
 import time
 from datetime import date
 from email.utils import parsedate_to_datetime
@@ -25,7 +26,28 @@ NAMESPACES = {
     "raw": "http://arxiv.org/OAI/arXivRaw/",
 }
 
+# An ID on its own, in a link or DOI, or in a citation: "arXiv:2510.25401v2 [cs.IR]".
+REFERENCE = re.compile(
+    r"""
+    (?: (?:https?://)? (?:\w+\.)? arxiv\.org/\w+/
+      | (?:https?://)? (?:dx\.)? doi\.org/10\.48550/arxiv\.
+      | arxiv [:\s] \s* )?
+    (?: (?P<new> \d{4}\.\d{4,5} )
+      | (?P<archive> [a-z-]+ ) (?:\.[a-z]{2})? / (?P<number> \d{7} ) )
+    (?:v\d+)? (?:\.pdf)? /? (?:[?\#].*)? (?:\s*\[.*)?
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+
 logger = logging.getLogger(__name__)
+
+
+def find_id(text):
+    """Return the ID, without a version, if the text refers to one arXiv paper."""
+    match = REFERENCE.fullmatch(text.strip())
+    if not match:
+        return None
+    return match["new"] or f"{match['archive'].lower()}/{match['number']}"
 
 
 class ArxivError(Exception):
