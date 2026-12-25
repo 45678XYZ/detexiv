@@ -1,9 +1,13 @@
 import subprocess
 import sys
 
+import pytest
 from django.conf import settings
+from opensearchpy.helpers import BulkIndexError
 
 from detexiv.search.client import connect
+from detexiv.search.index import rebuild_index
+from detexiv.search.query import search
 
 IMPORT_SEARCH_PACKAGE = """
 import importlib
@@ -37,3 +41,93 @@ def test_client_reaches_opensearch():
     version = client.info()["version"]["number"]
 
     assert version.startswith("3.")
+
+
+INDEX = "test-papers"
+
+PAPERS = {
+    "stems": {"title": "Retrieving passages", "abstract": "Short text for questions."},
+    "accents": {"title": "Naïve Bayes", "abstract": "", "authors": ["Wolfram Höpken"]},
+    "in title": {"title": "Query expansion", "abstract": "We add words."},
+    "in abstract": {"title": "More words", "abstract": "We study query expansion."},
+    "other order": {"title": "Other words", "abstract": "Expansion of a query."},
+    "stop word": {"title": "Language models", "abstract": "", "authors": ["An Yang"]},
+    "markup": {"title": "Web pages", "abstract": "The <script> tag & its uses."},
+}
+
+
+@pytest.fixture
+def find(opensearch):
+    """Search the papers above, and return the IDs of the results."""
+    rebuild_index(opensearch, INDEX, PAPERS.items())
+    return lambda query: [hit.id for hit in search(opensearch, INDEX, query).hits]
+
+
+def test_search_ignores_word_endings_and_accents(find):
+    assert find("retrieval of a passage") == ["stems"]
+    assert find("naive") == ["accents"]
+    assert find("Hopken") == ["accents"]
+    assert find("HÖPKEN'S") == ["accents"]
+
+
+def test_search_ranks_titles_higher_and_needs_only_one_word(find):
+    assert find("query expansion")[0] == "in title"
+    assert set(find("query expansion unknown")) == {
+        "in title",
+        "in abstract",
+        "other order",
+    }
+
+
+def test_search_finds_quoted_words_only_in_this_order(find):
+    assert find('"query expansion"') == ["in title", "in abstract"]
+    assert find("“query expansion” words") == ["in title", "in abstract"]
+    assert find('"query expansion') == find("query expansion")
+    assert find('"to be or not to be" retrieval') == ["stems"]
+
+
+def test_search_ignores_stop_words(find):
+    assert find("an analysis") == []
+    assert find("the") == []
+    assert find("") == []
+
+
+def test_search_highlights_matches_in_escaped_text(opensearch):
+    rebuild_index(opensearch, INDEX, PAPERS.items())
+
+    results = search(opensearch, INDEX, "script web")
+
+    assert results.total == 1
+    assert results.hits[0].passage == (
+        "The &lt;<mark>script</mark>&gt; tag &amp; its uses."
+    )
+
+
+def test_search_returns_parts_of_the_results(opensearch):
+    rebuild_index(opensearch, INDEX, PAPERS.items())
+
+    everything = search(opensearch, INDEX, "words query")
+    second = search(opensearch, INDEX, "words query", offset=1, limit=1)
+
+    assert everything.total == second.total == 3
+    assert second.hits == everything.hits[1:2]
+
+
+def test_rebuilding_replaces_the_index(opensearch):
+    assert rebuild_index(opensearch, INDEX, PAPERS.items()) == len(PAPERS)
+    [first] = opensearch.indices.get(index=INDEX)
+
+    rebuild_index(opensearch, INDEX, [("new", {"title": "New", "abstract": ""})])
+
+    [second] = opensearch.indices.get(index=f"{INDEX}.*")
+    assert first != second
+    assert search(opensearch, INDEX, "new").total == 1
+
+
+def test_failed_rebuilding_keeps_the_old_index(opensearch):
+    rebuild_index(opensearch, INDEX, PAPERS.items())
+
+    with pytest.raises(BulkIndexError):
+        rebuild_index(opensearch, INDEX, [("bad", {"unknown field": 1})])
+
+    assert search(opensearch, INDEX, "retrieval").total == 1

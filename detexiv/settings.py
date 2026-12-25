@@ -109,6 +109,7 @@ DATABASES = {
 }
 
 OPENSEARCH_URL = env.str("OPENSEARCH_URL", "http://127.0.0.1:9200")
+SEARCH_INDEX = "papers"
 
 # User accounts, only used for the admin site
 

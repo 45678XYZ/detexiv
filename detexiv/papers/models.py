@@ -25,6 +25,19 @@ class Paper(models.Model):
         self.latest_version_at = record.version_dates[-1]
         return title_is_clean and abstract_is_clean
 
+    def to_document(self):
+        """Return what the search index stores about this paper."""
+        categories = {
+            name for record in self.records.all() for name in record.categories
+        }
+        return {
+            "title": self.title,
+            "abstract": self.abstract,
+            "authors": self.authors,
+            "categories": sorted(categories),
+            "submitted_at": self.first_version_at,
+        }
+
 
 class SourceRecord(models.Model):
     """What a source such as arXiv says about a paper, unchanged.

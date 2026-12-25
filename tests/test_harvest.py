@@ -6,6 +6,7 @@ from django.core.management import call_command
 
 from detexiv.papers.harvesting import save_records
 from detexiv.papers.models import Paper, SourceRecord
+from detexiv.search.query import search
 from detexiv.sources import arxiv
 
 
@@ -69,6 +70,17 @@ def test_repeated_records_are_saved_once(arxiv_page):
     counts = save_records(SourceRecord.Source.ARXIV, records + records)
 
     assert counts == {"new": 40, "unchanged": 40}
+
+
+@pytest.mark.django_db
+def test_harvested_papers_are_searchable(arxiv_page, opensearch, settings, capsys):
+    call_command("harvest", file=arxiv_page)
+    call_command("rebuild_index")
+
+    assert "40 papers are searchable" in capsys.readouterr().out
+    results = search(opensearch, settings.SEARCH_INDEX, "google distance cilibrasi")
+    paper = Paper.objects.get(pk=results.hits[0].id)
+    assert paper.title == "The Google Similarity Distance"
 
 
 @pytest.mark.django_db
