@@ -24,8 +24,9 @@ SINGLE_QUOTES = re.compile(
 )
 
 # TeX gives these characters a meaning. Where they are plain text, a private character
-# takes their place during the conversion.
-STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$-")}
+# takes their place during the conversion. So it does for primes in formulas, which are
+# not quotes.
+STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$-'")}
 STAND_INS_BACK = {ord(stand_in): char for char, stand_in in STAND_INS.items()}
 
 # Web addresses, which must not change. Authors put a backslash before some characters.
@@ -180,11 +181,12 @@ def clean_text(text):
 
     If it did not work, the text still contains TeX.
     """
-    original = convert_quotes(join_lines(text))
-    if not re.search(r"[\\$]", original):
-        return original, True
+    text = convert_quotes(join_lines(text))
+    if not re.search(r"[\\$]", text):
+        return text, True
+    original = text.translate(STAND_INS_BACK)
     try:
-        cleaned = convert(original)
+        cleaned = convert(text)
     except Exception:  # pylatexenc raises many kinds of errors for broken TeX
         return original, False
     expected = count_letters(MARKUP.sub("", original))
@@ -194,6 +196,7 @@ def clean_text(text):
 
 
 def convert_quotes(text):
+    text = DOLLAR.sub(protect_primes, text)
     text = DOUBLE_QUOTES.sub(r"“\1”", text)
     return SINGLE_QUOTES.sub(r"‘\1’", text)
 
@@ -207,6 +210,10 @@ def convert(text):
     text = EXPONENT.sub(r"\1(\2)", text)
     text = converter.latex_to_text(text, latex_context=parser_context)
     return join_lines(text.translate(STAND_INS_BACK))
+
+
+def protect_primes(match):
+    return re.sub(r"(?<!\\)'", use_stand_in, match[0])
 
 
 def protect_address(match):
