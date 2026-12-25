@@ -11,6 +11,7 @@ dependencies = [
     "opensearch-py>=3.2.0",
     "psycopg[binary]>=3.3.11",
     "pylatexenc>=2.11",
+    "requests>=2.32",
     "whitenoise>=6.12.0",
 ]
 

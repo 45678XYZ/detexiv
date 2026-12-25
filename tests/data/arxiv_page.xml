@@ -1,0 +1,1228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Forty records from arXiv, whose metadata is available under CC0 1.0. The names of the
+     submitters are left out. -->
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" 
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-24T16:28:29Z</responseDate>
+                <request verb="ListRecords" metadataPrefix="arXivRaw" set="cs:cs:IR" from="2013-05-21">http://oaipmh.arxiv.org/oai</request>
+
+
+    <ListRecords>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2510.25401</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:DB</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2510.25401</id>
+            <version version="v1">
+                <date>Wed, 29 Oct 2025 11:20:10 GMT</date>
+                <size>1139kb</size>
+            </version>
+            <version version="v2">
+                <date>Thu, 11 Dec 2025 21:14:45 GMT</date>
+                <size>195kb</size>
+            </version>
+            <version version="v3">
+                <date>Thu, 02 Apr 2026 15:41:26 GMT</date>
+                <size>1217kb</size>
+            </version>
+            <version version="v4">
+                <date>Fri, 03 Apr 2026 02:01:12 GMT</date>
+                <size>1217kb</size>
+            </version>
+            <version version="v5">
+                <date>Sat, 11 Apr 2026 06:37:04 GMT</date>
+                <size>1217kb</size>
+            </version>
+            <version version="v6">
+                <date>Sat, 19 Dec 2026 13:55:16 GMT</date>
+                <size>1483kb</size>
+            </version>
+        <title>From Coupling to Decoupling: Rethinking Graph-Based ANNS Architecture</title>
+        <authors>Jiahao Lou, Quan Yu, Shufeng Gong, Hao Guo, Youyou Lu, Song Yu, Minghe Yu, Chuanhui Yang, Tiezheng Nie</authors>
+        <categories>cs.DB cs.IR</categories>
+            <comments>12 pages</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Existing on-disk graph-based ANNS systems typically rely on a coupled storage structure that co-locates vectors and graph topology. However, this coupled storage introduces substantial redundant I/O during index updates, since the index topology update inevitably involves redundant reading and writing high-dimensional vectors. In this paper, we propose \oursys, an on-disk graph-based dynamic ANNS system that separates the vector and graph topology, which updates index topology without involving high-dimensional vectors. Under the decoupled structure, a topology-page read typically consumes only the target node and its adjacency list, while the rest of the fetched page remains unused, leading to significant read amplification. Fortunately, we observe that this read amplification also presents an optimization opportunity. By preserving locality in the topology layout, the redundantly fetched data is likely to be accessed in subsequent search steps, effectively transforming read amplification into useful prefetching. For this, we propose two techniques, dynamic similarity-aware layout and a search algorithm that independently schedules graph expansion and topology reads, to fully exploit the search-performance opportunities created by prefetching. Experimental results demonstrate that \oursys improves update speed by 1.52--7.98$\times$ for insertions and 3.66--5.29$\times$ for deletions, while achieving better search throughput by 1.52--5.69$\times$ compared to state-of-the-art baselines.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2610.26339</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2610.26339</id>
+            <version version="v1">
+                <date>Mon, 19 Oct 2026 13:08:38 GMT</date>
+                <size>515kb</size>
+            </version>
+            <version version="v2">
+                <date>Tue, 22 Dec 2026 11:52:58 GMT</date>
+                <size>2274kb</size>
+            </version>
+        <title>Large-scale biomedical RAG: Corpus scaling, document representation, and efficiency trade-offs</title>
+        <authors>Adri\&#39;an S\&#39;anchez-Freire, Gonzalo P\&#39;erez-G\&#39;omez, Aitziber Atutxa, Ander Barrena</authors>
+        <categories>cs.CL cs.AI cs.IR</categories>
+            <comments>Accepted manuscript of the article published in Knowledge-Based Systems 358 (2027) 117518. 17 pages, 5 figures, 4 tables, plus 19 pages of supplementary material. Code: https://github.com/hitz-zentroa/biomedical-rag-scaling and https://github.com/hitz-zentroa/qa-to-mcqa</comments>
+            <journal-ref>Knowledge-Based Systems 358 (2027) 117518</journal-ref>
+            <doi>10.1016/j.knosys.2026.117518</doi>
+            <license>http://creativecommons.org/licenses/by-nc-nd/4.0/</license>
+            <abstract>Biomedical retrieval-augmented generation (RAG) systems are usually evaluated at a single corpus size, leaving open whether their conclusions hold as collections grow. We present a controlled study that progressively expands retrieval collections while retaining the relevant documents, comparing abstract, flat full-text, and hierarchical representations across retrieval, reranking, multiple-choice question answering (MCQA), latency, and storage. Advantages observed on small collections did not consistently persist at larger scales, and the benefit of reranking depended on the corpus. RAG improved three of four generator configurations on five external biomedical benchmarks, by up to 9.6 percentage points on average, and all four on an in-domain held-out test set, by 10.2-30.3 points. Abstract retrieval worked best when reference evidence was abstract-aligned, whereas full-text representations were stronger when richer evidence was needed. The hierarchical representation matched or exceeded flat full-text retrieval in most comparisons with 67% fewer indexed units and 44-56% less storage, at the cost of an additional generative preprocessing step. Corpus scale should therefore be treated as an explicit evaluation variable in biomedical RAG, and the most appropriate design for MCQA depends on evidence format, model behavior, and operational constraints.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2605.00327</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2605.00327</id>
+            <version version="v1">
+                <date>Fri, 01 May 2026 01:06:38 GMT</date>
+                <size>1487kb</size>
+            </version>
+            <version version="v2">
+                <date>Sat, 06 Jun 2026 05:54:15 GMT</date>
+                <size>3971kb</size>
+            </version>
+            <version version="v3">
+                <date>Tue, 23 Jun 2026 10:56:59 GMT</date>
+                <size>4489kb</size>
+            </version>
+            <version version="v4">
+                <date>Wed, 24 Jun 2026 13:17:39 GMT</date>
+                <size>4489kb</size>
+            </version>
+            <version version="v5">
+                <date>Mon, 21 Dec 2026 10:37:42 GMT</date>
+                <size>4489kb</size>
+            </version>
+        <title>DynamicPO: Dynamic Preference Optimization for Recommendation</title>
+        <authors>Xingyu Hu, Kai Zhang, Jiancan Wu, Shuli Wang, Chi Wang, Wenshuai Chen, Yinhua Zhu, Haitao Wang, Xingxing Wang, Xiang Wang</authors>
+        <categories>cs.IR cs.AI</categories>
+            <comments>DASFAA 2026 Best Paper Award</comments>
+            <journal-ref>Database Systems for Advanced Applications (DASFAA 2026), Lecture Notes in Computer Science, vol. 16535, pp. 372-387, Springer, Singapore, 2026</journal-ref>
+            <doi>10.1007/978-981-92-0363-5_23</doi>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>In large language model (LLM)-based recommendation systems, direct preference optimization (DPO) effectively aligns recommendations with user preferences, requiring multi-negative objective functions to leverage abundant implicit-feedback negatives and sharpen preference boundaries. However, our empirical analyses reveal a counterintuitive phenomenon, preference optimization collapse, where increasing the number of negative samples can lead to performance degradation despite a continuously decreasing training loss. We further theoretically demonstrate that this collapse arises from gradient suppression, caused by the dominance of easily discriminable negatives over boundary-critical negatives that truly define user preference boundaries. As a result, boundary-relevant signals are under-optimized, weakening the model&#39;s decision boundary. Motivated by these observations, we propose DynamicPO (Dynamic Preference Optimization), a lightweight and plug-and-play framework comprising two adaptive mechanisms: Dynamic Boundary Negative Selection, which identifies and prioritizes informative negatives near the model&#39;s decision boundary, and Dual-Margin Dynamic beta Adjustment, which calibrates optimization strength per sample according to boundary ambiguity. Extensive experiments on three public datasets show that DynamicPO effectively prevents optimization collapse and improves recommendation accuracy on multi-negative preference optimization methods, with negligible computational overhead. Our code and datasets are available at https://github.com/xingyuHuxingyu/DynamicPO.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2603.00084</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:DL</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2603.00084</id>
+            <version version="v1">
+                <date>Sat, 14 Feb 2026 23:07:28 GMT</date>
+                <size>559kb</size>
+            </version>
+            <version version="v2">
+                <date>Tue, 03 Mar 2026 07:41:40 GMT</date>
+                <size>559kb</size>
+            </version>
+            <version version="v3">
+                <date>Tue, 22 Dec 2026 03:58:37 GMT</date>
+                <size>559kb</size>
+            </version>
+        <title>DeepXiv-SDK: An Agentic Data Interface for Scientific Literature</title>
+        <authors>Hongjin Qian, Ziyi Xia, Ze Liu, Jianlyu Chen, Kun Luo, Minghao Qin, Chaofan Li, Lei Xiong, Junwei Lan, Sen Wang, Zhengyang Liang, Yingxia Shao, Defu Lian, Zheng Liu</authors>
+        <categories>cs.DL cs.AI cs.CL cs.IR</categories>
+            <comments>Project at https://github.com/DeepXiv/deepxiv_sdk</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>LLM-agents are increasingly used to accelerate the progress of scientific research. Yet a persistent bottleneck is data access: agents not only lack readily available tools for retrieval, but also have to work with unstrcutured, human-centric data on the Internet, such as HTML web-pages and PDF files, leading to excessive token consumption, limit working efficiency, and brittle evidence look-up. This gap motivates the development of \textit{an agentic data interface}, which is designed to enable agents to access and utilize scientific literature in a more effective, efficient, and cost-aware manner.
+  In this paper, we introduce DeepXiv-SDK, which offers a three-layer agentic data interface for scientific literature. 1) Data Layer, which transforms unstructured, human-centric data into normalized and structured representations in JSON format, improving data usability and enabling progressive accessibility of the data. 2) Service Layer, which presents readily available tools for data access and ad-hoc retrieval. It also enables a rich form of agent usage, including CLI, MCP, and Python SDK. 3) Application Layer, which creates a built-in agent, packaging basic tools from the service layer to support complex data access demands.
+  DeepXiv-SDK currently supports the complete ArXiv corpus, and is synchronized daily to incorporate new releases. It is designed to extend to all common open-access corpora, such as PubMed Central, bioRxiv, medRxiv, and chemRxiv. We release RESTful APIs, an open-source Python SDK, and a web demo showcasing deep search and deep research workflows. DeepXiv-SDK is free to use with registration.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.35723</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.35723</id>
+            <version version="v1">
+                <date>Mon, 16 Nov 2026 08:53:40 GMT</date>
+                <size>1347kb</size>
+            </version>
+        <title>From rules to prompts: a preliminary evaluation of a local large language model pipeline for evidence retrieval in patient-safety incident review</title>
+        <authors>Geir Thore Berge, Tor Oddbj{\o}rn Tveit</authors>
+        <categories>cs.CL cs.AI cs.IR</categories>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Evaluating patient-safety incident reports requires clinical reviewers to search electronic health records that often contain hundreds, and occasionally thousands, of free-text notes. While our earlier concept-search system relied on manually engineered vocabularies and deterministic rules that do not scale to open-ended review, this preliminary study evaluates whether a concise behavioral prompt on local open-weight language models can replace such engineering without data leaving the hospital. We developed an on-premises pipeline that converts incident reports into structured queries, retrieves candidate notes from MIMIC intensive care records via hybrid search, applies whole-document relevance filtering using an ensemble of two independently trained models, and extracts supporting evidence strictly as verbatim sentences. Across 21 incident cases (3,411 notes) evaluated against a partially verified, model-generated reference standard via stratified Horvitz-Thompson estimation, the standard configuration achieved 97.2% estimated recall (95% CI 96.7-99.1%; conservative bound 65.7%) and 44.6% precision in 8.4 minutes per case. Evaluating full documents rather than excerpts increased recall from 73.6% to 83.9%, and combining two distinct model families raised it to 97.2%, whereas note-type-specific rules cut recall by ~40 percentage points. Automated case verdicts agreed with clinician consensus in 17 of 21 cases ($\kappa = 0.39$), though the small sample limits definitive conclusions. Local open-weight models can enable high-recall, auditable evidence retrieval for open-ended review on premises, though low precision and latency remain unresolved and automated verdicts must serve as unverified suggestions under human oversight. For recurring, predefined clinical concepts, specialized rule-based and hybrid architectures remain faster, more precise, and deterministic.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.29724</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.29724</id>
+            <version version="v1">
+                <date>Thu, 17 Dec 2026 22:03:50 GMT</date>
+                <size>361kb</size>
+            </version>
+            <version version="v2">
+                <date>Tue, 22 Dec 2026 15:50:19 GMT</date>
+                <size>416kb</size>
+            </version>
+        <title>Zero-LLM Cross-Lingual Graph-Constrained MCP Dispatch: Non-Bijective Statutory Chaining, Split-Conformal Abstention, and the Linear-Readout Expressivity Dichotomy</title>
+        <authors>Madhulatha Mandarapu, Sandeep Kunkunuru (VaidhyaMegha Private Limited, India)</authors>
+        <categories>cs.CL cs.IR</categories>
+            <comments>19 pages, 6 figures, 8 tables. v2 adds Tier-2 JanSetu-4K (5,640 public records: 4,693 myScheme schemes across 37 jurisdictions, 358 BNS 2023 sections, 589 CC-BY-4.0 Supreme Court judgments; 230 15-language queries) and formalizes Sibling-Cluster Tail Collapse and Deep-Quantile Background Studentization. Code: https://github.com/samyama-ai/jansetu-graph-bharatgen-2026</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Routing queries across 22 Scheduled Languages to typed Model Context Protocol (MCP) tools exposes three failure modes: small language models incur cross-script schema drift and multi-second latency; flat vector indexes suffer cross-state welfare collisions, invert statutory supersession chains, and sever Supreme Court precedent retrieval across the 2024 Indian Penal Code to Bharatiya Nyaya Sanhita transition; and uniform or shallow-tail thresholds fail under script anisotropy and sibling saturation. We present an embedded Rust property-graph framework (JanSetu-Graph on Samyama-Graph) unifying a Five-Mode Schema-Compiled NLQ and MCP Spectrum: direct clients, bi-encoder HNSW programs (Mode 1), fixed-head and dynamic decision models (Modes 2A--2C), generative MCP or Cypher models (Modes 3--4), and hybrid $G_{\mathrm{esc}}$ cascades (Mode 5). From one embedding, Mode 1 probes HNSW indexes over tool exemplars and entity slots, resolves $1{:}N$ splits, $M{:}1$ merges, and $1{:}0$ omissions via two-way disambiguation $\mathcal{D}(\mathbf{z}, s_0)$ with reverse precedent chaining, and bounds false dispatch via locally-studentized and deep-quantile conformal calibration. Across 24 languages (Tier-1 Param-2), a 5,640-record national catalog (4,693 myScheme schemes in 37 jurisdictions, 358 BNS sections, 589 Supreme Court judgments), 31 biomedical tools, and 821 live-DB queries on 11 graphs (8.64M elements), we achieve 96.43--100.0% 24-language dispatch in 1.489 ms, 78.47% Hit@1 and 100.0% state validity (118M + graph beating 568M flat by +9.72 pp), 96.67% open-set F1 rescuing 40.82% tail collapse, and 67.76% live-DB accuracy in 23.29 ms (68.33% under 4-graph merging).</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.33820</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.33820</id>
+            <version version="v1">
+                <date>Mon, 21 Dec 2026 01:38:10 GMT</date>
+                <size>115kb</size>
+            </version>
+        <title>Beyond the Click Path: Cross-Entry Order Supervision for Conversion Rate Prediction</title>
+        <authors>Shuli Wang, Yinhua Zhu, Haitao Wang, Xingxing Wang</authors>
+        <categories>cs.IR</categories>
+            <comments>Accepted by WSDM&#39;27 short paper</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Conversion rate (CVR) prediction is a core signal for ranking and billing in industrial recommenders. Current CVR models are supervised inside the click space, yet on multi-entry platforms a click is not a prerequisite for conversion: a user may skip the exposing entry and still buy the item via search, recommendation, or a detail page. We call such an order a \emph{cross-entry order}; it reflects genuine purchase intent, but click-space losses truncate it to a negative. We propose \textsc{Ceos}, which extends supervision beyond the click space while keeping the serving score inside it. On a shared backbone, an auxiliary head trained on un-clicked exposures is coupled to the click path by a decomposition-consistency loss, so un-clicked orders become positive supervision for the first time; the head is dropped at inference, leaving serving unchanged. Offline, under an unchanged serving score on business~A (HoME), CEOS lifts pCVR AUC from $0.7812$ to $0.7874$ and cuts its calibration deviation from $2.43\%$ to $1.48\%$; a one-week online A/B test lifts revenue by 2.3--4.1\% and attributed GMV by 3.8--6.6\% across three businesses.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.37646</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:DC</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.37646</id>
+            <version version="v1">
+                <date>Tue, 22 Dec 2026 18:19:52 GMT</date>
+                <size>399kb</size>
+            </version>
+        <title>Supernova: Scaling Vector Search Evaluation to 10 Billion Vectors</title>
+        <authors>Seth Ockerman, Nathan LeRoy, Athos Georgiou, Marco Vasquez, Seth Wolfgang, Kyle Chard, Matthieu Dorier, Ian Foster, Amal Gueroudji, Robert Latham, Tanwi Mallick, Alexis Musaelyan, Brian O&#39;Grady, Song Young Oh, Robert Ross, Robert Underwood, Shivaram Venkataraman</authors>
+        <categories>cs.IR cs.DC</categories>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Vector database (VDB) benchmarks have not kept pace with the scale and complexity of modern retrieval workloads. Many lack filtered, sparse, or multi-vector retrieval; payloads and metadata; and ground-truth results for recall evaluation. Constructing more representative benchmarks, however, is challenging. Embedding generation must scale across diverse models and frameworks, while nearest-neighbor search (NN-search) must process billions of vectors that exceed the storage capacity of a single node. To address these needs, we present Supernova, an open-source toolkit for distributed embedding generation and scalable NN-search. Using Supernova, we release three benchmarks, including Qdrant-FineWeb-10B (Q-FineWeb-10B), a 50+ TiB benchmark with 10 billion dense and 10 billion sparse vectors alongside FineWeb text and metadata. Across dense, sparse, multi-vector, and filtered search, Supernova matches or exceeds existing baselines, outperforming FAISS&#39;s and cuVS&#39;s dense search by up to 2.17x and 3.65x, respectively. Furthermore, we compute exact ground truth for 120,000 dense, sparse, and filtered queries over Q-FineWeb-10B in 41.6 minutes using 20 EC2 instances for only $32.41. Together, these results establish Supernova as a practical tool for large-scale benchmark generation and a high-performance baseline for exact search across diverse retrieval workloads.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.36146</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.36146</id>
+            <version version="v1">
+                <date>Tue, 22 Dec 2026 02:32:47 GMT</date>
+                <size>508kb</size>
+            </version>
+        <title>Scale-aware Identifiers for Generative Recommendation</title>
+        <authors>Peiyao Xiao, Juan Zha, Zheng Li, Huiyuan Chen, Chaosheng Dong, Xiaoyu Lu, Kaiyi Ji, Haiyang Zhang</authors>
+        <categories>cs.IR cs.AI cs.LG</categories>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Generative recommendation predicts the next item by autoregressively generating its semantic identifier (SID), making SID construction critical to recommendation performance. Existing hierarchical SID methods commonly use residual quantization (RQ), where each level selects a codeword and directly subtracts it from the residual. This update ignores the projection magnitude along the selected codeword and can produce non-orthogonal, non-minimum-norm residuals, leading to redundant decomposition across levels. Therefore, we propose Scale-aware Residual Quantization (SRQ), which computes projection magnitudes and subtracts the selected codeword with its corresponding scale, yielding an orthogonal, minimum-norm residual. To use the continuous magnitudes for autoregressive generation, we discretize them into quantile-based magnitude tokens. Together with codeword tokens, they form Scale-aware Identifiers for Generative Recommendation (SIGER). Moreover, SIGER can be integrated into two-stage training, unified tokenizer-recommender training, and LLM-based post-training. Analysis shows that SIGER improves residual orthogonality and codebook utilization, reducing SID collision from $5.26\%$ to $2.99\%$ with codeword tokens alone and to $0.04\%$ with $128$ magnitude bins. These identifier-level improvements translate into stronger recommendation performance: SIGER improves two-stage baselines by up to $9.6\%$ Recall@5 and $9.9\%$ NDCG@5, improves over unified baselines by up to $2.4\%$ NDCG@5 on Beauty and $8.0\%$ Recall@10 on Pet, and achieves the best performance on Office in the LLM-based setting. Further ablations on 2-level and code-only variants show that SIGER encodes semantic information more compactly and demonstrate the effectiveness of scale-aware decomposition.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.37903</identifier>
+        <datestamp>2026-12-24</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.37903</id>
+            <version version="v1">
+                <date>Thu, 26 Nov 2026 04:48:15 GMT</date>
+                <size>312kb</size>
+            </version>
+        <title>PARSE: Efficient SPARQL-based Question Answering over Knowledge Graphs with Graph-Grounded Query Refinement</title>
+        <authors>Sungjun Cho, Shib Dasgupta, Bandish Parikh, Jitenkumar Rana, Jeff Svajlenko, Rashmi Gangadharaiah</authors>
+        <categories>cs.IR</categories>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Prevailing Knowledge Graph Question Answering (KGQA) methods adopt a triple-walking paradigm in which an LLM reads serialized neighbourhoods of the knowledge graph (KG) and decides where to explore next, expanding the explored subgraph over successive inference calls until it can answer. Inference cost therefore compounds with every hop, and because the answer is generated by the LLM, nothing prevents it from asserting connections that do not exist in the graph. We present PARSE (Prompt, Annotate, and Repair with Structural Evaluation), a SPARQL-based KGQA framework that replaces multi-call traversal with a single declarative query. The LLM drafts a SPARQL query from schema-grounded context; a deterministic annotator checks each triple pattern against the KG, flags the lines that fail, and retrieves alternatives that exist in the graph; and the LLM repairs the flagged lines until nothing is flagged or a fixed budget is exhausted. Because answers are the results of executing the query rather than text generated by the LLM, every answer PARSE returns is grounded in the KG by construction, while capturing the question&#39;s intent remains the LLM&#39;s responsibility. Across five Freebase and Wikidata benchmarks, PARSE outperforms Think-on-Graph with the same backbone LLMs by up to +27.8 Hit@1, while requiring $\times$3.9--6.4 fewer LLM calls and $\times$3.2--10.6 less wall-clock time. Moreover, 7B-scale models fine-tuned for PARSE outperform Think-on-Graph with a frontier-scale backbone on three of four Freebase benchmarks, suggesting that the interface between the LLM and the KG matters as much as model scale for both accuracy and grounding.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.28814</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:CL</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.28814</id>
+            <version version="v1">
+                <date>Thu, 17 Dec 2026 14:40:18 GMT</date>
+                <size>4366kb</size>
+            </version>
+            <version version="v2">
+                <date>Sun, 20 Dec 2026 11:57:54 GMT</date>
+                <size>3090kb</size>
+            </version>
+        <title>FaithProfile-Bench: Benchmarking Faithfulness in LLM-Generated Natural-Language User Profiles for Recommendation</title>
+        <authors>Xiao Chen, Xiangmeng Wang, Haitao Li, Changyi Ma, Hongzhi Yin, Qing Li</authors>
+        <categories>cs.IR cs.CL</categories>
+            <comments>Accepted by KDD 2027 Dataset and Benchmark Track</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Natural-language user profiles summarize interaction histories in LLM-based recommender systems, but their quality is typically assessed only indirectly through downstream utility, without verifying whether profile claims are supported by user histories or accurately capture the evolution of user interests. To address this gap, we present \textbf{FaithProfile-Bench}, an evidence-grounded benchmark for evaluating profile faithfulness. It includes 1,021 profiles generated by 10 LLMs across three public recommendation datasets, along with claim-level evidence annotations, binary profile-level labels, and a five-category taxonomy covering static errors and temporal distortions. Moreover, the benchmark distinguishes \textit{static descriptive faithfulness} from \textit{dynamic temporal faithfulness}, enabling fine-grained evaluation and diagnosis. Experiments show that representative faithfulness evaluators transfer poorly to this setting, particularly in detecting temporal errors. We therefore introduce \textit{Counterfactual Temporal Faithfulness (CTF)}, a new diagnostic evaluator for temporal faithfulness. CTF compares profiles generated from an original user history and its temporally reversed counterpart, grounding dynamic claims and measuring whether their behavioral ordering changes consistently under the intervention. Overall, FaithProfile-Bench provides a testbed for advancing the faithfulness of natural-language user profiles for recommendation. Our data and code are available at https://github.com/ShawnChenn/FaithProfileBench</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2610.24481</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2610.24481</id>
+            <version version="v1">
+                <date>Sat, 17 Oct 2026 05:56:40 GMT</date>
+                <size>189kb</size>
+            </version>
+            <version version="v2">
+                <date>Tue, 20 Oct 2026 19:33:37 GMT</date>
+                <size>164kb</size>
+            </version>
+            <version version="v3">
+                <date>Sat, 19 Dec 2026 21:10:10 GMT</date>
+                <size>201kb</size>
+            </version>
+        <title>DuoLM: Fast and Effective Personalized Recommendation with Language Models</title>
+        <authors>Jiang Wu, Yutong Song, Hongbo Wang, Guanghe Cao, Jeff Lei Liang</authors>
+        <categories>cs.IR</categories>
+            <comments>Jiang Wu and Yutong Song contributed equally</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Language models can make personalized recommendations from rich item content, user history, and feedback. However, evaluating many candidates with full-text inputs incurs substantial online computation and limits serving throughput. We introduce DuoLM, a framework for fast and effective personalized recommendation that integrates a compact recommendation model with an efficient serving runtime. An encoder LLM learns compact item representations for offline reuse, while a personalized ranker LLM combines them with user history and feedback for recommendation. We train both models end to end with recommendation supervision and teacher distillation. The runtime further accelerates inference through virtual token IDs for embedding access, shared history computation, and CUDA Graph replay. Benchmark results show that our framework achieves recommendation quality comparable to that of the expert teacher model. On a single H100, it delivers approximately 26,400 candidate scores per second, about $60\times$ the throughput of the teacher served with vLLM and automatic prefix caching.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.39079</identifier>
+        <datestamp>2026-12-24</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.39079</id>
+            <version version="v1">
+                <date>Wed, 23 Dec 2026 13:21:44 GMT</date>
+                <size>62kb</size>
+            </version>
+        <title>Causal Hypergraph Memory for Self-Evolving Multimodal Multilingual Agentic RAG</title>
+        <authors>Tendai Mukande, Blessed Ziyambe, Ruvimbo Maud Munetsi and Noel O&#39;Connor</authors>
+        <categories>cs.IR cs.AI cs.LG</categories>
+            <comments>6 Pages</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Multimodal multilingual Retrieval-Augmented Generation (MMRAG) seeks to retrieve relevant information across diverse modalities and languages. Most existing approaches rely on pairwise similarity and static memories, limiting their ability to capture higher-order relationships and adapt to evolving knowledge, especially for low-resource languages. To address these issues, we propose RMMMCHM, a causal hypergraph memory framework for self-evolving multimodal MMRAG. RM$^3$CHM captures higher-order relationships across entities, modalities, and languages. Experimental evaluation shows that RMMMCHM improves retrieval and generation performance compared to state-of-the-art baselines.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.34130</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.34130</id>
+            <version version="v1">
+                <date>Mon, 21 Dec 2026 06:37:08 GMT</date>
+                <size>1375kb</size>
+            </version>
+        <title>Old Histories, New Catalogs: Diagnosing Target Reachability in Dormant Recommendation</title>
+        <authors>Jiandong Ding</authors>
+        <categories>cs.IR cs.LG</categories>
+            <comments>Accepted at WSDM 2027 (Short Paper). Code: https://github.com/jdding/old-histories-new-catalogs</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Can reweighting similarity and popularity recover missed purchases after a long absence? We compare each purchased item with the full catalog on centroid similarity, density similarity, and popularity. If ten items dominate it, no strictly increasing fusion of these signals can rank it in the top ten. We call such targets blocked and the rest reachable. For shoppers returning after at least a year, 91.91-93.80% of targets are blocked across three H&amp;M windows with fixed catalogs and pre-return popularity counts. We then study 19,444 held-out September shoppers using completed-window statistics. Of 1,040 reachable targets missed with equal weights on all three signals, 203 enter the top ten under at least one of four alternatives. A single setting chosen on earlier windows yields fewer hits than equal fusion. Updating item representations raises Hit@10 by 0.737 percentage points for kNN-popularity and 0.209 for equal fusion. With pre-return counts, the 95% interval for the equal-fusion gain includes zero. Targets that stay reachable contribute most to the kNN gain, while newly reachable targets contribute most to the equal-fusion gain. Our test identifies misses that require more than a change of weights.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2604.15148</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2604.15148</id>
+            <version version="v1">
+                <date>Thu, 16 Apr 2026 15:22:47 GMT</date>
+                <size>3599kb</size>
+            </version>
+            <version version="v2">
+                <date>Mon, 21 Dec 2026 13:46:54 GMT</date>
+                <size>0kb</size>
+                    <source_type>I</source_type>
+            </version>
+        <title>IG-Search: Step-Level Information Gain Rewards for Search-Augmented Reasoning</title>
+        <authors>Zihan Liang, Yufei Ma, Ben Chen, Zhipeng Qian, Huangyu Dai, Lingtao Mao, Xuxin Zhang, Chenyi Lei, Wenwu Ou</authors>
+        <categories>cs.AI cs.CL cs.IR</categories>
+            <comments>Missing Data</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Reinforcement learning has emerged as an effective paradigm for training large language models to perform search-augmented reasoning. However, existing approaches rely on trajectory-level rewards that cannot distinguish precise search queries from vague or redundant ones within a rollout group, and collapse to a near-zero gradient signal whenever every sampled trajectory fails. In this paper, we propose IG-Search, a reinforcement learning framework that introduces a step-level reward based on Information Gain (IG). For each search step, IG measures how much the retrieved documents improve the model&#39;s confidence in the gold answer relative to a counterfactual baseline of random documents, thereby reflecting the effectiveness of the underlying search query. This signal is fed back to the corresponding search-query tokens via per-token advantage modulation in GRPO, enabling fine-grained, step-level credit assignment within a rollout. Unlike prior step-level methods that require either externally annotated intermediate supervision or shared environment states across trajectories, IG-Search derives its signals from the policy&#39;s own generation probabilities, requiring no intermediate annotations beyond standard question-answer pairs. Experiments on seven single-hop and multi-hop QA benchmarks demonstrate that IG-Search achieves an average EM of 0.430 with Qwen2.5-3B, outperforming the strongest trajectory-level baseline (MR-Search) by 1.6 points and the step-level method GiGPO by 0.9 points on average across benchmarks, with particularly pronounced gains on multi-hop reasoning tasks. Despite introducing a dense step-level signal, IG-Search adds only ~6.4% to per-step training wall-clock time over the trajectory-level baseline and leaves inference latency unchanged, while still providing a meaningful gradient signal even when every sampled trajectory answers incorrectly.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.38366</identifier>
+        <datestamp>2026-12-24</datestamp>
+            <setSpec>cs:cs:DS</setSpec>
+            <setSpec>cs:cs:DB</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.38366</id>
+            <version version="v1">
+                <date>Wed, 23 Dec 2026 05:25:38 GMT</date>
+                <size>2348kb</size>
+            </version>
+        <title>PUCS MinHash: Product-Union Consistent Sampling for Product Jaccard Similarity Estimation</title>
+        <authors>Raja Sunkara, Alima Subedi, Sankalpa Pokharel, Sai Yashwanth Rohith Sathinapalli, Oluwadamilola Durowoju, Satish Puri</authors>
+        <categories>cs.DS cs.DB cs.IR cs.LG</categories>
+            <comments>Accepted to KDD 2027 (33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining, Research Track). 13 pages, 7 figures, 13 tables</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Jaccard similarity underpins large-scale similarity search, and MinHash is its canonical locality-sensitive hashing (LSH) family. For real-valued vectors, existing MinHash methods target the weighted Jaccard similarity ($J_{wt}$), which uses element-wise minimum and maximum. We study a different measure, the Product Jaccard index ($J_{prod}$), which replaces the minimum with a product and the maximum with a probabilistic sum. $J_{prod}$ arises wherever fractional values behave as independent occurrence probabilities: it is the ratio of the expected intersection to the expected union of independently sampled realizations, the expected overlap of rasterized shapes placed at random within grid cells, and the coefficient underlying the soft Jaccard objective used in image segmentation. Yet no MinHash scheme estimates $J_{prod}$: standard weighted MinHash converges to $J_{wt}$, not $J_{prod}$. We introduce Product-Union Consistent Sampling (PUCS), the first MinHash-style sketch for $J_{prod}$. PUCS models each vector element as an independent Poisson race whose arrivals are thinned by the element&#39;s magnitude, so that two objects collide exactly when their earliest retained arrival coincides. We prove that PUCS satisfies the exact collision identity $\Pr[h(A)=h(B)] = J_{prod}(A,B)$ for all distinct $A, B \in [0,1]^d$, while identical inputs always collide. PUCS recovers classical MinHash on binary inputs, and we show that $1 - J_{prod}$ satisfies the triangle inequality. Across geospatial polygon vectors and cheminformatics fingerprints, PUCS yields low-error estimates of $J_{prod}$. For geospatial vectors, it attains a target accuracy at shorter signature lengths than existing weighted MinHash baselines. Integrated into a filter-and-refine LSH system, PUCS enables accurate, scalable approximate nearest-neighbor search, with higher recall than FAISS-LSH on shape-similarity queries.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2601.08611</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:CV</setSpec>
+            <setSpec>cs:cs:MM</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2601.08611</id>
+            <version version="v1">
+                <date>Tue, 13 Jan 2026 14:56:40 GMT</date>
+                <size>11371kb</size>
+            </version>
+            <version version="v2">
+                <date>Thu, 30 Apr 2026 14:20:16 GMT</date>
+                <size>14319kb</size>
+            </version>
+            <version version="v3">
+                <date>Mon, 21 Dec 2026 20:39:17 GMT</date>
+                <size>14319kb</size>
+            </version>
+        <title>VeriTaS: The First Dynamic Benchmark for Multimodal Automated Fact-Checking</title>
+        <authors>Mark Rothermel, Marcus Kornmann, Marcus Rohrbach, Anna Rohrbach</authors>
+        <categories>cs.IR cs.AI cs.CV cs.MM</categories>
+            <comments>ACL 2026 Best Resource Paper Award. v3: Updated metadata only</comments>
+            <journal-ref>Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics (ACL 2026)</journal-ref>
+            <doi>10.18653/v1/2026.acl-long.1948</doi>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>The growing scale of online misinformation urgently demands Automated Fact-Checking (AFC). Existing benchmarks for evaluating AFC systems, however, are largely limited in terms of task scope, modalities, domain, language diversity, realism, or coverage of misinformation types. Critically, they are static, thus subject to data leakage as their claims enter the pretraining corpora of LLMs. As a result, benchmark performance no longer reliably reflects the actual ability to verify claims. We introduce Verified Theses and Statements (VeriTaS), the first dynamic benchmark for multimodal AFC, designed to remain robust under ongoing large-scale pretraining of foundation models. VeriTaS currently comprises 25,000 real-world claims from 104 professional fact-checking organizations across 54 languages, covering textual and audiovisual content. Claims are added quarterly via a fully automated seven-stage pipeline that normalizes claim formulation, retrieves original media, and maps heterogeneous expert verdicts to a novel, standardized, and disentangled scoring scheme with textual justifications. Through human evaluation, we demonstrate that the automated annotations closely match human judgments. We commit to updating VeriTaS in the future, establishing a leakage-resistant benchmark, supporting meaningful AFC evaluation in the era of rapidly evolving foundation models. The code and data are publicly available under https://veritas.mai.informatik.tu-darmstadt.de .</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2609.38861</identifier>
+        <datestamp>2026-12-23</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:DL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2609.38861</id>
+            <version version="v1">
+                <date>Wed, 30 Sep 2026 03:17:27 GMT</date>
+                <size>101kb</size>
+            </version>
+        <title>TRACE: Target-Aware Retrieval, Attributed Evidence, and Contract-Constrained Extraction for LitTraceQA</title>
+        <authors>Sachin Gupta, Divya Godara</authors>
+        <categories>cs.CL cs.DL cs.IR</categories>
+            <comments>8 pages, 3 figures, 3 tables. Accepted at the 1st Workshop on Grounding Language Models: Learning Faithfully and Efficiently (GroundLM 2026), co-located with EMNLP 2026</comments>
+            <journal-ref>Proceedings of GroundLM 2026, Association for Computational Linguistics, pp. 1179-1186 (2026)</journal-ref>
+            <doi>10.18653/2026.groundlm-1.86</doi>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Finding a relevant paper is not the same as producing a verifiable answer from it. LitTraceQA requires canonical paper identifiers, exact evidence at the page or object level, and typed answers that match the evaluator. We call the separation between source access and scorer-visible correctness the grounding contract gap. TRACE - Target-Aware Retrieval, Attributed Evidence, and Contract-Constrained Extraction - addresses this gap with target-grouped retrieval, independent typed evidence localization, multimodal table extraction, schema-driven table construction, and fail-closed validation. It indexes 27,487 papers through passage, object, alias, citation, and dense representations while retaining the question target behind each signal. For tables, TRACE predicts the observation unit before extracting values and assembles rows with evaluator-compatible key normalization. Our audited selected clean-track artifact scores 0.760613 on the official 71-question test set, including 0.9728 paper F1, 0.6847 evidence F1, 0.9800 multiple-choice accuracy, 0.5423 table-row F1, and 0.3508 macro cell accuracy. On 11 public-development table records, a clean baseline and coordinate-aware visual fill obtain row F1 of 0.291 and 0.411, respectively; this diagnostic comparison includes fallback outputs and is not an official-test claim. Remaining errors chiefly concern locator, observation-unit, row-key, and source-value identity.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2612.32148</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2612.32148</id>
+            <version version="v1">
+                <date>Sat, 19 Dec 2026 13:35:03 GMT</date>
+                <size>53kb</size>
+            </version>
+        <title>ANCHOR Your Data: Grounded Synthetic Supervision with Unique Support for End-to-End Retrieval-Augmented Generation</title>
+        <authors>Fabian Karl (1), Florian Matthes (1) ((1) Technical University of Munich)</authors>
+        <categories>cs.CL cs.IR</categories>
+            <comments>22 pages, 2 figures, 4 tables. Code and data: https://github.com/FKarl/anchor</comments>
+            <acm-class>H.3.3; I.2.7</acm-class>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Synthetic training data for retrieval-augmented generation (RAG) is usually accepted once the passage it was written from answers the generated question, and nothing checks whether that passage&#39;s neighbors in the corpus answer it just as well. When they do, the retriever is pushed to separate passages that are equally relevant, and the generator can learn to answer from plausibility instead of evidence, a failure that surfaces only once it meets the near misses a real retriever returns. We introduce ANCHOR, which instead makes unique support the acceptance criterion, requiring that an answer follows from the positive passage and from none of its neighbors. The pipeline mines hard negatives before anything is generated, shows them to the LLM while it writes the question, and keeps an instance only if a validator confirms that requirement. Each accepted tuple (q, a, d+, D-) trains the retriever and the generator on the same contrast, so the passage the retriever is trained to rank first is the one the generator learns to answer from, and the passages below it are the ones it learns to ignore. On three domain-specific benchmarks (PubMedQA, BioASQ, and TechQA), generators trained on ANCHOR data from unlabeled corpora outperform or achieve comparable accuracy to generators trained on human-written answers end-to-end without human training labels. Controlled context analyses trace the largest gains to confounder robustness. Natural Questions is an open-domain control where base models already start near ceiling. The same tuples fine-tune dense retrievers entirely on synthetic data, improving zero-shot retrieval across most encoder-dataset pairs and matching or outperforming human supervision on several encoders.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2605.22511</identifier>
+        <datestamp>2026-12-22</datestamp>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>2605.22511</id>
+            <version version="v1">
+                <date>Thu, 21 May 2026 14:00:57 GMT</date>
+                <size>137kb</size>
+            </version>
+            <version version="v2">
+                <date>Tue, 26 May 2026 13:56:53 GMT</date>
+                <size>138kb</size>
+            </version>
+            <version version="v3">
+                <date>Wed, 25 Nov 2026 07:07:54 GMT</date>
+                <size>251kb</size>
+            </version>
+            <version version="v4">
+                <date>Mon, 21 Dec 2026 13:48:09 GMT</date>
+                <size>0kb</size>
+                    <source_type>I</source_type>
+            </version>
+        <title>Search-E1: Self-Distillation Drives Self-Evolution in Search-Augmented Reasoning</title>
+        <authors>Zihan Liang, Yufei Ma, Ben Chen</authors>
+        <categories>cs.AI cs.CL cs.IR</categories>
+            <comments>missing data</comments>
+            <license>http://creativecommons.org/licenses/by/4.0/</license>
+            <abstract>Outcome based reinforcement learning provides a simple and effective recipe for training search augmented reasoning agents. Recent work seeks further improvements through stronger external teachers, auxiliary process supervision, specialized reward shaping, and increasingly elaborate training pipelines. This raises a natural question: can agents continue improving by learning from their own successful experience? We present Search-E1, a simple self evolution framework that alternates vanilla GRPO with on policy self distillation (OPSD). After each GRPO round, Search-E1 mines sibling trajectories generated by the policy itself and exposes the search skeleton of an efficient successful trajectory, that is, the sequence of queries it issued, as privileged context. A token level forward KL objective then aligns the policy under its standard inference context with its own distribution under this privileged context. In this way, the policy converts contrasts among its own rollouts into dense token level supervision without an external teacher, auxiliary reward model, or annotation beyond reference answers. On seven single hop and multi hop QA benchmarks, Search-E1 reaches an average Exact Match of 0.440 with Qwen2.5-3B and 0.482 with Qwen2.5-7B, the highest seven-benchmark averages in our comparison. These results show that alternating outcome based exploration with self distillation provides a simple and effective path to iterative improvement in search augmented reasoning</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:0806.4921</identifier>
+        <datestamp>2008-12-18</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>0806.4921</id>
+            <version version="v1">
+                <date>Mon, 30 Jun 2008 15:25:30 GMT</date>
+                <size>1226kb</size>
+            </version>
+        <title>Interpr\&#39;etation vague des contraintes structurelles pour la RI dans des corpus de documents XML - \&#39;Evaluation d&#39;une m\&#39;ethode approch\&#39;ee de RI structur\&#39;ee</title>
+        <authors>Eugen Popovici (VALORIA), Gilbas M\&#39;enier (VALORIA), Pierre-Fran\c{c}ois Marteau (VALORIA)</authors>
+        <categories>cs.IR</categories>
+            <comments>26 pages, ISBN 978-2-7462-1969-4</comments>
+            <journal-ref>Document num\&#39;erique 10, 1 (2007) 63--88</journal-ref>
+            <doi>10.3166/dn.10.63-88</doi>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>  We propose specific data structures designed to the indexing and retrieval of information elements in heterogeneous XML data bases. The indexing scheme is well suited to the management of various contextual searches, expressed either at a structural level or at an information content level. The approximate search mechanisms are based on a modified Levenshtein editing distance and information fusion heuristics. The implementation described highlights the mixing of structured information presented as field/value instances and free text elements. The retrieval performances of the proposed approach are evaluated within the INEX 2005 evaluation campaign. The evaluation results rank the proposed approach among the best evaluated XML IR systems for the VVCAS task.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:cs/0703033</identifier>
+        <datestamp>2008-12-28</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>cs/0703033</id>
+            <version version="v1">
+                <date>Wed, 07 Mar 2007 19:54:33 GMT</date>
+                <size>193kb</size>
+            </version>
+            <version version="v2">
+                <date>Mon, 07 May 2007 18:01:02 GMT</date>
+                <size>166kb</size>
+            </version>
+            <version version="v3">
+                <date>Tue, 21 Aug 2007 09:58:52 GMT</date>
+                <size>347kb</size>
+            </version>
+            <version version="v4">
+                <date>Mon, 25 Feb 2008 15:43:59 GMT</date>
+                <size>296kb</size>
+            </version>
+            <version version="v5">
+                <date>Tue, 04 Mar 2008 07:39:36 GMT</date>
+                <size>306kb</size>
+            </version>
+        <title>Time Warp Edit Distance with Stiffness Adjustment for Time Series Matching</title>
+        <authors>Pierre-Fran\c{c}ois Marteau (VALORIA)</authors>
+        <categories>cs.IR</categories>
+            <acm-class>I.5</acm-class>
+            <journal-ref>IEEE Transaction on Pattern Analysis and Machine Intelligence 31, 2 (2009) 306-318</journal-ref>
+            <doi>10.1109/TPAMI.2008.76</doi>
+            <abstract>  In a way similar to the string-to-string correction problem we address time series similarity in the light of a time-series-to-time-series-correction problem for which the similarity between two time series is measured as the minimum cost sequence of &#34;edit operations&#34; needed to transform one time series into another. To define the &#34;edit operations&#34; we use the paradigm of a graphical editing process and end up with a dynamic programming algorithm that we call Time Warp Edit Distance (TWED). TWED is slightly different in form from Dynamic Time Warping, Longest Common Subsequence or Edit Distance with Real Penalty algorithms. In particular, it highlights a parameter which drives a kind of stiffness of the elastic measure along the time axis. We show that the similarity provided by TWED is a metric potentially useful in time series retrieval applications since it could benefit from the triangular inequality property to speed up the retrieval process while tuning the parameters of the elastic measure. In that context, a lower bound is derived to relate the matching of time series into down sampled representation spaces to the matching into the original space. Empiric quality of the TWED distance is evaluated on a simple classification task. Compared to Edit Distance, Dynamic Time Warping, Longest Common Subsequnce and Edit Distance with Real Penalty, TWED has proven to be quite effective on the considered experimental task.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1009.2913</identifier>
+        <datestamp>2011-04-18</datestamp>
+            <setSpec>physics:physics:soc-ph</setSpec>
+            <setSpec>physics:cond-mat:dis-nn</setSpec>
+            <setSpec>physics:cond-mat:stat-mech</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1009.2913</id>
+            <version version="v1">
+                <date>Wed, 15 Sep 2010 13:09:17 GMT</date>
+                <size>2872kb</size>
+                    <source_type>D</source_type>
+            </version>
+            <version version="v2">
+                <date>Sun, 26 Sep 2010 22:34:35 GMT</date>
+                <size>2872kb</size>
+                    <source_type>D</source_type>
+            </version>
+            <version version="v3">
+                <date>Fri, 15 Apr 2011 17:02:11 GMT</date>
+                <size>6509kb</size>
+                    <source_type>D</source_type>
+            </version>
+        <title>Information filtering in complex weighted networks</title>
+        <authors>Filippo Radicchi, Jos\&#39;e J. Ramasco, Santo Fortunato</authors>
+        <categories>physics.soc-ph cond-mat.dis-nn cond-mat.stat-mech cs.IR</categories>
+            <comments>9 pages, 7 figures, 1 Table. The GloSS filter is implemented in a freely downloadable software (http://filrad.homelinux.org/resources)</comments>
+            <journal-ref>Phys. Rev. E 83, 046101 (2011)</journal-ref>
+            <doi>10.1103/PhysRevE.83.046101</doi>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Many systems in nature, society and technology can be described as networks, where the vertices are the system&#39;s elements and edges between vertices indicate the interactions between the corresponding elements. Edges may be weighted if the interaction strength is measurable. However, the full network information is often redundant because tools and techniques from network analysis do not work or become very inefficient if the network is too dense and some weights may just reflect measurement errors, and shall be discarded. Moreover, since weight distributions in many complex weighted networks are broad, most of the weight is concentrated among a small fraction of all edges. It is then crucial to properly detect relevant edges. Simple thresholding would leave only the largest weights, disrupting the multiscale structure of the system, which is at the basis of the structure of complex networks, and ought to be kept. In this paper we propose a weight filtering technique based on a global null model (GloSS filter), keeping both the weight distribution and the full topological structure of the network. The method correctly quantifies the statistical significance of weights assigned independently to the edges from a given distribution. Applications to real networks reveal that the GloSS filter is indeed able to identify relevantconnections between vertices.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1110.4123</identifier>
+        <datestamp>2012-05-29</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>physics:physics:soc-ph</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1110.4123</id>
+            <version version="v1">
+                <date>Tue, 18 Oct 2011 20:54:21 GMT</date>
+                <size>279kb</size>
+                    <source_type>D</source_type>
+            </version>
+            <version version="v2">
+                <date>Tue, 22 Nov 2011 10:19:34 GMT</date>
+                <size>1164kb</size>
+                    <source_type>D</source_type>
+            </version>
+            <version version="v3">
+                <date>Wed, 18 Apr 2012 12:29:23 GMT</date>
+                <size>1168kb</size>
+                    <source_type>D</source_type>
+            </version>
+            <version version="v4">
+                <date>Sun, 27 May 2012 14:55:40 GMT</date>
+                <size>1168kb</size>
+                    <source_type>D</source_type>
+            </version>
+        <title>Positive words carry less information than negative words</title>
+        <authors>David Garcia, Antonios Garas, and Frank Schweitzer</authors>
+        <categories>cs.CL cs.IR physics.soc-ph</categories>
+            <comments>16 pages, 3 figures, 3 tables</comments>
+            <journal-ref>EPJ Data Science 2012, 1:3</journal-ref>
+            <doi>10.1140/epjds3</doi>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>We show that the frequency of word use is not only determined by the word length \cite{Zipf1935} and the average information content \cite{Piantadosi2011}, but also by its emotional content. We have analyzed three established lexica of affective word usage in English, German, and Spanish, to verify that these lexica have a neutral, unbiased, emotional content. Taking into account the frequency of word usage, we find that words with a positive emotional content are more frequently used. This lends support to Pollyanna hypothesis \cite{Boucher1969} that there should be a positive bias in human expression. We also find that negative words contain more information than positive words, as the informativeness of a word increases uniformly with its valence decrease. Our findings support earlier conjectures about (i) the relation between word frequency and information content, and (ii) the impact of positive emotions on communication and social links.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1212.5442</identifier>
+        <datestamp>2012-12-24</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1212.5442</id>
+            <version version="v1">
+                <date>Fri, 21 Dec 2012 14:00:23 GMT</date>
+                <size>1261kb</size>
+            </version>
+        <title>\&#39;Etude compar\&#39;ee de quatre logiciels de gestion de r\&#39;ef\&#39;erences bibliographiques libres ou gratuits</title>
+        <authors>G\&#39;erald Kembellec, Claire Scopsi (DICEN CNAM)</authors>
+        <categories>cs.IR</categories>
+            <comments>11 pages</comments>
+            <journal-ref>Documentation et Bibliotheques 58, 4 (2012) 187-197</journal-ref>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>This article is the result of the analysis of various bibliographic reference management tools, especially those that are free. The use of editorial tools by bibliographic editors has evolved rapidly since 2007. But, until recently, free software has fallen short when it comes to ergonomics or use. The functional and technical panorama offered by free software is the result of the comparison of JabRef, Mendeley Desktop, BibDesk and Zotero software undertaken in January 2012 by two research professors affiliated with the Institut national fran\c{c}ais des techniques de la documentation (INTD).</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:cs/0407065</identifier>
+        <datestamp>2005-09-17</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>cs/0407065</id>
+            <version version="v1">
+                <date>Thu, 29 Jul 2004 19:46:01 GMT</date>
+                <size>12kb</size>
+            </version>
+        <title>Word Sense Disambiguation by Web Mining for Word Co-occurrence Probabilities</title>
+        <authors>Peter D. Turney (National Research Council of Canada)</authors>
+        <categories>cs.CL cs.IR cs.LG</categories>
+            <comments>related work available at http://purl.org/peter.turney/</comments>
+            <acm-class>H.3.1; H.3.3; I.2.6; I.2.7; J.5</acm-class>
+            <journal-ref>Proceedings of the Third International Workshop on the Evaluation of Systems for the Semantic Analysis of Text (SENSEVAL-3), (2004), Barcelona, Spain, 239-242</journal-ref>
+            <abstract>  This paper describes the National Research Council (NRC) Word Sense Disambiguation (WSD) system, as applied to the English Lexical Sample (ELS) task in Senseval-3. The NRC system approaches WSD as a classical supervised machine learning problem, using familiar tools such as the Weka machine learning software and Brill&#39;s rule-based part-of-speech tagger. Head words are represented as feature vectors with several hundred features. Approximately half of the features are syntactic and the other half are semantic. The main novelty in the system is the method for generating the semantic features, based on word \hbox{co-occurrence} probabilities. The probabilities are estimated using the Waterloo MultiText System with a corpus of about one terabyte of unlabeled text, collected by a web crawler.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:nlin/0409013</identifier>
+        <datestamp>2005-09-17</datestamp>
+            <setSpec>physics:nlin:AO</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>nlin/0409013</id>
+            <version version="v1">
+                <date>Mon, 06 Sep 2004 14:48:40 GMT</date>
+                <size>61kb</size>
+            </version>
+            <version version="v2">
+                <date>Tue, 07 Sep 2004 07:59:06 GMT</date>
+                <size>61kb</size>
+            </version>
+        <title>Epistemic communities: description and hierarchic categorization</title>
+        <authors>Camille Roth (CREA), Paul Bourgine (CREA)</authors>
+        <categories>nlin.AO cs.IR</categories>
+            <comments>(v2: some typos corrected in sec. 3.2)</comments>
+            <journal-ref>Mathematical Population Studies 12(2) (2005) 107-130</journal-ref>
+            <doi>10.1080/08898480590931404</doi>
+            <abstract>  Social scientists have shown an increasing interest in understanding the structure of knowledge communities, and particularly the organization of &#34;epistemic communities&#34;, that is groups of agents sharing common knowledge concerns. However, most existing approaches are based only on either social relationships or semantic similarity, while there has been roughly no attempt to link social and semantic aspects. In this paper, we introduce a formal framework addressing this issue and propose a method based on Galois lattices (or concept lattices) for categorizing epistemic communities in an automated and hierarchically structured fashion. Suggesting that our process allows us to rebuild a whole community structure and taxonomy, and notably fields and subfields gathering a certain proportion of agents, we eventually apply it to empirical data to exhibit these alleged structural properties, and successfully compare our results with categories spontaneously given by domain experts.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:cs/0510020</identifier>
+        <datestamp>2006-12-14</datestamp>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>cs/0510020</id>
+            <version version="v1">
+                <date>Fri, 07 Oct 2005 17:39:40 GMT</date>
+                <size>174kb</size>
+            </version>
+        <title>Sur le statut r\&#39;{e}f\&#39;{e}rentiel des entit\&#39;{e}s nomm\&#39;{e}es</title>
+        <authors>Thierry Poibeau (LIPN)</authors>
+        <categories>cs.AI cs.IR</categories>
+            <comments>11 pages</comments>
+            <journal-ref>Conf\&#39;{e}rence Traitement Automatique des Langues 2005, France (2005)</journal-ref>
+            <abstract>  We show in this paper that, on the one hand, named entities can be designated using different denominations and that, on the second hand, names denoting named entities are polysemous. The analysis cannot be limited to reference resolution but should take into account naming strategies, which are mainly based on two linguistic operations: synecdoche and metonymy. Lastly, we present a model that explicitly represents the different denominations in discourse, unifying the way to represent linguistic knowledge and world knowledge.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:cs/0603056</identifier>
+        <datestamp>2007-03-13</datestamp>
+            <setSpec>cs:cs:DL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>math:math:HO</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>cs/0603056</id>
+            <version version="v1">
+                <date>Tue, 14 Mar 2006 19:36:24 GMT</date>
+                <size>143kb</size>
+            </version>
+            <version version="v2">
+                <date>Wed, 15 Mar 2006 21:08:20 GMT</date>
+                <size>143kb</size>
+            </version>
+            <version version="v3">
+                <date>Mon, 20 Mar 2006 17:34:40 GMT</date>
+                <size>144kb</size>
+            </version>
+            <version version="v4">
+                <date>Tue, 02 May 2006 19:28:01 GMT</date>
+                <size>248kb</size>
+            </version>
+            <version version="v5">
+                <date>Tue, 06 Feb 2007 14:52:28 GMT</date>
+                <size>330kb</size>
+            </version>
+        <title>Does the arXiv lead to higher citations and reduced publisher downloads for mathematics articles?</title>
+        <authors>Philip M. Davis and Michael J. Fromerth</authors>
+        <categories>cs.DL cs.IR math.HO</categories>
+            <comments>Last updated May 02, 2006</comments>
+            <journal-ref>Scientometrics Vol. 71, No. 2. (May, 2007)</journal-ref>
+            <doi>10.1007/s11192-007-1661-8</doi>
+            <abstract>  An analysis of 2,765 articles published in four math journals from 1997 to 2005 indicate that articles deposited in the arXiv received 35% more citations on average than non-deposited articles (an advantage of about 1.1 citations per article), and that this difference was most pronounced for highly-cited articles. Open Access, Early View, and Quality Differential were examined as three non-exclusive postulates for explaining the citation advantage. There was little support for a universal Open Access explanation, and no empirical support for Early View. There was some inferential support for a Quality Differential brought about by more highly-citable articles being deposited in the arXiv. In spite of their citation advantage, arXiv-deposited articles received 23% fewer downloads from the publisher&#39;s website (about 10 fewer downloads per article) in all but the most recent two years after publication. The data suggest that arXiv and the publisher&#39;s website may be fulfilling distinct functional needs of the reader.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:0706.1179</identifier>
+        <datestamp>2007-06-11</datestamp>
+            <setSpec>cs:cs:OH</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>0706.1179</id>
+            <version version="v1">
+                <date>Fri, 08 Jun 2007 13:09:13 GMT</date>
+                <size>624kb</size>
+            </version>
+        <title>Collaborative product and process model: Multiple Viewpoints approach</title>
+        <authors>Hichem Geryville (LIESP), Abdelaziz Bouras (LIESP), Yacine Ouzrout (LIESP), Nikolaos Sapidis</authors>
+        <categories>cs.OH cs.IR</categories>
+            <comments>391-398</comments>
+            <journal-ref>Innovative Products and Services through Collaborative Networks (2006) 542</journal-ref>
+            <doi>10.1000/ISBN0-85358-228-9</doi>
+            <abstract>  The design and development of complex products invariably involves many actors who have different points of view on the problem they are addressing, the product being developed, and the process by which it is being developed. The actors&#39; viewpoints approach was designed to provide an organisational framework in which these different perspectives or points of views, and their relationships, could be explicitly gathered and formatted (by actor activity&#39;s focus). The approach acknowledges the inevitability of multiple interpretation of product information as different views, promotes gathering of actors&#39; interests, and encourages retrieved adequate information while providing support for integration through PLM and/or SCM collaboration. In this paper, we present our multiple viewpoints approach, and we illustrate it by an industrial example on cyclone vessel product.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:cs/0412098</identifier>
+        <datestamp>2007-06-13</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:AI</setSpec>
+            <setSpec>cs:cs:DB</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>cs/0412098</id>
+            <version version="v1">
+                <date>Tue, 21 Dec 2004 16:05:36 GMT</date>
+                <size>126kb</size>
+                    <source_type>S</source_type>
+            </version>
+            <version version="v2">
+                <date>Tue, 15 Mar 2005 16:53:43 GMT</date>
+                <size>58kb</size>
+            </version>
+            <version version="v3">
+                <date>Wed, 30 May 2007 17:23:04 GMT</date>
+                <size>98kb</size>
+            </version>
+        <title>The Google Similarity Distance</title>
+        <authors>Rudi Cilibrasi (CWI), Paul M. B. Vitanyi (CWI, University of Amsterdam)</authors>
+        <categories>cs.CL cs.AI cs.DB cs.IR cs.LG</categories>
+            <comments>15 pages, 10 figures; changed some text/figures/notation/part of theorem. Incorporated referees comments. This is the final published version up to some minor changes in the galley proofs</comments>
+            <acm-class>I.2.4; I.2.7</acm-class>
+            <journal-ref>R.L. Cilibrasi, P.M.B. Vitanyi, The Google Similarity Distance, IEEE Trans. Knowledge and Data Engineering, 19:3(2007), 370-383</journal-ref>
+            <abstract>  Words and phrases acquire meaning from the way they are used in society, from their relative semantics to other words and phrases. For computers the equivalent of `society&#39; is `database,&#39; and the equivalent of `use&#39; is `way to search the database.&#39; We present a new theory of similarity between words and phrases based on information distance and Kolmogorov complexity. To fix thoughts we use the world-wide-web as database, and Google as search engine. The method is also applicable to other search engines and databases. This theory is then applied to construct a method to automatically extract similarity, the Google similarity distance, of words and phrases from the world-wide-web using Google page counts. The world-wide-web is the largest database on earth, and the context information entered by millions of independent users averages out to provide automatic semantics of useful quality. We give applications in hierarchical clustering, classification, and language translation. We give examples to distinguish between colors and numbers, cluster names of paintings by 17th century Dutch masters and names of books by English novelists, the ability to understand emergencies, and primes, and we demonstrate the ability to do a simple automatic English-Spanish translation. Finally, we use the WordNet database as an objective baseline against which to judge the performance of our method. We conduct a massive randomized trial in binary classification using support vector machines to learn categories based on our Google distance, resulting in an a mean agreement of 87% with the expert crafted WordNet categories.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:nlin/0611054</identifier>
+        <datestamp>2008-09-07</datestamp>
+            <setSpec>physics:nlin:AO</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>physics:physics:soc-ph</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>nlin/0611054</id>
+            <version version="v1">
+                <date>Tue, 28 Nov 2006 16:06:34 GMT</date>
+                <size>189kb</size>
+            </version>
+            <version version="v2">
+                <date>Thu, 24 May 2007 10:08:26 GMT</date>
+                <size>179kb</size>
+            </version>
+            <version version="v3">
+                <date>Tue, 18 Sep 2007 17:24:17 GMT</date>
+                <size>154kb</size>
+            </version>
+        <title>A Model of a Trust-based Recommendation System on a Social Network</title>
+        <authors>Frank E. Walter, Stefano Battiston, Frank Schweitzer</authors>
+        <categories>nlin.AO cs.IR physics.soc-ph</categories>
+            <comments>v3 revised as compared to v2 (figures updated, clarifications). Accepted for publication in J. Autonomous Agents and Multi-Agent Systems (2007)</comments>
+            <journal-ref>Journal of Autonomous Agents and Multi-Agent Systems, vol. 16, no. 1 (2008), pp. 57-74</journal-ref>
+            <doi>10.1007/s10458-007-9021-x</doi>
+            <abstract>  In this paper, we present a model of a trust-based recommendation system on a social network. The idea of the model is that agents use their social network to reach information and their trust relationships to filter it. We investigate how the dynamics of trust among agents affect the performance of the system by comparing it to a frequency-based recommendation system. Furthermore, we identify the impact of network density, preference heterogeneity among agents, and knowledge sparseness to be crucial factors for the performance of the system. The system self-organises in a state with performance near to the optimum; the performance on the global level is an emergent property of the system, achieved without explicit coordination from the local interactions of agents.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1110.3089</identifier>
+        <datestamp>2011-10-17</datestamp>
+            <setSpec>cs:cs:CL</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:SI</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1110.3089</id>
+            <version version="v1">
+                <date>Thu, 13 Oct 2011 23:15:44 GMT</date>
+                <size>254kb</size>
+            </version>
+        <title>OMG U got flu? Analysis of shared health messages for bio-surveillance</title>
+        <authors>Nigel Collier, Nguyen Truong Son, Ngoc Mai Nguyen</authors>
+        <categories>cs.CL cs.IR cs.SI</categories>
+            <acm-class>I.2.7; I.5.2; I.5.4; I.6.4</acm-class>
+            <journal-ref>Journal of Biomedical Semantics 2011, 2(Suppl 5):S9</journal-ref>
+            <doi>10.1186/2041-1480-2-S5-S9</doi>
+            <license>http://creativecommons.org/licenses/by/3.0/</license>
+            <abstract>Background: Micro-blogging services such as Twitter offer the potential to crowdsource epidemics in real-time. However, Twitter posts (&#39;tweets&#39;) are often ambiguous and reactive to media trends. In order to ground user messages in epidemic response we focused on tracking reports of self-protective behaviour such as avoiding public gatherings or increased sanitation as the basis for further risk analysis. Results: We created guidelines for tagging self protective behaviour based on Jones and Salath\&#39;e (2009)&#39;s behaviour response survey. Applying the guidelines to a corpus of 5283 Twitter messages related to influenza like illness showed a high level of inter-annotator agreement (kappa 0.86). We employed supervised learning using unigrams, bigrams and regular expressions as features with two supervised classifiers (SVM and Naive Bayes) to classify tweets into 4 self-reported protective behaviour categories plus a self-reported diagnosis. In addition to classification performance we report moderately strong Spearman&#39;s Rho correlation by comparing classifier output against WHO/NREVSS laboratory data for A(H1N1) in the USA during the 2009-2010 influenza season. Conclusions: The study adds to evidence supporting a high degree of correlation between pre-diagnostic social media signals and diagnostic influenza case data, pointing the way towards low cost sensor networks. We believe that the signals we have modelled may be applicable to a wide range of diseases.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1006.3514</identifier>
+        <datestamp>2010-06-18</datestamp>
+            <setSpec>cs:cs:DB</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1006.3514</id>
+            <version version="v1">
+                <date>Thu, 17 Jun 2010 16:51:51 GMT</date>
+                <size>597kb</size>
+            </version>
+        <title>Similarity Search and Locality Sensitive Hashing using TCAMs</title>
+        <authors>Rajendra Shinde, Ashish Goel, Pankaj Gupta, Debojyoti Dutta</authors>
+        <categories>cs.DB cs.IR</categories>
+            <comments>11 pages, in SIGMOD 2010</comments>
+            <acm-class>H.3.1</acm-class>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Similarity search methods are widely used as kernels in various machine learning applications. Nearest neighbor search (NNS) algorithms are often used to retrieve similar entries, given a query. While there exist efficient techniques for exact query lookup using hashing, similarity search using exact nearest neighbors is known to be a hard problem and in high dimensions, best known solutions offer little improvement over a linear scan. Fast solutions to the approximate NNS problem include Locality Sensitive Hashing (LSH) based techniques, which need storage polynomial in $n$ with exponent greater than $1$, and query time sublinear, but still polynomial in $n$, where $n$ is the size of the database. In this work we present a new technique of solving the approximate NNS problem in Euclidean space using a Ternary Content Addressable Memory (TCAM), which needs near linear space and has O(1) query time. In fact, this method also works around the best known lower bounds in the cell probe model for the query time using a data structure near linear in the size of the data base. TCAMs are high performance associative memories widely used in networking applications such as access control lists. A TCAM can query for a bit vector within a database of ternary vectors, where every bit position represents $0$, $1$ or $*$. The $*$ is a wild card representing either a $0$ or a $1$. We leverage TCAMs to design a variant of LSH, called Ternary Locality Sensitive Hashing (TLSH) wherein we hash database entries represented by vectors in the Euclidean space into $\{0,1,*\}$. By using the added functionality of a TLSH scheme with respect to the $*$ character, we solve an instance of the approximate nearest neighbor problem with 1 TCAM access and storage nearly linear in the size of the database. We believe that this work can open new avenues in very high speed data mining.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:0708.3259</identifier>
+        <datestamp>2007-08-27</datestamp>
+            <setSpec>cs:cs:DS</setSpec>
+            <setSpec>cs:cs:DB</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>0708.3259</id>
+            <version version="v1">
+                <date>Thu, 23 Aug 2007 22:23:04 GMT</date>
+                <size>17kb</size>
+            </version>
+        <title>Fast evaluation of union-intersection expressions</title>
+        <authors>Philip Bille, Anna Pagh, Rasmus Pagh</authors>
+        <categories>cs.DS cs.DB cs.IR</categories>
+            <abstract>  We show how to represent sets in a linear space data structure such that expressions involving unions and intersections of sets can be computed in a worst-case efficient way. This problem has applications in e.g. information retrieval and database systems. We mainly consider the RAM model of computation, and sets of machine words, but also state our results in the I/O model. On a RAM with word size $w$, a special case of our result is that the intersection of $m$ (preprocessed) sets, containing $n$ elements in total, can be computed in expected time $O(n (\log w)^2 / w + km)$, where $k$ is the number of elements in the intersection. If the first of the two terms dominates, this is a factor $w^{1-o(1)}$ faster than the standard solution of merging sorted lists. We show a cell probe lower bound of time $\Omega(n/(w m \log m)+ (1-\tfrac{\log k}{w}) k)$, meaning that our upper bound is nearly optimal for small $m$. Our algorithm uses a novel combination of approximate set representations and word-level parallelism.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1207.6379</identifier>
+        <datestamp>2012-07-27</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:LG</setSpec>
+            <setSpec>stat:stat:ML</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1207.6379</id>
+            <version version="v1">
+                <date>Thu, 26 Jul 2012 19:27:03 GMT</date>
+                <size>63kb</size>
+            </version>
+        <title>Identifying Users From Their Rating Patterns</title>
+        <authors>Jos\&#39;e Bento, Nadia Fawaz, Andrea Montanari, Stratis Ioannidis</authors>
+        <categories>cs.IR cs.LG stat.ML</categories>
+            <comments>Winner of the 2011 Challenge on Context-Aware Movie Recommendation (RecSys 2011 - CAMRa2011)</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>This paper reports on our analysis of the 2011 CAMRa Challenge dataset (Track 2) for context-aware movie recommendation systems. The train dataset comprises 4,536,891 ratings provided by 171,670 users on 23,974$ movies, as well as the household groupings of a subset of the users. The test dataset comprises 5,450 ratings for which the user label is missing, but the household label is provided. The challenge required to identify the user labels for the ratings in the test set. Our main finding is that temporal information (time labels of the ratings) is significantly more useful for achieving this objective than the user preferences (the actual ratings). Using a model that leverages on this fact, we are able to identify users within a known household with an accuracy of approximately 96% (i.e. misclassification rate around 4%).</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1212.2477</identifier>
+        <datestamp>2012-12-12</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+            <setSpec>cs:cs:CL</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1212.2477</id>
+            <version version="v1">
+                <date>Fri, 19 Oct 2012 15:06:15 GMT</date>
+                <size>384kb</size>
+            </version>
+        <title>1 Billion Pages = 1 Million Dollars? Mining the Web to Play &#34;Who Wants to be a Millionaire?&#34;</title>
+        <authors>Shyong (Tony) K. Lam, David M Pennock, Dan Cosley, Steve Lawrence</authors>
+        <categories>cs.IR cs.CL</categories>
+            <comments>Appears in Proceedings of the Nineteenth Conference on Uncertainty in Artificial Intelligence (UAI2003)</comments>
+            <report-no>UAI-P-2003-PG-337-345</report-no>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>We exploit the redundancy and volume of information on the web to build a     computerized player for the ABC TV game show &#39;Who Wants To Be A Millionaire?&#39;     The player consists of a question-answering module and a decision-making     module. The question-answering module utilizes question transformation     techniques, natural language parsing, multiple information retrieval     algorithms, and multiple search engines; results are combined in the spirit of     ensemble learning using an adaptive weighting scheme. Empirically, the system     correctly answers about 75% of questions from the Millionaire CD-ROM, 3rd     edition - general-interest trivia questions often about popular culture and     common knowledge. The decision-making module chooses from allowable actions in     the game in order to maximize expected risk-adjusted winnings, where the     estimated probability of answering correctly is a function of past performance     and confidence in in correctly answering the current question. When given a six     question head start (i.e., when starting from the $2,000 level), we find that     the system performs about as well on average as humans starting at the     beginning. Our system demonstrates the potential of simple but well-chosen     techniques for mining answers from unstructured information such as the web.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1110.4844</identifier>
+        <datestamp>2011-10-24</datestamp>
+            <setSpec>cs:cs:SI</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1110.4844</id>
+            <version version="v1">
+                <date>Fri, 21 Oct 2011 17:15:48 GMT</date>
+                <size>536kb</size>
+            </version>
+        <title>Analyzing Answers in Threaded Discussions using a Role-Based Information Network</title>
+        <authors>Jeon-Hyung Kang and Jihie Kim</authors>
+        <categories>cs.SI cs.IR</categories>
+            <comments>The Third IEEE International Conference on Social Computing (SocialCom2011)</comments>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Online discussion boards are an important medium for collaboration. The goal of our work is to understand how messages and individual discussants contribute to Q&amp;A discussions. We present a novel network model for capturing in-formation roles of messages and discussants, and show how we identify useful answers to the initial question. We first classify information seeking or information providing roles of messages, such as question, answer or acknowledgement. We also identify user intent in the discussion as an information seeker or a provider. We capture such role information within a reply-to discussion network, and identify messages that answer seeker questions and how answeres are acknowledged. Message influences are analyzed using B-centrality measures. User influences across different threads are combined with message influences. We use the combined score in identifying the most useful answer in the thread. The resulting ranks correlate with human provided ranks with an MRR score of 0.67.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1003.2458</identifier>
+        <datestamp>2010-03-15</datestamp>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1003.2458</id>
+            <version version="v1">
+                <date>Fri, 12 Mar 2010 01:26:25 GMT</date>
+                <size>436kb</size>
+            </version>
+        <title>Revisiting the Examination Hypothesis with Query Specific Position Bias</title>
+        <authors>Sreenivas Gollapudi and Rina Panigrahy</authors>
+        <categories>cs.IR</categories>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Click through rates (CTR) offer useful user feedback that can be used to infer the relevance of search results for queries. However it is not very meaningful to look at the raw click through rate of a search result because the likelihood of a result being clicked depends not only on its relevance but also the position in which it is displayed. One model of the browsing behavior, the {\em Examination Hypothesis} \cite{RDR07,Craswell08,DP08}, states that each position has a certain probability of being examined and is then clicked based on the relevance of the search snippets. This is based on eye tracking studies \cite{Claypool01, GJG04} which suggest that users are less likely to view results in lower positions. Such a position dependent variation in the probability of examining a document is referred to as {\em position bias}. Our main observation in this study is that the position bias tends to differ with the kind of information the user is looking for.  This makes the position bias {\em query specific}. In this study, we present a model for analyzing a query specific position bias from the click data and use these biases to derive position independent relevance values of search results. Our model is based on the assumption that for a given query, the positional click through rate of a document is proportional to the product of its relevance and a {\em query specific} position bias. We compare our model with the vanilla examination hypothesis model (EH) on a set of queries obtained from search logs of a commercial search engine.  We also compare it with the User Browsing Model (UBM) \cite{DP08} which extends the cascade model of Craswell et al\cite{Craswell08} by incorporating multiple clicks in a query session.  We show that the our model, although much simpler to implement, consistently outperforms both EH and UBM on well-used measures such as relative error and cross entropy.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1301.3488</identifier>
+        <datestamp>2013-01-16</datestamp>
+            <setSpec>cs:cs:DS</setSpec>
+            <setSpec>cs:cs:DM</setSpec>
+            <setSpec>cs:cs:IR</setSpec>
+    </header>
+
+            <metadata>
+                        <arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://arxiv.org/OAI/arXivRaw/ https://oaipmh.arxiv.org/OAI/arXivRaw.xsd">
+        <id>1301.3488</id>
+            <version version="v1">
+                <date>Tue, 15 Jan 2013 20:59:43 GMT</date>
+                <size>47kb</size>
+                    <source_type>D</source_type>
+            </version>
+        <title>Various improvements to text fingerprinting</title>
+        <authors>Djamal Belazzougui, Roman Kolpakov, Mathieu Raffinot</authors>
+        <categories>cs.DS cs.DM cs.IR</categories>
+            <license>http://arxiv.org/licenses/nonexclusive-distrib/1.0/</license>
+            <abstract>Let s = s_1 .. s_n be a text (or sequence) on a finite alphabet \Sigma of size \sigma. A fingerprint in s is the set of distinct characters appearing in one of its substrings. The problem considered here is to compute the set {\cal F} of all fingerprints of all substrings of s in order to answer efficiently certain questions on this set. A substring s_i .. s_j is a maximal location for a fingerprint f in F (denoted by &lt;i,j&gt;) if the alphabet of s_i .. s_j is f and s_{i-1}, s_{j+1}, if defined, are not in f. The set of maximal locations ins is {\cal L} (it is easy to see that |{\cal L}| \leq n \sigma). Two maximal locations &lt;i,j&gt; and &lt;k,l&gt; such that s_i .. s_j = s_k .. s_l are named {\em copies}, and the quotient set of {\cal L} according to the copy relation is denoted by {\cal L}_C. We present new exact and approximate efficient algorithms and data structures for the following three problems: (1) to compute {\cal F}; (2) given f as a set of distinct characters in \Sigma, to answer if f represents a fingerprint in {\cal F}; (3) given f, to find all maximal locations of f in s.</abstract>
+    </arXivRaw>
+
+            </metadata>
+        </record>
+
+
+                    <resumptionToken expirationDate='2026-12-25T00:00:00Z'>verb%3DListRecords%26metadataPrefix%3DarXivRaw%26set%3Dcs%253Acs%253AIR%26from%3D2013-05-21%26skip%3D0</resumptionToken>
+
+    </ListRecords>
+</OAI-PMH>
