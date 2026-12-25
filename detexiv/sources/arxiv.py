@@ -1,0 +1,111 @@
+"""Read paper metadata from arXiv.
+
+arXiv offers it through OAI-PMH, a protocol for copying whole catalogs:
+https://info.arxiv.org/help/oa/index.html
+"""
+
+import logging
+import time
+import xml.etree.ElementTree as ElementTree
+from datetime import date
+from email.utils import parsedate_to_datetime
+
+import requests
+
+URL = "https://oaipmh.arxiv.org/oai"
+SETS = ["cs:cs:IR", "cs:cs:CL"]
+
+# arXiv allows one request every three seconds, over a single connection:
+# https://info.arxiv.org/help/api/tou.html
+SECONDS_BETWEEN_REQUESTS = 3
+PAUSES_AFTER_ERRORS = [5, 10, 20, 40, 80]
+
+NAMESPACES = {
+    "oai": "http://www.openarchives.org/OAI/2.0/",
+    "raw": "http://arxiv.org/OAI/arXivRaw/",
+}
+
+logger = logging.getLogger(__name__)
+
+
+class ArxivError(Exception):
+    """arXiv understood the request but refused it."""
+
+
+class Client:
+    def __init__(self):
+        self.session = requests.Session()
+        self.next_request_at = 0
+
+    def get_pages(self, set_name):
+        """Yield all records of a set, in lists of up to 1,300."""
+        parameters = {"metadataPrefix": "arXivRaw", "set": set_name}
+        while parameters:
+            response = self.fetch({"verb": "ListRecords", **parameters})
+            records, token = read_page(response)
+            yield records
+            parameters = {"resumptionToken": token} if token else None
+
+    def fetch(self, parameters):
+        """Send a request, and repeat it up to five times if it fails."""
+        for pause in [*PAUSES_AFTER_ERRORS, None]:
+            time.sleep(max(0, self.next_request_at - time.monotonic()))
+            try:
+                response = self.session.get(URL, params=parameters, timeout=60)
+                response.raise_for_status()
+            except requests.RequestException as error:
+                if pause is None:
+                    raise
+                pause = max(SECONDS_BETWEEN_REQUESTS, get_retry_after(error) or pause)
+                logger.warning("Trying again in %s seconds: %s", pause, error)
+                self.next_request_at = time.monotonic() + pause
+            else:
+                self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
+                return response.content
+
+
+def get_retry_after(error):
+    """Return the number of seconds that arXiv asks to wait, if it does."""
+    if error.response is None:
+        return None
+    value = error.response.headers.get("Retry-After", "")
+    return int(value) if value.isdigit() else None
+
+
+def read_page(xml):
+    """Return the records in a response, and the token that leads to the next page."""
+    root = ElementTree.fromstring(xml)
+    error = root.find("oai:error", NAMESPACES)
+    if error is not None:
+        raise ArxivError(f"{error.get('code')}: {error.text}")
+    records = [
+        read_record(record)
+        for record in root.iterfind("oai:ListRecords/oai:record", NAMESPACES)
+        if record.find("oai:header", NAMESPACES).get("status") != "deleted"
+    ]
+    token = root.findtext("oai:ListRecords/oai:resumptionToken", None, NAMESPACES)
+    return records, token
+
+
+def read_record(record):
+    """Return a record as a dictionary with fields of SourceRecord."""
+    metadata = record.find("oai:metadata/raw:arXivRaw", NAMESPACES)
+
+    def text(name):
+        return metadata.findtext(f"raw:{name}", "", NAMESPACES).strip()
+
+    dates = metadata.iterfind("raw:version/raw:date", NAMESPACES)
+    modified_on = record.findtext("oai:header/oai:datestamp", None, NAMESPACES)
+    return {
+        "source_id": text("id"),
+        "title": text("title"),
+        "abstract": text("abstract"),
+        "authors": text("authors"),
+        "categories": text("categories").split(),
+        "version_dates": [parsedate_to_datetime(date.text) for date in dates],
+        "comments": text("comments"),
+        "journal_ref": text("journal-ref"),
+        "doi": text("doi"),
+        "license": text("license"),
+        "modified_on": date.fromisoformat(modified_on),
+    }
