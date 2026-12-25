@@ -5,7 +5,11 @@
 #     cp .env.example .env
 #     docker compose up
 #
-#   and open http://127.0.0.1:8000.
+#   and open http://127.0.0.1:8000. This copies 1,300 papers from arXiv and makes them
+#   searchable:
+#
+#     docker compose exec web python manage.py harvest --set cs:cs:IR --pages 1
+#     docker compose exec web python manage.py rebuild_index
 #
 # - Server: compose.prod.yaml, because .env names it there. See .env.example.
 
