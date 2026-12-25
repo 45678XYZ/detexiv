@@ -260,3 +260,20 @@ def test_admin_site_shows_papers(admin_client, papers):
     assert "1 Billion Pages" in list_page.text
     details = admin_client.get(f"/admin/papers/paper/{paper.pk}/change/")
     assert "Shyong (Tony) K. Lam" in details.text
+
+
+def test_admin_site_shows_runs(admin_client):
+    run = HarvestRun.objects.create(
+        source=SourceRecord.Source.ARXIV,
+        set_name="cs:cs:IR",
+        status=HarvestRun.Status.FAILED,
+        error="Down for maintenance",
+        new=3,
+        with_tex_left=1,
+    )
+
+    list_page = admin_client.get("/admin/papers/harvestrun/")
+    assert "cs:cs:IR" in list_page.text
+    assert "3 new, 1 with TeX left" in list_page.text
+    details = admin_client.get(f"/admin/papers/harvestrun/{run.pk}/change/")
+    assert "Down for maintenance" in details.text
