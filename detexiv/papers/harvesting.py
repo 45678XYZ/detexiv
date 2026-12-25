@@ -21,6 +21,7 @@ def save_records(source, records):
         record = stored.get(fields["source_id"])
         if record is None:
             record = SourceRecord(source=source, paper=Paper())
+            stored[fields["source_id"]] = record
             counts["new"] += 1
         elif all(getattr(record, name) == value for name, value in fields.items()):
             counts["unchanged"] += 1

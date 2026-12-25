@@ -1,9 +1,12 @@
 from datetime import UTC, date, datetime
+from xml.etree import ElementTree
 
 import pytest
 from django.core.management import call_command
 
+from detexiv.papers.harvesting import save_records
 from detexiv.papers.models import Paper, SourceRecord
+from detexiv.sources import arxiv
 
 
 @pytest.mark.django_db
@@ -57,6 +60,15 @@ def test_second_harvest_only_saves_changes(arxiv_page, tmp_path, capsys):
     assert Paper.objects.count() == 40
     paper.refresh_from_db()
     assert paper.title == "A New Title"
+
+
+@pytest.mark.django_db
+def test_repeated_records_are_saved_once(arxiv_page):
+    records, _ = arxiv.read_page(ElementTree.parse(arxiv_page).getroot())
+
+    counts = save_records(SourceRecord.Source.ARXIV, records + records)
+
+    assert counts == {"new": 40, "unchanged": 40}
 
 
 @pytest.mark.django_db
