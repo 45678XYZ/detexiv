@@ -136,6 +136,13 @@ def test_deleted_and_unreadable_records_do_not_block_others(arxiv_page):
     assert len(page.records) == 37
 
 
+def test_pages_without_any_readable_record_are_errors(arxiv_page):
+    text = arxiv_page.read_text().replace("OAI/arXivRaw/", "OAI/arXivNew/")
+
+    with pytest.raises(arxiv.ArxivError, match="2510.25401"):
+        arxiv.read_page(ElementTree.fromstring(text))
+
+
 def test_answers_without_papers_are_errors():
     root = ElementTree.fromstring("<html><body>Down for maintenance</body></html>")
 

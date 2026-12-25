@@ -141,6 +141,8 @@ def read_page(root, can_be_empty=False):
         except Exception:  # one odd record must not block all others
             logger.exception("Cannot read the record of %s", arxiv_id)
             page.unreadable.append(arxiv_id)
+    if page.unreadable and not page.records:  # arXiv has probably changed the format
+        raise ArxivError(f"Cannot read any record, such as {page.unreadable[0]}.")
     return page
 
 
