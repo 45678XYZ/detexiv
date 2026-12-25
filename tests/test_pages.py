@@ -106,6 +106,14 @@ def test_arxiv_ids_lead_to_the_paper(client, papers, query):
     assert response.headers["Location"] == "/arxiv/cs/0412098"
 
 
+def test_deleted_papers_leave_the_results_before_the_index_changes(client, index):
+    address = "/search?q=google+similarity"
+    assert "The Google Similarity Distance" in client.get(address).text
+
+    SourceRecord.objects.filter(source_id="cs/0412098").update(deleted_at=now())
+    assert "The Google Similarity Distance" not in client.get(address).text
+
+
 def test_search_page_without_opensearch(client, settings, caplog):
     settings.OPENSEARCH_URL = "http://127.0.0.1:9"
 

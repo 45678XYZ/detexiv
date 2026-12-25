@@ -52,7 +52,8 @@ def search_papers(request):
         # There are fewer results than when somebody saved this address.
         return redirect(reverse("search", query={"q": query}))
 
-    papers = Paper.objects.prefetch_related("records")
+    # The index can still have papers that were deleted a moment ago.
+    papers = Paper.objects.filter(records__deleted_at=None).prefetch_related("records")
     papers = papers.in_bulk([int(hit.id) for hit in found.hits])
     pages = min(-(-found.total // PAGE_SIZE), MAX_PAGES)
     context = {
