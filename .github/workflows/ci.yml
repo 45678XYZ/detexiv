@@ -57,5 +57,11 @@ jobs:
       - run: docker compose up --detach --wait
       - run: curl --fail --insecure --retry 5 --retry-all-errors https://detexiv.localhost/
       - run: curl --fail --insecure https://detexiv.localhost/health
+      - name: Load saved papers, search for one, and open it
+        run: |
+          docker compose exec -T web python manage.py harvest --file /dev/stdin < tests/data/arxiv_page.xml
+          docker compose exec -T web python manage.py rebuild_index
+          curl --fail --insecure --retry 3 'https://detexiv.localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
+          curl --fail --insecure https://detexiv.localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
       - run: docker compose logs
         if: failure()
