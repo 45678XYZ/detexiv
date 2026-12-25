@@ -33,7 +33,11 @@ def search(
             "query": {
                 "bool": {
                     "must": match(query, "most_fields"),
-                    "filter": [match(text, "phrase") for text in PHRASE.findall(query)],
+                    "filter": [
+                        # Ignore phrases that only consist of stop words.
+                        match(phrase, "phrase", zero_terms_query="all")
+                        for phrase in PHRASE.findall(query)
+                    ],
                 }
             },
             "highlight": {
@@ -63,5 +67,5 @@ def search(
     )
 
 
-def match(text, type):
-    return {"multi_match": {"query": text, "type": type, "fields": FIELDS}}
+def match(text, type, **options):
+    return {"multi_match": {"query": text, "type": type, "fields": FIELDS, **options}}

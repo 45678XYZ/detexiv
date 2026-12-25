@@ -67,7 +67,7 @@ def test_search_ignores_word_endings_and_accents(find):
     assert find("retrieval of a passage") == ["stems"]
     assert find("naive") == ["accents"]
     assert find("Hopken") == ["accents"]
-    assert find("NAÏVE HÖPKEN'S") == ["accents"]
+    assert find("HÖPKEN'S") == ["accents"]
 
 
 def test_search_ranks_titles_higher_and_needs_only_one_word(find):
@@ -83,6 +83,7 @@ def test_search_finds_quoted_words_only_in_this_order(find):
     assert find('"query expansion"') == ["in title", "in abstract"]
     assert find("“query expansion” words") == ["in title", "in abstract"]
     assert find('"query expansion') == find("query expansion")
+    assert find('"to be or not to be" retrieval') == ["stems"]
 
 
 def test_search_ignores_stop_words(find):
@@ -118,7 +119,7 @@ def test_rebuilding_replaces_the_index(opensearch):
 
     rebuild_index(opensearch, INDEX, [("new", {"title": "New", "abstract": ""})])
 
-    [second] = opensearch.indices.get(index=f"{INDEX}-*")
+    [second] = opensearch.indices.get(index=f"{INDEX}.*")
     assert first != second
     assert search(opensearch, INDEX, "new").total == 1
 

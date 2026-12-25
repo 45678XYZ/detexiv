@@ -32,4 +32,4 @@ def separate_index(settings):
 def opensearch(settings, separate_index):
     client = connect(settings.OPENSEARCH_URL, timeout=60)
     yield client
-    client.indices.delete(index=f"{settings.SEARCH_INDEX}-*")
+    client.indices.delete(index=f"{settings.SEARCH_INDEX}.*")

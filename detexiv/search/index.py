@@ -33,7 +33,12 @@ DEFINITION = {
                 # Without stop words, "an analysis" does not find papers by An Yang.
                 "names": {
                     "tokenizer": "standard",
-                    "filter": ["lowercase", "asciifolding", "english_stop_words"],
+                    "filter": [
+                        "english_possessives",
+                        "lowercase",
+                        "asciifolding",
+                        "english_stop_words",
+                    ],
                 },
             },
         },
@@ -59,7 +64,7 @@ def rebuild_index(
     Each paper is a pair of an ID and a dictionary with the properties above. Searches
     use the alias, which points to the previous index until the new one is complete.
     """
-    name = f"{alias}-{datetime.now(UTC):%Y%m%d-%H%M%S-%f}"
+    name = f"{alias}.{datetime.now(UTC):%Y%m%d-%H%M%S-%f}"
     client.indices.create(index=name, body=DEFINITION)
     count, _ = bulk(
         client,
@@ -68,7 +73,7 @@ def rebuild_index(
     client.indices.refresh(index=name)
 
     # This also removes incomplete indexes that earlier attempts may have left behind.
-    others = client.indices.get(index=f"{alias}-*").keys() - {name}
+    others = client.indices.get(index=f"{alias}.*").keys() - {name}
     client.indices.update_aliases(
         body={
             "actions": [
