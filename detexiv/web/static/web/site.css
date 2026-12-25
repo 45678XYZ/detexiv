@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #16181d);
+  --text: light-dark(#1f2328, #e6e8eb);
+  --muted: light-dark(#59636e, #9aa4af);
+  --link: light-dark(#0b57d0, #8ab4f8);
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 4rem 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--link);
+}
+
+.tagline {
+  margin: 0.25rem 0 2rem;
+  color: var(--muted);
+  font-size: 1.25rem;
+}

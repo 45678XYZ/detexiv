@@ -6,11 +6,14 @@ they can be written in a .env file. See .env.example.
 
 from pathlib import Path
 
+from django.utils.csp import CSP
 from environs import env
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env.read_env(BASE_DIR / ".env", recurse=False)
+
+VERSION = env.str("DETEXIV_VERSION", "dev")
 
 # Security
 
@@ -18,10 +21,19 @@ SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 DEBUG = env.bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", [])
 
+# Browsers refuse anything from other domains and any script inside a page.
+SECURE_CSP = {
+    "default-src": [CSP.SELF],
+    "base-uri": [CSP.NONE],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+
 # Application
 
 INSTALLED_APPS = [
     "detexiv.accounts",
+    "detexiv.web",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -32,6 +44,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -68,6 +81,7 @@ DATABASES = {
         "USER": "detexiv",
         "PASSWORD": env.str("POSTGRES_PASSWORD"),
         "HOST": env.str("POSTGRES_HOST", "127.0.0.1"),
+        "OPTIONS": {"connect_timeout": 5},
     }
 }
 

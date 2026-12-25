@@ -19,6 +19,12 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - ./detexiv:/app/detexiv:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 10s
+      start_period: 30s
+      start_interval: 1s
     depends_on:
       db:
         condition: service_healthy

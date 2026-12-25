@@ -13,7 +13,8 @@ RUN useradd --system --create-home detexiv
 WORKDIR /app
 COPY --from=build /app/.venv .venv
 COPY . .
-ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
+ARG VERSION=dev
+ENV DETEXIV_VERSION=$VERSION PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
 USER detexiv
 EXPOSE 8000
 CMD ["gunicorn", "detexiv.wsgi", "--bind=0.0.0.0:8000"]
