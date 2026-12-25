@@ -71,9 +71,12 @@ def test_client_waits_as_long_as_arxiv_asks(fake_arxiv):
 
 def test_client_does_not_wait_for_hours(fake_arxiv):
     fake = fake_arxiv((503, {"Retry-After": "86400"}, b""), (200, {}, b"<answer/>"))
+    client = arxiv.Client()
 
     with pytest.raises(requests.HTTPError):
-        arxiv.Client().fetch({})
+        client.fetch({})
+    with pytest.raises(arxiv.ArxivError, match="86400 seconds"):
+        client.fetch({})  # for another set
     assert len(fake.requests) == 1
 
 
@@ -85,11 +88,16 @@ def test_client_repeats_requests_after_damaged_answers(fake_arxiv):
 
 
 def test_client_gives_up_after_five_more_tries(fake_arxiv):
-    fake = fake_arxiv(*[(500, {}, b"")] * 6)
+    fake = fake_arxiv(*[(500, {}, b"")] * 6, (200, {}, b"<answer/>"))
+    client = arxiv.Client()
 
     with pytest.raises(requests.HTTPError):
-        arxiv.Client().fetch({})
-    assert not fake.answers
+        client.fetch({})
+    assert len(fake.requests) == 6
+
+    client.fetch({})  # for another set
+    (last_try, _), (next_request, _) = fake.requests[-2:]
+    assert next_request - last_try >= 3
 
 
 def test_answers_can_be_empty():

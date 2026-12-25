@@ -86,19 +86,21 @@ class Client:
     def fetch(self, parameters):
         """Send a request, repeat it up to five times if it fails, and parse the XML."""
         for pause in [*PAUSES_AFTER_ERRORS, None]:
-            time.sleep(max(0, self.next_request_at - time.monotonic()))
+            wait = self.next_request_at - time.monotonic()
+            if wait > LONGEST_PAUSE:
+                raise ArxivError(f"arXiv wants no requests for {wait:.0f} seconds.")
+            time.sleep(max(0, wait))
             try:
                 response = self.session.get(URL, params=parameters, timeout=60)
                 response.raise_for_status()
                 root = ElementTree.fromstring(response.content)
             except (requests.RequestException, ElementTree.ParseError) as error:
-                if pause is None:
+                wait = get_retry_after(error) or pause or 0
+                wait = max(SECONDS_BETWEEN_REQUESTS, wait)
+                self.next_request_at = time.monotonic() + wait
+                if pause is None or wait > LONGEST_PAUSE:
                     raise
-                pause = max(SECONDS_BETWEEN_REQUESTS, get_retry_after(error) or pause)
-                if pause > LONGEST_PAUSE:
-                    raise
-                logger.warning("Trying again in %s seconds: %s", pause, error)
-                self.next_request_at = time.monotonic() + pause
+                logger.warning("Trying again in %s seconds: %s", wait, error)
             else:
                 self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
                 return root
