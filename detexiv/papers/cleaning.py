@@ -8,8 +8,20 @@ from pylatexenc.macrospec import std_macro
 
 # Many abstracts have ``double'' and `single' quotes like these, even without other TeX.
 # An apostrophe within a word does not end them, and neither does an accent, as in \"o.
-SINGLE_QUOTES = re.compile(r"(?<![\w`\\])`([^\s`][^`]*?)(?<!\\)'(?!\w)")
-DOUBLE_QUOTES = re.compile(r"``\s*(.+?)\s*(?:''|(?<!\\)\")")
+DOUBLE_QUOTES = re.compile(
+    r"""
+    `` \s* ( (?: \\. | (?! ``) [^\\"] )+? )
+    (?: \s* '' (?! ') | (?<! \s) " (?! \w) )
+    """,
+    re.VERBOSE,
+)
+SINGLE_QUOTES = re.compile(
+    r"""
+    (?<! [^\s(\[{“"/–—-] )  # at the start of the text, or after one of these
+    ` (?! \s) ( (?: \\. | [^\\`] )+? ) ' (?! \w)
+    """,
+    re.VERBOSE,
+)
 
 # TeX gives these characters a meaning. Where they are plain text, a private character
 # takes their place during the conversion.
@@ -182,8 +194,8 @@ def clean_text(text):
 
 
 def convert_quotes(text):
-    text = SINGLE_QUOTES.sub(r"‘\1’", text)
-    return DOUBLE_QUOTES.sub(r"“\1”", text)
+    text = DOUBLE_QUOTES.sub(r"“\1”", text)
+    return SINGLE_QUOTES.sub(r"‘\1’", text)
 
 
 def convert(text):
