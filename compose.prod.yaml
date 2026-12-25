@@ -1,4 +1,11 @@
 # Additions for a server. Only Caddy is reachable from the internet.
+#
+# Install or update the site with these commands. If the second one fails, the version
+# that is already running stays up.
+#
+#   docker compose build
+#   docker compose run --rm web python manage.py migrate
+#   docker compose up --detach --wait
 
 x-service: &service
   restart: unless-stopped
