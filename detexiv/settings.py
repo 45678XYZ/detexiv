@@ -21,6 +21,14 @@ SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 DEBUG = env.bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", [])
 
+# On a server, Caddy receives the requests over HTTPS and passes them on. It also
+# redirects to HTTPS and sends Strict-Transport-Security, so Django need not warn about
+# those two.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
 # Browsers refuse anything from other domains and any script inside a page.
 SECURE_CSP = {
     "default-src": [CSP.SELF],
