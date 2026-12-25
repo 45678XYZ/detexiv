@@ -6,6 +6,7 @@ from xml.etree import ElementTree
 from django.core.management.base import BaseCommand
 
 from detexiv.papers.harvesting import save_records
+from detexiv.papers.locking import only_one_job
 from detexiv.papers.models import SourceRecord
 from detexiv.sources import arxiv
 
@@ -36,10 +37,11 @@ class Command(BaseCommand):
 
     def handle(self, *, sets, pages, file, **options):
         total = Counter()
-        for name, records in self.get_pages(sets or arxiv.SETS, pages, file):
-            counts = save_records(SourceRecord.Source.ARXIV, records)
-            self.stdout.write(f"{name}: {describe(counts)}")
-            total += counts
+        with only_one_job():
+            for name, records in self.get_pages(sets or arxiv.SETS, pages, file):
+                counts = save_records(SourceRecord.Source.ARXIV, records)
+                self.stdout.write(f"{name}: {describe(counts)}")
+                total += counts
         self.stdout.write(self.style.SUCCESS(f"Total: {describe(total)}"))
 
     def get_pages(self, sets, pages, file):

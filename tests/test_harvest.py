@@ -2,10 +2,12 @@ from datetime import UTC, date, datetime
 from xml.etree import ElementTree
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
+from django.db import connection
 
 from detexiv.papers.harvesting import save_records
-from detexiv.papers.models import Paper, SourceRecord
+from detexiv.papers.locking import LOCK_ID
+from detexiv.papers.models import HarvestRun, Paper, SourceRecord
 from detexiv.search.query import search
 from detexiv.sources import arxiv
 
@@ -81,6 +83,21 @@ def test_harvested_papers_are_searchable(arxiv_page, opensearch, settings, capsy
     results = search(opensearch, settings.SEARCH_INDEX, "google distance cilibrasi")
     paper = Paper.objects.get(pk=results.hits[0].id)
     assert paper.title == "The Google Similarity Distance"
+
+
+@pytest.mark.django_db
+def test_only_one_job_runs_at_a_time(arxiv_page):
+    other = connection.copy()
+    try:
+        with other.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_lock(%s)", [LOCK_ID])
+        for command in ["harvest", "rebuild_index"]:
+            with pytest.raises(CommandError, match="Another job"):
+                call_command(command)
+    finally:
+        other.close()
+
+    assert not HarvestRun.objects.exists()
 
 
 @pytest.mark.django_db

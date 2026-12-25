@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from detexiv.papers.indexing import rebuild_index
+from detexiv.papers.locking import only_one_job
 
 
 class Command(BaseCommand):
@@ -10,5 +11,6 @@ class Command(BaseCommand):
     )
 
     def handle(self, **options):
-        count = rebuild_index()
+        with only_one_job():
+            count = rebuild_index()
         self.stdout.write(f"Papers updated in the search index: {count}")
