@@ -14,7 +14,7 @@ STAND_INS_BACK = {ord(stand_in): char for char, stand_in in STAND_INS.items()}
 PERCENT_AND_SIMILAR = re.compile(r"(?<!\\)[%&#]")
 
 # "Figure~1" uses the tilde as a space. After a space or a bracket it means "about".
-TILDE = re.compile(r"(?<![\w.,;:)}\]\\])~")
+TILDE = re.compile(r"(?<![\w.,;:)}\]\\$'\"])~")
 
 # Dollar signs enclose formulas, but also stand for money. When a number follows, these
 # are Pandoc's rules, which tell "$5$ to $10$" from "$5 to $10".
@@ -24,7 +24,7 @@ DOLLAR = re.compile(
       \\.
     | \$\$ {FORMULA_CHAR}+ \$\$
     | \$ (?!\s?\d) {FORMULA_CHAR}+ \$
-    | \$ {FORMULA_CHAR}+ (?<!\s) \$ (?!\d)
+    | \$ {FORMULA_CHAR}+ (?<![\s(\[]) \$ (?!\d)
     | (?P<money> \$)
     """,
     re.VERBOSE,
@@ -33,38 +33,80 @@ DOLLAR = re.compile(
 # Commands for single letters end with a space that is not part of the word: "\L ukasz".
 LETTER = re.compile(r"(\\(?:aa|AA|ae|AE|oe|OE|ss|[oOlLij])) ")
 
+# Plain text needs parentheses where TeX has braces: "n^{1+x}" is not "n^1+x".
+OPERATOR = r"[-+*/=,\s]"
+EXPONENT = re.compile(rf"([_^])\{{([^{{}}]+{OPERATOR}[^{{}}]*)\}}")
+FRACTIONS = "frac tfrac dfrac cfrac sfrac nicefrac".split()
+
 # Commands that only change how text looks. They disappear, and their content stays.
 FORMATTING = """
     em it sl sc bf tt rm sf cal
     itshape slshape scshape bfseries ttfamily rmfamily sffamily
     textsf texttt textmd textup mbox url
     mathbf mathit mathsf mathtt mathcal mathbb mathfrak mathscr
-    left right
+    left right big Big bigg Bigg bigl bigr Bigl Bigr biggl biggr Biggl Biggr
+    displaystyle textstyle limits nolimits
+    small noindent xspace
 """.split()
 
+# Readers of an abstract cannot look up what was cited.
+CITATIONS = """
+    cite citet citep citealt citealp citeauthor citeyear citeyearpar Citet Citep
+""".split()
+
+# Other commands that pylatexenc does not know or converts in a less useful way.
+REPLACEMENTS = {
+    "-": "",
+    "label": "",
+    "href": "%(2)s",
+    "operatorname": "%(2)s",
+    "textsuperscript": "^%s",
+    "binom": "binom(%s, %s)",
+    "over": "/",
+    "colon": ":",
+    "ne": "≠",
+    "textless": "<",
+    "textgreater": ">",
+    "checkmark": "✓",
+    "euro": "€",
+}
+
+# The arguments of commands that the parser of pylatexenc does not know.
+ARGUMENTS = {
+    "tfrac": "{{",
+    "dfrac": "{{",
+    "cfrac": "{{",
+    "sfrac": "{{",
+    "binom": "{{",
+    "href": "{{",
+    "operatorname": "*{",
+    "textsuperscript": "{",
+}
+
 # What readers never see: names of commands, and the arguments of some of them.
-MARKUP = re.compile(r"\\(?:href|cite\w*|begin|end)\{[^}]*\}|\\[a-zA-Z]+|\\.|[{}]")
+MARKUP = re.compile(
+    r"\\(?:href|cite\w*|label|begin|end)(?:\[[^\]]*\])*\{[^}]*\}"
+    r"|\\[a-zA-Z]+|\\.|[{}]"
+)
 MAX_LOST_LETTERS = 0.05
 
 
 def make_parser_context():
     context = latexwalker.get_default_latex_context_db()
-    two_arguments = [std_macro(name, False, 2) for name in ("href", "tfrac", "dfrac")]
-    context.add_context_category("detexiv", macros=two_arguments, prepend=True)
+    macros = [std_macro(name, arguments) for name, arguments in ARGUMENTS.items()]
+    context.add_context_category("detexiv", macros=macros, prepend=True)
     return context
 
 
 def make_converter():
     context = latex2text.get_default_latex_context_db()
-    rules = [MacroTextSpec(name, discard=False) for name in FORMATTING]
-    rules += [
-        MacroTextSpec("href", "%(2)s"),
-        MacroTextSpec("tfrac", "%s/%s"),
-        MacroTextSpec("dfrac", "%s/%s"),
-        MacroTextSpec("over", "/"),
-        MacroTextSpec("-", discard=True),
+    macros = [
+        *(MacroTextSpec(name, discard=False) for name in FORMATTING),
+        *(MacroTextSpec(name, "[...]") for name in CITATIONS),
+        *(MacroTextSpec(name, convert_fraction) for name in FRACTIONS),
+        *(MacroTextSpec(name, text) for name, text in REPLACEMENTS.items()),
     ]
-    context.add_context_category("detexiv", macros=rules, prepend=True)
+    context.add_context_category("detexiv", macros=macros, prepend=True)
     context.set_unknown_macro_spec(MacroTextSpec("", convert_unknown))
     return latex2text.LatexNodes2Text(
         latex_context=context,
@@ -74,6 +116,13 @@ def make_converter():
             "between-macro-and-chars": False,
             "between-latex-constructs": True,
         },
+    )
+
+
+def convert_fraction(node, l2tobj):
+    parts = [l2tobj.nodelist_to_text([part]) for part in node.nodeargd.argnlist]
+    return "/".join(
+        f"({part})" if re.search(OPERATOR, part) else part for part in parts
     )
 
 
@@ -118,9 +167,8 @@ def convert(text):
     text = TILDE.sub(use_stand_in, text)
     text = DOLLAR.sub(lambda m: use_stand_in(m) if m["money"] else m[0], text)
     text = LETTER.sub(r"\1{}", text)
+    text = EXPONENT.sub(r"\1(\2)", text)
     text = converter.latex_to_text(text, latex_context=parser_context)
-    # Readers of an abstract cannot look up what was cited.
-    text = text.replace("<cit.>", "[...]")
     return join_lines(text.translate(STAND_INS_BACK))
 
 

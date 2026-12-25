@@ -28,13 +28,15 @@ def test_text_without_tex_stays_the_same(text):
         (r"$\times$3.9--6.4 fewer LLM calls", "×3.9–6.4 fewer LLM calls"),
         (r"between $5M and $10M, or \$7M", "between $5M and $10M, or $7M"),
         (r"rules cut \emph{recall} by ~40 points", "rules cut recall by ~40 points"),
-        (r"score on business~A, namely~$x$", "score on business A, namely x"),
+        (r"score on business~A, for $k$~items", "score on business A, for k items"),
         # Accents and math
         (r"M\'etodos de Selecci\'on", "Métodos de Selección"),
         (r"\L ukasz J{\o}rgensen, Dumlup{\i}nar", "Łukasz Jørgensen, Dumlupınar"),
-        (r"$\Omega((1-\tfrac{\log k}{w}) k)$", "Ω((1-log k/w) k)"),
+        (r"$\Omega((1-\tfrac{\log k}{w}) k)$", "Ω((1-(log k)/w) k)"),
+        (r"$n^{1+1/c}$, not $10^{-3}$ or $J_{prod}$", "n^(1+1/c), not 10^-3 or J_prod"),
         (r"a novel method Suffix-\sigma that", "a novel method Suffix-σ that"),
         (r"$\mathcal{F}$ and $\mathbf{x}\in\mathbb{R}^d$", "F and x∈R^d"),
+        (r"$\left(a \ne b\right)$ with p \textless 0.05", "(a ≠ b) with p < 0.05"),
         # Formatting and links
         (r"decreases {\em interest} in {\sc pos}", "decreases interest in pos"),
         (r"website -- \texttt{digg.com} -- for", "website – digg.com – for"),
