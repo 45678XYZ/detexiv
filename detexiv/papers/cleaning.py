@@ -58,7 +58,6 @@ CITATIONS = """
 REPLACEMENTS = {
     "-": "",
     "label": "",
-    "href": "%(2)s",
     "operatorname": "%(2)s",
     "textsuperscript": "^%s",
     "binom": "binom(%s, %s)",
@@ -104,6 +103,7 @@ def make_converter():
         *(MacroTextSpec(name, discard=False) for name in FORMATTING),
         *(MacroTextSpec(name, "[...]") for name in CITATIONS),
         *(MacroTextSpec(name, convert_fraction) for name in FRACTIONS),
+        MacroTextSpec("href", convert_link),
         *(MacroTextSpec(name, text) for name, text in REPLACEMENTS.items()),
     ]
     context.add_context_category("detexiv", macros=macros, prepend=True)
@@ -119,11 +119,20 @@ def make_converter():
     )
 
 
+def convert_arguments(node, l2tobj):
+    return [l2tobj.nodelist_to_text([part]) for part in node.nodeargd.argnlist]
+
+
 def convert_fraction(node, l2tobj):
-    parts = [l2tobj.nodelist_to_text([part]) for part in node.nodeargd.argnlist]
     return "/".join(
-        f"({part})" if re.search(OPERATOR, part) else part for part in parts
+        f"({part})" if re.search(OPERATOR, part) else part
+        for part in convert_arguments(node, l2tobj)
     )
+
+
+def convert_link(node, l2tobj):
+    address, text = convert_arguments(node, l2tobj)
+    return text if text == address else f"{text} ({address})"
 
 
 def convert_unknown(node):

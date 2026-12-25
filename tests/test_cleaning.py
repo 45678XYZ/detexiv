@@ -45,7 +45,8 @@ def test_text_without_tex_stays_the_same(text):
             "word co-occurrence probabilities",
         ),
         (r"{\em free-indexation\/}, the", "free-indexation, the"),
-        (r"See \href{https://a.org}{our site}", "See our site"),
+        (r"See \href{https://a.org}{our site}", "See our site (https://a.org)"),
+        (r"\href{http://a.org/~b/c_d}{http://a.org/~b/c_d}", "http://a.org/~b/c_d"),
         (r"Code: \url{https://a.org/~x_y}", "Code: https://a.org/~x_y"),
         (
             r"uses the PALAVRAS parser \citep{Bick2000}.",
