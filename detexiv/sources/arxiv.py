@@ -30,7 +30,7 @@ NAMESPACES = {
 REFERENCE = re.compile(
     r"""
     (?: (?:https?://)? (?:\w+\.)? arxiv\.org/\w+/
-      | (?:https?://)? (?:dx\.)? doi\.org/10\.48550/arxiv\.
+      | (?: (?:https?://)? (?:dx\.)? doi\.org/ | doi:\s* )? 10\.48550/arxiv\.
       | arxiv [:\s] \s* )?
     (?: (?P<new> \d{4}\.\d{4,5} )
       | (?P<archive> [a-z-]+ ) (?:\.[a-z]{2})? / (?P<number> \d{7} ) )

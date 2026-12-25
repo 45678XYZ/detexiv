@@ -16,6 +16,8 @@ from detexiv.sources import arxiv
         ("http://www.arxiv.org/pdf/2510.25401v6.pdf", "2510.25401"),
         ("arxiv.org/html/2510.25401v1#S3?x=1", "2510.25401"),
         ("https://doi.org/10.48550/arXiv.2510.25401", "2510.25401"),
+        ("doi:10.48550/arXiv.2510.25401", "2510.25401"),
+        ("10.48550/arXiv.cs/0412098", "cs/0412098"),
         ("cs/0412098", "cs/0412098"),
         ("CS.CL/0412098v3", "cs/0412098"),
         ("https://arxiv.org/abs/cmp-lg/9404001/", "cmp-lg/9404001"),
