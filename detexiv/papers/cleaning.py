@@ -142,14 +142,15 @@ def split_authors(text):
     previous = None
     while text != previous:  # affiliations can contain further parentheses
         previous, text = text, re.sub(r"\(([^()]*)\)", remove_parentheses, text)
-    names = re.split(r"[,;&]|\band\b", text)
+    names = re.split(r"[,;:&]|\band\b", text)
     return [name for name in map(join_lines, names) if name]
 
 
 def remove_parentheses(match):
-    """Turn an affiliation into a comma and anything shorter into a space.
+    """Turn an affiliation into a comma and a nickname into a space.
 
     Some lines have no comma after an affiliation: "Ann Lee (U. Geneva) Bo Chen". But a
-    single word can be part of a name: "Shyong (Tony) K. Lam".
+    nickname is in the middle of a name: "Shyong (Tony) K. Lam".
     """
-    return "," if len(match[1].split()) > 1 else " "
+    words = match[1].split()
+    return " " if len(words) == 1 and words[0].istitle() else ","

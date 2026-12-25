@@ -101,7 +101,9 @@ def test_text_stays_the_same_if_content_gets_lost(monkeypatch):
             "Andrei Mikheev (HCRC, Edinburgh University) Steven Finch (Thomson Labs)",
             ["Andrei Mikheev", "Steven Finch"],
         ),
+        ("Ann Lee (MIT) Bo Chen (CMU)", ["Ann Lee", "Bo Chen"]),
         ("Shyong (Tony) K. Lam, David M Pennock", ["Shyong K. Lam", "David M Pennock"]),
+        ("Aleph Alpha: Moritz Althaus", ["Aleph Alpha", "Moritz Althaus"]),
         (
             "Leandro von Werra, Alexandra Birch",
             ["Leandro von Werra", "Alexandra Birch"],
