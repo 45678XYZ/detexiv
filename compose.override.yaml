@@ -1,0 +1,19 @@
+# Additions for development. No port is reachable from other computers.
+
+services:
+  web:
+    command: sh -c "python manage.py migrate && exec python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./detexiv:/app/detexiv:ro
+
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  opensearch:
+    environment:
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:9200:9200"

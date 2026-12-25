@@ -1,24 +1,23 @@
-# Development setup. Start it with:
+# The services that run everywhere. Docker Compose adds a second file to this one:
 #
-#   cp .env.example .env
-#   docker compose up
+# - Development: compose.override.yaml, without being told to. Start with
 #
-# The site is then at http://127.0.0.1:8000. No port is reachable from other computers.
+#     cp .env.example .env
+#     docker compose up
+#
+#   and open http://127.0.0.1:8000.
+#
+# - Server: compose.prod.yaml, because .env names it there. See .env.example.
 
 name: detexiv
 
 services:
   web:
     build: .
-    command: sh -c "python manage.py migrate && exec python manage.py runserver 0.0.0.0:8000"
     env_file: .env
     environment:
       POSTGRES_HOST: db
       OPENSEARCH_URL: http://opensearch:9200
-    ports:
-      - "127.0.0.1:8000:8000"
-    volumes:
-      - ./detexiv:/app/detexiv:ro
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health')"]
       interval: 10s
@@ -36,8 +35,6 @@ services:
     environment:
       POSTGRES_USER: detexiv
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
-    ports:
-      - "127.0.0.1:5432:5432"
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
@@ -54,9 +51,6 @@ services:
       # Without this, the image sets up demo certificates and asks for an admin password.
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       DISABLE_SECURITY_PLUGIN: "true"
-      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
-    ports:
-      - "127.0.0.1:9200:9200"
     volumes:
       - opensearch:/usr/share/opensearch/data
     healthcheck:

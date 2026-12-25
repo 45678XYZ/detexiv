@@ -1,0 +1,43 @@
+# Additions for a server. Only Caddy is reachable from the internet.
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: local  # deletes old messages, so logs cannot fill the disk
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2.11.9
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set the domain name of the site in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      - web
+
+  web:
+    <<: *service
+    environment:
+      DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN},localhost,127.0.0.1
+      GUNICORN_CMD_ARGS: --workers=2 --threads=4 --worker-tmp-dir=/dev/shm
+    ports:
+      # For the admin site, which Caddy does not serve. This port is only open on the
+      # server itself. Reach it with: ssh -L 8000:127.0.0.1:8000 <server>
+      - "127.0.0.1:8000:8000"
+
+  db:
+    <<: *service
+
+  opensearch:
+    <<: *service
+    environment:
+      OPENSEARCH_JAVA_OPTS: -Xms2g -Xmx2g
+
+volumes:
+  caddy:
