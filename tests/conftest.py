@@ -1,8 +1,11 @@
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 import requests
 
+from detexiv.papers.harvesting import save_page
+from detexiv.papers.indexing import rebuild_index
 from detexiv.search.client import connect
 from detexiv.sources import arxiv
 
@@ -87,3 +90,15 @@ def opensearch(settings, separate_index):
     client = connect(settings.OPENSEARCH_URL, timeout=60)
     yield client
     client.indices.delete(index=f"{settings.SEARCH_INDEX}*")
+
+
+@pytest.fixture
+def papers(db, arxiv_page):
+    """Puts the saved papers into the database."""
+    save_page(arxiv.read_page(ElementTree.parse(arxiv_page).getroot()))
+
+
+@pytest.fixture
+def index(papers, opensearch):
+    """Makes the saved papers searchable."""
+    rebuild_index()

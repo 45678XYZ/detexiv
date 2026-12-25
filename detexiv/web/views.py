@@ -93,7 +93,7 @@ def arxiv_paper(request, arxiv_id):
 
 def get_arxiv_records():
     records = SourceRecord.objects.select_related("paper")
-    return records.filter(source=SourceRecord.Source.ARXIV)
+    return records.filter(source=SourceRecord.Source.ARXIV, deleted_at=None)
 
 
 @never_cache

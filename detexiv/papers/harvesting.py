@@ -1,11 +1,74 @@
+"""Copy papers from their sources into the database."""
+
+import logging
 from collections import Counter
+from datetime import timedelta
+from itertools import islice
 
 from django.db import transaction
+from django.utils import timezone
 
-from .models import Paper, SourceRecord
+from .models import HarvestRun, Paper, SourceRecord
+
+ARXIV = SourceRecord.Source.ARXIV
+
+logger = logging.getLogger(__name__)
+
+
+def harvest(client, set_name, since=None, max_pages=None):
+    """Save all changes in a set of arXiv papers, and return the HarvestRun.
+
+    Without a date, this continues after the last complete run. If there is none, it
+    reads the whole set. Errors do not get out of here, so that other sets still get
+    their turn.
+    """
+    # Only one job runs at a time, so these must have crashed.
+    HarvestRun.objects.filter(status=HarvestRun.Status.RUNNING).update(
+        status=HarvestRun.Status.FAILED, error="The process stopped unexpectedly."
+    )
+    run = HarvestRun.objects.create(
+        source=ARXIV, set_name=set_name, since=since or get_next_start(set_name)
+    )
+    try:
+        for page in islice(client.get_pages(set_name, run.since), max_pages):
+            counts = save_page(page)
+            logger.info("%s: %s", set_name, describe(counts))
+            run.source_date = run.source_date or page.sent_on
+            for name, count in counts.items():
+                setattr(run, name, getattr(run, name) + count)
+            if page.unreadable:
+                run.error += f"Unreadable: {', '.join(page.unreadable)}\n"
+            run.save()  # shows the progress, and stays if the process crashes
+        run.status = run.Status.INCOMPLETE if page.token else run.Status.COMPLETE
+    except Exception as error:
+        logger.exception("The harvest of %s failed", set_name)
+        run.status = run.Status.FAILED
+        run.error += f"{type(error).__name__}: {error}"
+    run.ended_at = timezone.now()
+    run.save()
+    return run
+
+
+def get_next_start(set_name):
+    """Return the date from which the next run has to look for changes.
+
+    This repeats one day, in case arXiv publishes some changes late. It costs nothing,
+    because saving a record again changes nothing.
+    """
+    runs = HarvestRun.objects.filter(source=ARXIV, set_name=set_name)
+    last = runs.filter(status=HarvestRun.Status.COMPLETE).order_by("started_at").last()
+    return last.source_date - timedelta(days=1) if last else None
 
 
 @transaction.atomic
+def save_page(page):
+    """Save a page from arXiv, and count the records of each kind."""
+    counts = save_records(ARXIV, page.records)
+    counts["deleted"] = mark_deleted(ARXIV, page.deleted)
+    counts["unreadable"] = len(page.unreadable)
+    return counts
+
+
 def save_records(source, records):
     """Save records from a source, and count how many were new, changed, and so on.
 
@@ -18,6 +81,7 @@ def save_records(source, records):
     counts = Counter()
 
     for fields in records:
+        fields = {**fields, "deleted_at": None}
         record = stored.get(fields["source_id"])
         if record is None:
             record = SourceRecord(source=source, paper=Paper())
@@ -32,8 +96,28 @@ def save_records(source, records):
         for name, value in fields.items():
             setattr(record, name, value)
         if not record.paper.copy_from(record):
-            counts["with TeX left"] += 1
+            counts["with_tex_left"] += 1
         record.paper.save()
         record.save()
 
     return counts
+
+
+def mark_deleted(source, ids):
+    """Remember that a source no longer has these papers, and return their number."""
+    now = timezone.now()
+    records = SourceRecord.objects.filter(
+        source=source, source_id__in=ids, deleted_at=None
+    )
+    Paper.objects.filter(records__in=records).update(changed_at=now)
+    return records.update(deleted_at=now)
+
+
+def describe(counts):
+    """Return counts as text, such as "3 new, 12 unchanged"."""
+    parts = [
+        f"{counts[name]} {HarvestRun._meta.get_field(name).verbose_name}"
+        for name in HarvestRun.COUNTS
+        if counts[name]
+    ]
+    return ", ".join(parts) or "no changes"
