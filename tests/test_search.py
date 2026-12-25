@@ -3,10 +3,12 @@ import sys
 
 import pytest
 from django.conf import settings
+from opensearchpy import NotFoundError
 from opensearchpy.helpers import BulkIndexError
 
+from detexiv.search import index as search_index
 from detexiv.search.client import connect
-from detexiv.search.index import rebuild_index
+from detexiv.search.index import is_up_to_date, rebuild_index, update_index
 from detexiv.search.query import mark_cuts, search
 
 IMPORT_SEARCH_PACKAGE = """
@@ -114,7 +116,7 @@ def test_search_returns_parts_of_the_results(opensearch):
 
 
 def test_rebuilding_replaces_the_index(opensearch):
-    assert rebuild_index(opensearch, INDEX, PAPERS.items()) == len(PAPERS)
+    rebuild_index(opensearch, INDEX, PAPERS.items())
     [first] = opensearch.indices.get(index=INDEX)
 
     rebuild_index(opensearch, INDEX, [("new", {"title": "New", "abstract": ""})])
@@ -145,3 +147,37 @@ def test_failed_rebuilding_keeps_the_old_index(opensearch):
 )
 def test_passages_show_where_sentences_are_cut(passage, marked):
     assert mark_cuts(passage) == marked
+
+
+def test_updates_add_replace_and_remove_papers(opensearch, find):
+    changes = {
+        "new": {"title": "A new paper", "abstract": ""},
+        "in title": {"title": "Another title", "abstract": ""},
+        "in abstract": None,
+        "never indexed": None,
+    }
+
+    update_index(opensearch, INDEX, changes.items())
+
+    assert find("query expansion") == ["other order"]
+    assert find("another") == ["in title"]
+    assert find("new") == ["new"]
+
+
+def test_updates_never_create_an_index(opensearch):
+    with pytest.raises(BulkIndexError):
+        update_index(opensearch, INDEX, PAPERS.items())
+
+    with pytest.raises(NotFoundError):
+        opensearch.indices.get(index=INDEX)
+
+
+def test_index_with_another_definition_is_out_of_date(opensearch, monkeypatch):
+    assert not is_up_to_date(opensearch, INDEX)
+
+    rebuild_index(opensearch, INDEX, PAPERS.items())
+    assert is_up_to_date(opensearch, INDEX)
+
+    meta = {"definition": "another one"}
+    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
+    assert not is_up_to_date(opensearch, INDEX)

@@ -77,7 +77,7 @@ def test_harvested_papers_are_searchable(arxiv_page, opensearch, settings, capsy
     call_command("harvest", file=arxiv_page)
     call_command("rebuild_index")
 
-    assert "40 papers are searchable" in capsys.readouterr().out
+    assert "Papers updated in the search index: 40" in capsys.readouterr().out
     results = search(opensearch, settings.SEARCH_INDEX, "google distance cilibrasi")
     paper = Paper.objects.get(pk=results.hits[0].id)
     assert paper.title == "The Google Similarity Distance"
