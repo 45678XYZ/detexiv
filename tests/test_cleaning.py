@@ -45,7 +45,12 @@ def test_text_without_tex_stays_the_same(text):
             "word co-occurrence probabilities",
         ),
         (r"{\em free-indexation\/}, the", "free-indexation, the"),
-        (r"See \href{https://a.org}{our site}", "See our site"),
+        (r"See \href{https://a.org}{our site}", "See our site (https://a.org)"),
+        (r"\href{http://a.org/~b/c_d}{http://a.org/~b/c_d}", "http://a.org/~b/c_d"),
+        (
+            r"\emph{Code}: https://a.org/x--y~z\_1?a&b",
+            "Code: https://a.org/x--y~z_1?a&b",
+        ),
         (r"Code: \url{https://a.org/~x_y}", "Code: https://a.org/~x_y"),
         (
             r"uses the PALAVRAS parser \citep{Bick2000}.",
@@ -75,13 +80,17 @@ def test_broken_tex_stays_the_same():
     )
 
 
-def test_text_stays_the_same_if_content_gets_lost(monkeypatch):
-    monkeypatch.setattr(cleaning, "convert", lambda text: "three words left")
+@pytest.mark.parametrize(
+    ("original", "converted"),
+    [
+        (r"\emph{Three} words left of six", "three words left"),
+        (r"\href{https://a.org/long-name}{Two} words", "Two (https://a.org/long-name)"),
+    ],
+)
+def test_text_stays_the_same_if_content_gets_lost(monkeypatch, original, converted):
+    monkeypatch.setattr(cleaning, "convert", lambda text: converted)
 
-    assert clean_text(r"\emph{Three} words left of six") == (
-        r"\emph{Three} words left of six",
-        False,
-    )
+    assert clean_text(original) == (original, False)
 
 
 @pytest.mark.parametrize(

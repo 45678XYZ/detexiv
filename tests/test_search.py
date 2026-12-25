@@ -7,7 +7,7 @@ from opensearchpy.helpers import BulkIndexError
 
 from detexiv.search.client import connect
 from detexiv.search.index import rebuild_index
-from detexiv.search.query import search
+from detexiv.search.query import mark_cuts, search
 
 IMPORT_SEARCH_PACKAGE = """
 import importlib
@@ -131,3 +131,17 @@ def test_failed_rebuilding_keeps_the_old_index(opensearch):
         rebuild_index(opensearch, INDEX, [("bad", {"unknown field": 1})])
 
     assert search(opensearch, INDEX, "retrieval").total == 1
+
+
+@pytest.mark.parametrize(
+    ("passage", "marked"),
+    [
+        ("A <mark>whole</mark> sentence.", "A <mark>whole</mark> sentence."),
+        ("The end is <mark>missing</mark>", "The end is <mark>missing</mark> …"),
+        ("<mark>beginning</mark> is missing.", "… <mark>beginning</mark> is missing."),
+        ("both are missing,", "… both are missing, …"),
+        ("", ""),
+    ],
+)
+def test_passages_show_where_sentences_are_cut(passage, marked):
+    assert mark_cuts(passage) == marked

@@ -1,5 +1,6 @@
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.urls import reverse
 
 from .cleaning import clean_text, split_authors
 
@@ -15,6 +16,18 @@ class Paper(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse("arxiv-paper", args=[self.arxiv_record.source_id])
+
+    @property
+    def arxiv_record(self):
+        """The record from arXiv. Every paper has one while arXiv is the only source."""
+        return next(
+            record
+            for record in self.records.all()
+            if record.source == SourceRecord.Source.ARXIV
+        )
 
     def copy_from(self, record):
         """Take over a source record, and return whether all TeX could be removed."""

@@ -1,0 +1,42 @@
+{% extends "web/base.html" %}
+
+{% block title %}{{ paper.title }} · Detexiv{% endblock %}
+
+{% block content %}
+  <article>
+    <h1>{{ paper.title }}</h1>
+    <p class="authors">{{ paper.authors|join:", " }}</p>
+    <p class="links">
+      <a href="https://arxiv.org/abs/{{ record.source_id }}">arXiv page</a>
+      <a href="https://arxiv.org/pdf/{{ record.source_id }}">PDF</a>
+    </p>
+    <h2>Abstract</h2>
+    <p>{{ paper.abstract|urlize }}</p>
+    <dl>
+      <dt>Submitted</dt>
+      <dd>{{ paper.first_version_at|date:"j F Y" }}</dd>
+      {% if record.version_dates|length > 1 %}
+        <dt>Last revised</dt>
+        <dd>{{ paper.latest_version_at|date:"j F Y" }} (version {{ record.version_dates|length }})</dd>
+      {% endif %}
+      <dt>Categories</dt>
+      <dd>{{ record.categories|join:", " }}</dd>
+      <dt>arXiv ID</dt>
+      <dd>{{ record.source_id }}</dd>
+      {% if comments %}
+        <dt>Comments</dt>
+        <dd>{{ comments|urlize }}</dd>
+      {% endif %}
+      {% if journal_ref %}
+        <dt>Published in</dt>
+        <dd>{{ journal_ref|urlize }}</dd>
+      {% endif %}
+      {% if dois %}
+        <dt>DOI</dt>
+        <dd>
+          {% for doi in dois %}<a href="https://doi.org/{{ doi|urlencode }}">{{ doi }}</a> {% endfor %}
+        </dd>
+      {% endif %}
+    </dl>
+  </article>
+{% endblock %}

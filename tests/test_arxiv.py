@@ -6,6 +6,31 @@ import requests
 from detexiv.sources import arxiv
 
 
+@pytest.mark.parametrize(
+    ("text", "arxiv_id"),
+    [
+        ("2510.25401", "2510.25401"),
+        (" 0704.0001v2 ", "0704.0001"),
+        ("arXiv:2510.25401v2 [cs.IR] 11 Dec 2025", "2510.25401"),
+        ("https://arxiv.org/abs/2510.25401", "2510.25401"),
+        ("http://www.arxiv.org/pdf/2510.25401v6.pdf", "2510.25401"),
+        ("arxiv.org/html/2510.25401v1#S3?x=1", "2510.25401"),
+        ("https://doi.org/10.48550/arXiv.2510.25401", "2510.25401"),
+        ("doi:10.48550/arXiv.2510.25401", "2510.25401"),
+        ("10.48550/arXiv.cs/0412098", "cs/0412098"),
+        ("cs/0412098", "cs/0412098"),
+        ("CS.CL/0412098v3", "cs/0412098"),
+        ("https://arxiv.org/abs/cmp-lg/9404001/", "cmp-lg/9404001"),
+        ("2510.25401 and 2510.25402", None),
+        ("attention/dropout", None),
+        ("GPT 3.5", None),
+        ("", None),
+    ],
+)
+def test_ids_are_found_in_links_and_citations(text, arxiv_id):
+    assert arxiv.find_id(text) == arxiv_id
+
+
 class FakeArxiv:
     """Gives prepared answers, on a clock that only moves while the client sleeps."""
 

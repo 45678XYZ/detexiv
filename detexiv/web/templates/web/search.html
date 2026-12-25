@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}
+{% load humanize %}
+
+{% block title %}{{ query }} · Detexiv{% endblock %}
+
+{% block content %}
+  {% if total %}
+    <h1 class="summary">
+      {{ total|intcomma }} paper{{ total|pluralize }} for <strong>{{ query }}</strong>
+    </h1>
+    <ol class="results">
+      {% for result in results %}
+        {% with paper=result.paper %}
+          <li>
+            <h2><a href="{{ paper.get_absolute_url }}">{{ paper.title }}</a></h2>
+            <p class="authors">
+              {{ paper.authors|slice:":10"|join:", " }}{% if paper.authors|length > 10 %}
+                and {{ paper.authors|length|add:"-10" }} more{% endif %}
+            </p>
+            <p class="details">
+              {{ paper.first_version_at|date:"j F Y" }}
+              · {{ paper.arxiv_record.categories|join:", " }}
+            </p>
+            <p>{{ result.passage }}</p>
+          </li>
+        {% endwith %}
+      {% endfor %}
+    </ol>
+    {% if pages > 1 %}
+      <nav aria-label="Pages">
+        {% if previous_page %}<a href="{% querystring page=previous_page %}" rel="prev">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if next_page %}<a href="{% querystring page=next_page %}" rel="next">Next</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <h1 class="summary">No papers match <strong>{{ query }}</strong></h1>
+    <p>
+      Try other words, or fewer words in quotes. Detexiv has papers from arXiv in
+      information retrieval (cs.IR) and natural language processing (cs.CL).
+    </p>
+  {% endif %}
+{% endblock %}

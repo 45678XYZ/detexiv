@@ -8,8 +8,12 @@ from pylatexenc.macrospec import std_macro
 
 # TeX gives these characters a meaning. Where they are plain text, a private character
 # takes their place during the conversion.
-STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$")}
+STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$-")}
 STAND_INS_BACK = {ord(stand_in): char for char, stand_in in STAND_INS.items()}
+
+# Web addresses, which must not change. Authors put a backslash before some characters.
+ESCAPED = r"\\([%&#~$_])"
+ADDRESS = re.compile(rf"(?:https?://|www\.)(?:{ESCAPED}|[^\s\\{{}}$])+")
 
 PERCENT_AND_SIMILAR = re.compile(r"(?<!\\)[%&#]")
 
@@ -58,7 +62,6 @@ CITATIONS = """
 REPLACEMENTS = {
     "-": "",
     "label": "",
-    "href": "%(2)s",
     "operatorname": "%(2)s",
     "textsuperscript": "^%s",
     "binom": "binom(%s, %s)",
@@ -85,7 +88,8 @@ ARGUMENTS = {
 
 # What readers never see: names of commands, and the arguments of some of them.
 MARKUP = re.compile(
-    r"\\(?:href|cite\w*|label|begin|end)(?:\[[^\]]*\])*\{[^}]*\}"
+    r"\\(?:cite\w*|label|begin|end)(?:\[[^\]]*\])*\{[^}]*\}"
+    r"|\\href\{([^}]*)\}(?=\{\1\})"  # a link whose text is its address
     r"|\\[a-zA-Z]+|\\.|[{}]"
 )
 MAX_LOST_LETTERS = 0.05
@@ -104,6 +108,7 @@ def make_converter():
         *(MacroTextSpec(name, discard=False) for name in FORMATTING),
         *(MacroTextSpec(name, "[...]") for name in CITATIONS),
         *(MacroTextSpec(name, convert_fraction) for name in FRACTIONS),
+        MacroTextSpec("href", convert_link),
         *(MacroTextSpec(name, text) for name, text in REPLACEMENTS.items()),
     ]
     context.add_context_category("detexiv", macros=macros, prepend=True)
@@ -119,11 +124,20 @@ def make_converter():
     )
 
 
+def convert_arguments(node, l2tobj):
+    return [l2tobj.nodelist_to_text([part]) for part in node.nodeargd.argnlist]
+
+
 def convert_fraction(node, l2tobj):
-    parts = [l2tobj.nodelist_to_text([part]) for part in node.nodeargd.argnlist]
     return "/".join(
-        f"({part})" if re.search(OPERATOR, part) else part for part in parts
+        f"({part})" if re.search(OPERATOR, part) else part
+        for part in convert_arguments(node, l2tobj)
     )
+
+
+def convert_link(node, l2tobj):
+    address, text = convert_arguments(node, l2tobj)
+    return text if text == address else f"{text} ({address})"
 
 
 def convert_unknown(node):
@@ -163,6 +177,7 @@ def clean_text(text):
 
 
 def convert(text):
+    text = ADDRESS.sub(protect_address, text)
     text = PERCENT_AND_SIMILAR.sub(use_stand_in, text)
     text = TILDE.sub(use_stand_in, text)
     text = DOLLAR.sub(lambda m: use_stand_in(m) if m["money"] else m[0], text)
@@ -170,6 +185,10 @@ def convert(text):
     text = EXPONENT.sub(r"\1(\2)", text)
     text = converter.latex_to_text(text, latex_context=parser_context)
     return join_lines(text.translate(STAND_INS_BACK))
+
+
+def protect_address(match):
+    return re.sub(ESCAPED, r"\1", match[0]).translate(STAND_INS)
 
 
 def use_stand_in(match):

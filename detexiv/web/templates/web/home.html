@@ -1,11 +1,15 @@
 {% extends "web/base.html" %}
 
+{% block header %}{% endblock %}
+
 {% block content %}
-  <h1>Detexiv</h1>
-  <p class="tagline">Track down the right paper.</p>
-  <p>
-    A search engine for research papers in information retrieval and natural language
-    processing. Search does not work yet.
-  </p>
-  <p><a href="https://github.com/45678XYZ/detexiv">Follow the development on GitHub</a></p>
+  <div class="home">
+    <h1>Detexiv</h1>
+    <p class="tagline">Track down the right paper.</p>
+    {% include "web/search_form.html" with autofocus=True %}
+    <p class="hint">
+      Papers from arXiv in information retrieval (cs.IR) and natural language processing
+      (cs.CL). Put words in "double quotes" to find them in exactly this order.
+    </p>
+  </div>
 {% endblock %}

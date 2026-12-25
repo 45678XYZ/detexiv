@@ -1,0 +1,13 @@
+<form action="{% url 'search' %}" role="search">
+  <input
+    type="search"
+    name="q"
+    value="{{ query }}"
+    maxlength="300"
+    required
+    {% if autofocus %}autofocus{% endif %}
+    aria-label="Search papers"
+    placeholder="Words, author, arXiv ID"
+  >
+  <button>Search</button>
+</form>
