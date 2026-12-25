@@ -49,9 +49,17 @@ DEFINITION = {
     "mappings": {
         "dynamic": "strict",
         "properties": {
-            "title": {"type": "text", "analyzer": "english_text"},
-            "abstract": {"type": "text", "analyzer": "english_text"},
-            "authors": {"type": "text", "analyzer": "names"},
+            "title": {"type": "text", "analyzer": "english_text", "copy_to": "all"},
+            "abstract": {"type": "text", "analyzer": "english_text", "copy_to": "all"},
+            "authors": {"type": "text", "analyzer": "names", "copy_to": "all"},
+            # For searches that need every word but do not rank, so it only stores which
+            # papers contain a word.
+            "all": {
+                "type": "text",
+                "analyzer": "english_text",
+                "norms": False,
+                "index_options": "docs",
+            },
             "categories": {"type": "keyword"},
             "submitted_at": {"type": "date"},
         },
