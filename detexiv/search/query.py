@@ -61,7 +61,10 @@ def search(
     return Results(
         total=response["hits"]["total"]["value"],
         hits=[
-            Hit(id=hit["_id"], passage=hit.get("highlight", NO_ABSTRACT)["abstract"][0])
+            Hit(
+                id=hit["_id"],
+                passage=mark_cuts(hit.get("highlight", NO_ABSTRACT)["abstract"][0]),
+            )
             for hit in response["hits"]["hits"]
         ],
     )
@@ -69,3 +72,15 @@ def search(
 
 def match(text, type, **options):
     return {"multi_match": {"query": text, "type": type, "fields": FIELDS, **options}}
+
+
+def mark_cuts(passage):
+    """Add "…" where a passage starts or ends in the middle of a sentence.
+
+    OpenSearch returns whole sentences, but it splits those that are too long.
+    """
+    if re.match(r"(<mark>)?[a-z]", passage):
+        passage = f"… {passage}"
+    if re.search(r"[\w,](</mark>)?$", passage):
+        passage = f"{passage} …"
+    return passage
