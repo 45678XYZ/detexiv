@@ -13,6 +13,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 env.read_env(BASE_DIR / ".env", recurse=False)
 
+VERSION = env.str("DETEXIV_VERSION", "dev")
+
 # Security
 
 SECRET_KEY = env.str("DJANGO_SECRET_KEY")
@@ -79,6 +81,7 @@ DATABASES = {
         "USER": "detexiv",
         "PASSWORD": env.str("POSTGRES_PASSWORD"),
         "HOST": env.str("POSTGRES_HOST", "127.0.0.1"),
+        "OPTIONS": {"connect_timeout": 5},
     }
 }
 
