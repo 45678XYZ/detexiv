@@ -134,6 +134,7 @@ dependencies = [
     { name = "opensearch-py" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pylatexenc" },
+    { name = "requests" },
     { name = "whitenoise" },
 ]
 
@@ -152,6 +153,7 @@ requires-dist = [
     { name = "opensearch-py", specifier = ">=3.2.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.11" },
     { name = "pylatexenc", specifier = ">=2.11" },
+    { name = "requests", specifier = ">=2.32" },
     { name = "whitenoise", specifier = ">=6.12.0" },
 ]
 
