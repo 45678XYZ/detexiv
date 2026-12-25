@@ -43,7 +43,9 @@ jobs:
           persist-credentials: false
       - name: Write the .env file of a server
         run: |
-          cat > .env <<EOF
+          # The development values stay in on purpose: they must not turn on debug mode.
+          cp .env.example .env
+          cat >> .env <<EOF
           COMPOSE_FILE=compose.yaml:compose.prod.yaml
           SITE_DOMAIN=detexiv.localhost
           DJANGO_SECRET_KEY=$(openssl rand -hex 32)

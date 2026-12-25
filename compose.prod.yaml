@@ -24,6 +24,7 @@ services:
   web:
     <<: *service
     environment:
+      DJANGO_DEBUG: "false"  # even if .env says otherwise
       DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN},localhost,127.0.0.1
       GUNICORN_CMD_ARGS: --workers=2 --threads=4 --worker-tmp-dir=/dev/shm
     ports:
