@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Detexiv{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'web/site.css' %}">
+    {% block head %}{% endblock %}
   </head>
-  <body>
+  <body {% block body_attributes %}{% endblock %}>
     {% block header %}
       <header>
         <a class="name" href="{% url 'home' %}">Detexiv</a>
