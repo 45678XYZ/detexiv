@@ -7,6 +7,20 @@
     <link rel="stylesheet" href="{% static 'web/site.css' %}">
   </head>
   <body>
+    {% block header %}
+      <header>
+        <a class="name" href="{% url 'home' %}">Detexiv</a>
+        {% include "web/search_form.html" %}
+      </header>
+    {% endblock %}
     <main>{% block content %}{% endblock %}</main>
+    <footer>
+      <p>
+        Thank you to arXiv for use of its open access interoperability. This service was
+        not reviewed or approved by, nor does it necessarily express or reflect the
+        policies or opinions of, arXiv.
+      </p>
+      <p><a href="https://github.com/45678XYZ/detexiv">Source code</a></p>
+    </footer>
   </body>
 </html>

@@ -1,36 +1,212 @@
 :root {
   color-scheme: light dark;
   --background: light-dark(#ffffff, #16181d);
+  --surface: light-dark(#f6f7f9, #1f2229);
+  --border: light-dark(#d8dde3, #363b45);
   --text: light-dark(#1f2328, #e6e8eb);
   --muted: light-dark(#59636e, #9aa4af);
   --link: light-dark(#0b57d0, #8ab4f8);
+  --mark: light-dark(#ffe58a, #5e4a00);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   background: var(--background);
   color: var(--text);
   font: 1rem/1.6 system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+header,
+main,
+footer {
+  width: 100%;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 1.25rem;
 }
 
 main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 4rem 1.25rem;
+  flex: 1;
+}
+
+h1,
+h2 {
+  line-height: 1.3;
 }
 
 h1 {
-  margin: 0;
-  font-size: 2.5rem;
-  line-height: 1.2;
+  font-size: 1.25rem;
 }
 
 a {
   color: var(--link);
 }
 
-.tagline {
-  margin: 0.25rem 0 2rem;
+mark {
+  border-radius: 0.2em;
+  background: var(--mark);
+  color: inherit;
+}
+
+/* Search box, at the top of most pages and in the middle of the home page */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+header .name {
+  color: inherit;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+form {
+  display: flex;
+  flex: 1 1 20rem;
+  gap: 0.5rem;
+}
+
+input,
+button {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  color: inherit;
+}
+
+button {
+  border-color: transparent;
+  background: var(--link);
+  color: var(--background);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home {
+  padding-top: 15vh;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.home .tagline {
+  margin: 0.25rem 0 1.5rem;
   color: var(--muted);
   font-size: 1.25rem;
+}
+
+.home .hint {
+  color: var(--muted);
+}
+
+/* Search results */
+
+.summary {
+  font-weight: normal;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.results h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.results h2 a:not(:hover) {
+  text-decoration: none;
+}
+
+.results p {
+  margin: 0.25rem 0 0;
+}
+
+.authors,
+.details {
+  color: var(--muted);
+}
+
+nav {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Paper page */
+
+article h1 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+article h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+article p {
+  margin: 0;
+}
+
+.links {
+  display: flex;
+  gap: 1.5rem;
+  padding-top: 0.75rem;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1.5rem;
+  margin: 2rem 0 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  min-width: 0;
+  margin: 0;
+}
+
+footer {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+footer p {
+  margin: 0 0 0.5rem;
 }
