@@ -36,7 +36,7 @@ ADDRESS = re.compile(rf"(?:https?://|www\.)(?:{ESCAPED}|[^\s\\{{}}$])+")
 PERCENT_AND_SIMILAR = re.compile(r"(?<!\\)[%&#]")
 
 # "Figure~1" uses the tilde as a space. After a space or a bracket it means "about".
-TILDE = re.compile(r"(?<![\w.,;:)}\]\\$'\"])~")
+TILDE = re.compile(r"(?<![\w.,;:)}\]\\$'\"’”])~")
 
 # Dollar signs enclose formulas, but also stand for money. When a number follows, these
 # are Pandoc's rules, which tell "$5$ to $10$" from "$5 to $10".

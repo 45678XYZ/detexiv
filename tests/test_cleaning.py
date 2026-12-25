@@ -34,6 +34,7 @@ def test_text_without_tex_stays_the_same(text):
         (r"a `caf\'{e}' or ``M\"uller'' in \emph{B}", "a ‘café’ or “Müller” in B"),
         (r"\`a la carte, `$n$' and ``10\%''", "à la carte, ‘n’ and “10%”"),
         (r"``$f''(x)$ is convex'', not $f'$", "“f''(x) is convex”, not f'"),
+        (r"``BERT''~\cite{a} and `AI'~\cite{b}", "“BERT” [...] and ‘AI’ [...]"),
         (r"a caff\`e in the users' \emph{own} way", "a caffè in the users' own way"),
     ],
 )
