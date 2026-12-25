@@ -46,10 +46,21 @@ jobs:
           # The development values stay in on purpose: they must not turn on debug mode.
           cp .env.example .env
           cat >> .env <<EOF
-          COMPOSE_FILE=compose.yaml:compose.prod.yaml
+          COMPOSE_FILE=compose.yaml:compose.prod.yaml:compose.ci.yaml
           SITE_DOMAIN=detexiv.localhost
           DJANGO_SECRET_KEY=$(openssl rand -hex 32)
           POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          EOF
+      - name: Only open ports on 127.0.0.1
+        run: |
+          # On some of its machines, GitHub uses port 443 of 127.0.0.2, and then nobody can
+          # open it on all addresses: https://github.com/actions/runner-images/issues/15496
+          cat > compose.ci.yaml <<EOF
+          services:
+            caddy:
+              ports: !override
+                - "127.0.0.1:80:80"
+                - "127.0.0.1:443:443"
           EOF
       - run: docker compose build
       - run: docker compose run --rm web python manage.py check --deploy --fail-level WARNING
