@@ -1,6 +1,7 @@
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 from .cleaning import clean_text, split_authors
 
@@ -13,6 +14,10 @@ class Paper(models.Model):
     authors = ArrayField(models.TextField())
     first_version_at = models.DateTimeField()
     latest_version_at = models.DateTimeField()
+    changed_at = models.DateTimeField(help_text="When this copy was last changed.")
+    indexed_at = models.DateTimeField(
+        null=True, blank=True, help_text="When the search index last got this paper."
+    )
 
     def __str__(self):
         return self.title
@@ -36,13 +41,15 @@ class Paper(models.Model):
         self.authors = split_authors(record.authors)
         self.first_version_at = record.version_dates[0]
         self.latest_version_at = record.version_dates[-1]
+        self.changed_at = timezone.now()
         return title_is_clean and abstract_is_clean
 
     def to_document(self):
-        """Return what the search index stores about this paper."""
-        categories = {
-            name for record in self.records.all() for name in record.categories
-        }
+        """Return what the search index stores, or None if every source is gone."""
+        records = [record for record in self.records.all() if not record.deleted_at]
+        if not records:
+            return None
+        categories = {name for record in records for name in record.categories}
         return {
             "title": self.title,
             "abstract": self.abstract,
@@ -77,6 +84,11 @@ class SourceRecord(models.Model):
     doi = models.TextField(blank=True)
     license = models.TextField(blank=True)
     modified_on = models.DateField(help_text="When the source changed this record.")
+    deleted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When we learned that the source no longer has this paper.",
+    )
 
     class Meta:
         constraints = [
@@ -87,3 +99,42 @@ class SourceRecord(models.Model):
 
     def __str__(self):
         return f"{self.get_source_display()} {self.source_id}"
+
+
+class HarvestRun(models.Model):
+    """One attempt to copy the changes in a set of papers from a source."""
+
+    class Status(models.TextChoices):
+        RUNNING = "running"
+        COMPLETE = "complete"
+        INCOMPLETE = "incomplete"
+        FAILED = "failed"
+
+    source = models.CharField(max_length=20, choices=SourceRecord.Source)
+    set_name = models.CharField("set", max_length=50)
+    since = models.DateField(
+        null=True,
+        blank=True,
+        help_text="Older changes were left out. Without a date, this read everything.",
+    )
+    status = models.CharField(max_length=20, choices=Status, default=Status.RUNNING)
+    started_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    source_date = models.DateField(
+        null=True,
+        blank=True,
+        help_text="The date at the source when this run started.",
+    )
+    error = models.TextField(blank=True)
+
+    # How many records there were of each kind
+    COUNTS = ["new", "changed", "unchanged", "deleted", "unreadable", "with_tex_left"]
+    new = models.PositiveIntegerField(default=0)
+    changed = models.PositiveIntegerField(default=0)
+    unchanged = models.PositiveIntegerField(default=0)
+    deleted = models.PositiveIntegerField(default=0)
+    unreadable = models.PositiveIntegerField(default=0)
+    with_tex_left = models.PositiveIntegerField("with TeX left", default=0)
+
+    def __str__(self):
+        return f"{self.set_name}, {self.started_at:%Y-%m-%d %H:%M}"
