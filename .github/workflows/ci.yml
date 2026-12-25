@@ -34,11 +34,28 @@ jobs:
       - run: docker compose logs
         if: failure()
 
-  image:
+  server:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: docker build .
+      - name: Write the .env file of a server
+        run: |
+          # The development values stay in on purpose: they must not turn on debug mode.
+          cp .env.example .env
+          cat >> .env <<EOF
+          COMPOSE_FILE=compose.yaml:compose.prod.yaml
+          SITE_DOMAIN=detexiv.localhost
+          DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          EOF
+      - run: docker compose build
+      - run: docker compose run --rm web python manage.py check --deploy --fail-level WARNING
+      - run: docker compose run --rm web python manage.py migrate
+      - run: docker compose up --detach --wait
+      - run: curl --fail --insecure --retry 5 --retry-all-errors https://detexiv.localhost/
+      - run: curl --fail --insecure https://detexiv.localhost/health
+      - run: docker compose logs
+        if: failure()

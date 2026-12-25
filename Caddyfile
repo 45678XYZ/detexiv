@@ -1,0 +1,12 @@
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# Raise this to a year once HTTPS has worked on the real domain for a while.
+	header Strict-Transport-Security max-age=3600
+
+	# The admin site is not for the internet. See compose.prod.yaml.
+	@admin path /admin /admin/*
+	respond @admin 404
+
+	reverse_proxy web:8000
+}

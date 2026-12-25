@@ -21,6 +21,14 @@ SECRET_KEY = env.str("DJANGO_SECRET_KEY")
 DEBUG = env.bool("DJANGO_DEBUG", False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", [])
 
+# On a server, Caddy receives the requests over HTTPS and passes them on. It also
+# redirects to HTTPS and sends Strict-Transport-Security, so Django need not warn about
+# those two.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SILENCED_SYSTEM_CHECKS = ["security.W004", "security.W008"]
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
 # Browsers refuse anything from other domains and any script inside a page.
 SECURE_CSP = {
     "default-src": [CSP.SELF],
@@ -70,7 +78,20 @@ TEMPLATES = [
     },
 ]
 
+# Style sheets and other static files. The development server finds them by itself. On a
+# server, WhiteNoise serves copies whose names contain a hash of the content, so that
+# browsers can keep them for good.
+
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+    STORAGES = {
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+        }
+    }
 
 # PostgreSQL and OpenSearch
 
@@ -100,6 +121,15 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     ]
 ]
+
+# Logging. By default, Django only writes to the console in debug mode.
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django": {"handlers": ["console"], "level": "INFO"}},
+}
 
 # Language and time
 
