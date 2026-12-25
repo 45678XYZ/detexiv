@@ -1,3 +1,5 @@
+from xml.etree import ElementTree
+
 import pytest
 import requests
 
@@ -55,10 +57,17 @@ def test_client_follows_the_pages_of_a_set(fake_arxiv, arxiv_page):
 
 
 def test_client_waits_as_long_as_arxiv_asks(fake_arxiv):
-    fake = fake_arxiv((503, {"Retry-After": "30"}, b""), (200, {}, b"data"))
+    fake = fake_arxiv((503, {"Retry-After": "30"}, b""), (200, {}, b"<answer/>"))
 
-    assert arxiv.Client().fetch({}) == b"data"
+    assert arxiv.Client().fetch({}).tag == "answer"
     assert [time for time, _ in fake.requests] == [100, 130]
+
+
+def test_client_repeats_requests_after_damaged_answers(fake_arxiv):
+    fake = fake_arxiv((200, {}, b"<answer"), (200, {}, b"<answer/>"))
+
+    assert arxiv.Client().fetch({}).tag == "answer"
+    assert not fake.answers
 
 
 def test_client_gives_up_after_five_more_tries(fake_arxiv):
@@ -69,9 +78,8 @@ def test_client_gives_up_after_five_more_tries(fake_arxiv):
     assert not fake.answers
 
 
-def test_client_reports_errors_in_a_response():
-    with pytest.raises(arxiv.ArxivError, match="badResumptionToken: Expired"):
-        arxiv.read_page(
-            '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
-            '<error code="badResumptionToken">Expired</error></OAI-PMH>'
-        )
+def test_answers_without_papers_are_errors():
+    root = ElementTree.fromstring("<html><body>Down for maintenance</body></html>")
+
+    with pytest.raises(arxiv.ArxivError, match="Down for maintenance"):
+        arxiv.read_page(root)

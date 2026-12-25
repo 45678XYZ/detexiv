@@ -6,9 +6,9 @@ https://info.arxiv.org/help/oa/index.html
 
 import logging
 import time
-import xml.etree.ElementTree as ElementTree
 from datetime import date
 from email.utils import parsedate_to_datetime
+from xml.etree import ElementTree
 
 import requests
 
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 
 class ArxivError(Exception):
-    """arXiv understood the request but refused it."""
+    """arXiv answered without the papers that we asked for."""
 
 
 class Client:
@@ -41,19 +41,20 @@ class Client:
         """Yield all records of a set, in lists of up to 1,300."""
         parameters = {"metadataPrefix": "arXivRaw", "set": set_name}
         while parameters:
-            response = self.fetch({"verb": "ListRecords", **parameters})
-            records, token = read_page(response)
+            root = self.fetch({"verb": "ListRecords", **parameters})
+            records, token = read_page(root)
             yield records
             parameters = {"resumptionToken": token} if token else None
 
     def fetch(self, parameters):
-        """Send a request, and repeat it up to five times if it fails."""
+        """Send a request, repeat it up to five times if it fails, and parse the XML."""
         for pause in [*PAUSES_AFTER_ERRORS, None]:
             time.sleep(max(0, self.next_request_at - time.monotonic()))
             try:
                 response = self.session.get(URL, params=parameters, timeout=60)
                 response.raise_for_status()
-            except requests.RequestException as error:
+                root = ElementTree.fromstring(response.content)
+            except (requests.RequestException, ElementTree.ParseError) as error:
                 if pause is None:
                     raise
                 pause = max(SECONDS_BETWEEN_REQUESTS, get_retry_after(error) or pause)
@@ -61,30 +62,27 @@ class Client:
                 self.next_request_at = time.monotonic() + pause
             else:
                 self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
-                return response.content
+                return root
 
 
 def get_retry_after(error):
     """Return the number of seconds that arXiv asks to wait, if it does."""
-    if error.response is None:
-        return None
-    value = error.response.headers.get("Retry-After", "")
+    response = getattr(error, "response", None)
+    value = response.headers.get("Retry-After", "") if response is not None else ""
     return int(value) if value.isdigit() else None
 
 
-def read_page(xml):
+def read_page(root):
     """Return the records in a response, and the token that leads to the next page."""
-    root = ElementTree.fromstring(xml)
-    error = root.find("oai:error", NAMESPACES)
-    if error is not None:
-        raise ArxivError(f"{error.get('code')}: {error.text}")
+    page = root.find("oai:ListRecords", NAMESPACES)
+    if page is None:
+        raise ArxivError(ElementTree.tostring(root, encoding="unicode")[:1000])
     records = [
         read_record(record)
-        for record in root.iterfind("oai:ListRecords/oai:record", NAMESPACES)
+        for record in page.iterfind("oai:record", NAMESPACES)
         if record.find("oai:header", NAMESPACES).get("status") != "deleted"
     ]
-    token = root.findtext("oai:ListRecords/oai:resumptionToken", None, NAMESPACES)
-    return records, token
+    return records, page.findtext("oai:resumptionToken", None, NAMESPACES)
 
 
 def read_record(record):

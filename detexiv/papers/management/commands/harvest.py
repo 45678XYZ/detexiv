@@ -1,6 +1,7 @@
 from collections import Counter
 from itertools import islice
 from pathlib import Path
+from xml.etree import ElementTree
 
 from django.core.management.base import BaseCommand
 
@@ -43,7 +44,7 @@ class Command(BaseCommand):
 
     def get_pages(self, sets, pages, file):
         if file:
-            yield file, arxiv.read_page(file.read_bytes())[0]
+            yield file, arxiv.read_page(ElementTree.parse(file).getroot())[0]
             return
         client = arxiv.Client()
         for name in sets:
