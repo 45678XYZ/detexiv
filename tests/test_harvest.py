@@ -153,8 +153,8 @@ def test_command_continues_after_the_last_complete_run(
     next_day = content.replace(b"2026-12-24T16:28:29Z", b"2026-12-25T00:00:01Z")
     fake = fake_arxiv(first_answer, (status, headers, next_day), NOTHING_NEW)
 
-    call_command("harvest", "--set=cs:cs:IR")
-    call_command("harvest", "--set=cs:cs:IR")
+    call_command("harvest", "--category=cs.IR")
+    call_command("harvest", "--category=cs.IR")
 
     (_, first), _, (_, last) = fake.requests
     assert "from" not in first
@@ -168,28 +168,28 @@ def test_command_continues_after_the_last_complete_run(
 
 @pytest.mark.django_db
 def test_other_runs_do_not_change_where_the_next_one_starts():
-    for set_name, status, day in [
-        ("cs:cs:IR", "complete", 10),
-        ("cs:cs:IR", "complete", 15),
-        ("cs:cs:IR", "incomplete", 16),
-        ("cs:cs:IR", "failed", 17),
-        ("cs:cs:CL", "complete", 18),
+    for category, status, day in [
+        ("cs.IR", "complete", 10),
+        ("cs.IR", "complete", 15),
+        ("cs.IR", "incomplete", 16),
+        ("cs.IR", "failed", 17),
+        ("cs.CL", "complete", 18),
     ]:
         HarvestRun.objects.create(
             source=SourceRecord.Source.ARXIV,
-            set_name=set_name,
+            category=category,
             status=status,
             source_date=date(2026, 12, day),
         )
 
-    assert get_next_start("cs:cs:IR") == date(2026, 12, 14)
+    assert get_next_start("cs.IR") == date(2026, 12, 14)
 
 
 @pytest.mark.django_db
 def test_limited_runs_are_incomplete(fake_arxiv, first_answer, opensearch):
     fake = fake_arxiv(first_answer)
 
-    call_command("harvest", "--set=cs:cs:IR", "--since=2026-12-01", "--pages=1")
+    call_command("harvest", "--category=cs.IR", "--since=2026-12-01", "--pages=1")
 
     [(_, request)] = fake.requests
     assert request["from"] == "2026-12-01"
@@ -199,20 +199,20 @@ def test_limited_runs_are_incomplete(fake_arxiv, first_answer, opensearch):
 
 
 @pytest.mark.django_db
-def test_failures_are_recorded_and_do_not_stop_other_sets(
+def test_failures_are_recorded_and_do_not_stop_other_categories(
     fake_arxiv, first_answer, last_answer, find
 ):
     error = 200, {}, b"<html>Down for maintenance</html>"
     fake_arxiv(first_answer, error, last_answer)
 
-    with pytest.raises(CommandError, match="cs:cs:IR"):
+    with pytest.raises(CommandError, match="cs.IR"):
         call_command("harvest")
 
     failed, complete = HarvestRun.objects.order_by("started_at")
-    assert (failed.set_name, failed.status) == ("cs:cs:IR", "failed")
+    assert (failed.category, failed.status) == ("cs.IR", "failed")
     assert "Down for maintenance" in failed.error
     assert failed.ended_at
-    assert (complete.set_name, complete.status) == ("cs:cs:CL", "complete")
+    assert (complete.category, complete.status) == ("cs.CL", "complete")
     # Papers that came before the failure are not lost.
     assert (failed.new, complete.unchanged) == (40, 40)
     assert find('"google similarity distance"') == ["The Google Similarity Distance"]
@@ -226,7 +226,7 @@ def test_runs_remember_which_records_were_unreadable(
     content = content.replace(b"<title>The Google Similarity Distance</title>", b"")
     fake_arxiv((status, headers, content))
 
-    call_command("harvest", "--set=cs:cs:IR")
+    call_command("harvest", "--category=cs.IR")
 
     run = HarvestRun.objects.get()
     assert (run.status, run.new, run.unreadable) == ("complete", 39, 1)
@@ -240,11 +240,11 @@ def test_crashes_are_recorded_by_the_next_run(
     fake_arxiv(first_answer, KeyboardInterrupt(), last_answer)
 
     with pytest.raises(KeyboardInterrupt):
-        call_command("harvest", "--set=cs:cs:IR")
+        call_command("harvest", "--category=cs.IR")
     run = HarvestRun.objects.get()
     assert (run.status, run.new) == ("running", 40)
 
-    call_command("harvest", "--set=cs:cs:IR")
+    call_command("harvest", "--category=cs.IR")
     run.refresh_from_db()
     assert run.status == "failed"
 
@@ -286,7 +286,7 @@ def test_admin_site_shows_papers(admin_client, papers):
 def test_admin_site_shows_runs(admin_client):
     run = HarvestRun.objects.create(
         source=SourceRecord.Source.ARXIV,
-        set_name="cs:cs:IR",
+        category="cs.IR",
         status=HarvestRun.Status.FAILED,
         error="Down for maintenance",
         new=3,
@@ -294,7 +294,7 @@ def test_admin_site_shows_runs(admin_client):
     )
 
     list_page = admin_client.get("/admin/papers/harvestrun/")
-    assert "cs:cs:IR" in list_page.text
+    assert "cs.IR" in list_page.text
     assert "3 new, 1 with TeX left" in list_page.text
     details = admin_client.get(f"/admin/papers/harvestrun/{run.pk}/change/")
     assert "Down for maintenance" in details.text

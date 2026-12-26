@@ -15,7 +15,9 @@ from xml.etree import ElementTree
 import requests
 
 URL = "https://oaipmh.arxiv.org/oai"
-SETS = ["cs:cs:IR", "cs:cs:CL"]
+
+# Groups of categories in this interface. All others belong to physics.
+GROUPS = ["cs", "econ", "eess", "math", "q-bio", "q-fin", "stat"]
 
 # arXiv allows one request every three seconds, over a single connection:
 # https://info.arxiv.org/help/api/tou.html
@@ -73,9 +75,12 @@ class Client:
         # Another command may have sent a request just before this one started.
         self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
 
-    def get_pages(self, set_name, since=None):
-        """Yield a set page by page, or only what has changed in it since a date."""
-        parameters = {"metadataPrefix": "arXivRaw", "set": set_name}
+    def get_pages(self, category, since=None):
+        """Yield a category page by page, or only what has changed in it since a date.
+
+        This includes papers whose primary category is another one.
+        """
+        parameters = {"metadataPrefix": "arXivRaw", "set": get_set(category)}
         if since:
             parameters["from"] = since.isoformat()
         while parameters:
@@ -105,6 +110,13 @@ class Client:
             else:
                 self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
                 return root
+
+
+def get_set(category):
+    """Return what the interface calls a category: "cs:cs:IR" or "physics:hep-th"."""
+    archive = category.split(".")[0]
+    group = archive if archive in GROUPS else "physics"
+    return f"{group}:{category.replace('.', ':')}"
 
 
 def get_retry_after(error):

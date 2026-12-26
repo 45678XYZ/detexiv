@@ -102,7 +102,7 @@ class SourceRecord(models.Model):
 
 
 class HarvestRun(models.Model):
-    """One attempt to copy the changes in a set of papers from a source."""
+    """One attempt to copy the changes in a category of papers from a source."""
 
     class Status(models.TextChoices):
         RUNNING = "running"
@@ -111,7 +111,7 @@ class HarvestRun(models.Model):
         FAILED = "failed"
 
     source = models.CharField(max_length=20, choices=SourceRecord.Source)
-    set_name = models.CharField("set", max_length=50)
+    category = models.CharField(max_length=50)
     since = models.DateField(
         null=True,
         blank=True,
@@ -137,4 +137,4 @@ class HarvestRun(models.Model):
     with_tex_left = models.PositiveIntegerField("with TeX left", default=0)
 
     def __str__(self):
-        return f"{self.set_name}, {self.started_at:%Y-%m-%d %H:%M}"
+        return f"{self.category}, {self.started_at:%Y-%m-%d %H:%M}"

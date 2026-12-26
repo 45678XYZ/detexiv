@@ -15,24 +15,24 @@ ARXIV = SourceRecord.Source.ARXIV
 logger = logging.getLogger(__name__)
 
 
-def harvest(client, set_name, since=None, max_pages=None):
-    """Save all changes in a set of arXiv papers, and return the HarvestRun.
+def harvest(client, category, since=None, max_pages=None):
+    """Save all changes in a category of arXiv, and return the HarvestRun.
 
     Without a date, this continues after the last complete run. If there is none, it
-    reads the whole set. Errors do not get out of here, so that other sets still get
-    their turn.
+    reads the whole category. Errors do not get out of here, so that other categories
+    still get their turn.
     """
     # Only one job runs at a time, so these must have crashed.
     HarvestRun.objects.filter(status=HarvestRun.Status.RUNNING).update(
         status=HarvestRun.Status.FAILED, error="The process stopped unexpectedly."
     )
     run = HarvestRun.objects.create(
-        source=ARXIV, set_name=set_name, since=since or get_next_start(set_name)
+        source=ARXIV, category=category, since=since or get_next_start(category)
     )
     try:
-        for page in islice(client.get_pages(set_name, run.since), max_pages):
+        for page in islice(client.get_pages(category, run.since), max_pages):
             counts = save_page(page)
-            logger.info("%s: %s", set_name, describe(counts))
+            logger.info("%s: %s", category, describe(counts))
             run.source_date = run.source_date or page.sent_on
             for name, count in counts.items():
                 setattr(run, name, getattr(run, name) + count)
@@ -41,7 +41,7 @@ def harvest(client, set_name, since=None, max_pages=None):
             run.save()  # shows the progress, and stays if the process crashes
         run.status = run.Status.INCOMPLETE if page.token else run.Status.COMPLETE
     except Exception as error:
-        logger.exception("The harvest of %s failed", set_name)
+        logger.exception("The harvest of %s failed", category)
         run.status = run.Status.FAILED
         run.error += f"{type(error).__name__}: {error}"
     run.ended_at = timezone.now()
@@ -49,13 +49,13 @@ def harvest(client, set_name, since=None, max_pages=None):
     return run
 
 
-def get_next_start(set_name):
+def get_next_start(category):
     """Return the date from which the next run has to look for changes.
 
     This repeats one day, in case arXiv publishes some changes late. It costs nothing,
     because saving a record again changes nothing.
     """
-    runs = HarvestRun.objects.filter(source=ARXIV, set_name=set_name)
+    runs = HarvestRun.objects.filter(source=ARXIV, category=category)
     last = runs.filter(status=HarvestRun.Status.COMPLETE).order_by("started_at").last()
     return last.source_date - timedelta(days=1) if last else None
 

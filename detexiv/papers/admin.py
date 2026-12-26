@@ -31,8 +31,8 @@ class PaperAdmin(ReadOnly, admin.ModelAdmin):
 
 @admin.register(HarvestRun)
 class HarvestRunAdmin(ReadOnly, admin.ModelAdmin):
-    list_display = ["started_at", "set_name", "since", "status", "records"]
-    list_filter = ["status", "set_name"]
+    list_display = ["started_at", "category", "since", "status", "records"]
+    list_filter = ["status", "category"]
     ordering = ["-started_at"]
     readonly_fields = ["started_at"]
 
