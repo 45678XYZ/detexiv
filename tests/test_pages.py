@@ -3,24 +3,14 @@
 import re
 
 import pytest
-from django.core.management import call_command
 from django.db import OperationalError
 from django.urls import reverse
+from django.utils.timezone import now
 
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.web import views
 
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture
-def papers(arxiv_page):
-    call_command("harvest", file=arxiv_page)
-
-
-@pytest.fixture
-def index(papers, opensearch):
-    call_command("rebuild_index")
 
 
 def get_text(response):
@@ -116,6 +106,14 @@ def test_arxiv_ids_lead_to_the_paper(client, papers, query):
     assert response.headers["Location"] == "/arxiv/cs/0412098"
 
 
+def test_deleted_papers_leave_the_results_before_the_index_changes(client, index):
+    address = "/search?q=google+similarity"
+    assert "The Google Similarity Distance" in client.get(address).text
+
+    SourceRecord.objects.filter(source_id="cs/0412098").update(deleted_at=now())
+    assert "The Google Similarity Distance" not in client.get(address).text
+
+
 def test_search_page_without_opensearch(client, settings, caplog):
     settings.OPENSEARCH_URL = "http://127.0.0.1:9"
 
@@ -175,6 +173,13 @@ def test_every_paper_has_one_address(client, papers, arxiv_id):
     response = client.get(reverse("arxiv-paper", args=[arxiv_id]))
 
     assert response.headers["Location"] == "/arxiv/cs/0412098"
+
+
+def test_pages_of_deleted_papers_are_gone(client, papers):
+    SourceRecord.objects.filter(source_id="cs/0412098").update(deleted_at=now())
+
+    assert client.get("/arxiv/cs/0412098").status_code == 404
+    assert client.get("/arxiv/1009.2913").status_code == 200
 
 
 @pytest.mark.parametrize("path", ["/arxiv/9999.99999", "/arxiv/nonsense", "/nonsense"])

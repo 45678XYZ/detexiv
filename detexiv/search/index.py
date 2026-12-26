@@ -1,7 +1,10 @@
+import hashlib
+import json
 from collections.abc import Iterable
 from datetime import UTC, datetime
+from itertools import batched
 
-from opensearchpy import OpenSearch
+from opensearchpy import NotFoundError, OpenSearch
 from opensearchpy.helpers import bulk
 
 DEFINITION = {
@@ -55,21 +58,47 @@ DEFINITION = {
     },
 }
 
+# Every index remembers the definition that it was built with.
+FINGERPRINT = hashlib.sha256(json.dumps(DEFINITION).encode()).hexdigest()
+DEFINITION["mappings"]["_meta"] = {"definition": FINGERPRINT}
 
-def rebuild_index(
-    client: OpenSearch, alias: str, papers: Iterable[tuple[int | str, dict]]
-) -> int:
-    """Build a new index from the papers, and return their number.
+# Pairs of an ID and the properties above, or None if the paper should not be found
+Papers = Iterable[tuple[int | str, dict | None]]
 
-    Each paper is a pair of an ID and a dictionary with the properties above. Searches
-    use the alias, which points to the previous index until the new one is complete.
+
+def is_up_to_date(client: OpenSearch, alias: str) -> bool:
+    """Return whether there is an index, and whether it has the definition above."""
+    try:
+        [index] = client.indices.get_mapping(index=alias).values()
+    except NotFoundError:
+        return False
+    return index["mappings"].get("_meta") == DEFINITION["mappings"]["_meta"]
+
+
+def update_index(client: OpenSearch, alias: str, papers: Papers) -> None:
+    """Add, replace, or remove single papers in an index that exists."""
+    for batch in batched(papers, 500, strict=False):
+        bulk(
+            client,
+            make_actions(alias, batch),
+            # OpenSearch would otherwise create a missing index and guess its structure.
+            require_alias=True,
+        )
+        removed = [id for id, fields in batch if not fields]
+        query = {"ids": {"values": removed}}
+        client.delete_by_query(index=alias, body={"query": query})
+    client.indices.refresh(index=alias)
+
+
+def rebuild_index(client: OpenSearch, alias: str, papers: Papers) -> None:
+    """Build a new index from the papers.
+
+    Searches use the alias, which points to the previous index until the new one is
+    complete.
     """
     name = f"{alias}.{datetime.now(UTC):%Y%m%d-%H%M%S-%f}"
     client.indices.create(index=name, body=DEFINITION)
-    count, _ = bulk(
-        client,
-        ({"_index": name, "_id": id, "_source": fields} for id, fields in papers),
-    )
+    bulk(client, make_actions(name, papers))
     client.indices.refresh(index=name)
 
     # This also removes incomplete indexes that earlier attempts may have left behind.
@@ -82,4 +111,11 @@ def rebuild_index(
             ]
         }
     )
-    return count
+
+
+def make_actions(index: str, papers: Papers) -> Iterable[dict]:
+    return (
+        {"_index": index, "_id": id, "_source": fields}
+        for id, fields in papers
+        if fields
+    )

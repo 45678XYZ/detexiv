@@ -7,7 +7,8 @@ https://info.arxiv.org/help/oa/index.html
 import logging
 import re
 import time
-from datetime import date
+from dataclasses import dataclass, field
+from datetime import date, datetime
 from email.utils import parsedate_to_datetime
 from xml.etree import ElementTree
 
@@ -20,6 +21,7 @@ SETS = ["cs:cs:IR", "cs:cs:CL"]
 # https://info.arxiv.org/help/api/tou.html
 SECONDS_BETWEEN_REQUESTS = 3
 PAUSES_AFTER_ERRORS = [5, 10, 20, 40, 80]
+LONGEST_PAUSE = 600
 
 NAMESPACES = {
     "oai": "http://www.openarchives.org/OAI/2.0/",
@@ -54,34 +56,52 @@ class ArxivError(Exception):
     """arXiv answered without the papers that we asked for."""
 
 
+@dataclass
+class Page:
+    """One answer from arXiv, with up to 1,300 records."""
+
+    sent_on: date  # in UTC, like all dates from arXiv
+    records: list[dict] = field(default_factory=list)  # with fields of SourceRecord
+    deleted: list[str] = field(default_factory=list)  # IDs of papers that are gone
+    unreadable: list[str] = field(default_factory=list)  # IDs of unexpected records
+    token: str | None = None  # leads to the next page
+
+
 class Client:
     def __init__(self):
         self.session = requests.Session()
-        self.next_request_at = 0
+        # Another command may have sent a request just before this one started.
+        self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
 
-    def get_pages(self, set_name):
-        """Yield all records of a set, in lists of up to 1,300."""
+    def get_pages(self, set_name, since=None):
+        """Yield a set page by page, or only what has changed in it since a date."""
         parameters = {"metadataPrefix": "arXivRaw", "set": set_name}
+        if since:
+            parameters["from"] = since.isoformat()
         while parameters:
             root = self.fetch({"verb": "ListRecords", **parameters})
-            records, token = read_page(root)
-            yield records
-            parameters = {"resumptionToken": token} if token else None
+            page = read_page(root, can_be_empty="from" in parameters)
+            yield page
+            parameters = {"resumptionToken": page.token} if page.token else None
 
     def fetch(self, parameters):
         """Send a request, repeat it up to five times if it fails, and parse the XML."""
         for pause in [*PAUSES_AFTER_ERRORS, None]:
-            time.sleep(max(0, self.next_request_at - time.monotonic()))
+            wait = self.next_request_at - time.monotonic()
+            if wait > LONGEST_PAUSE:
+                raise ArxivError(f"arXiv wants no requests for {wait:.0f} seconds.")
+            time.sleep(max(0, wait))
             try:
                 response = self.session.get(URL, params=parameters, timeout=60)
                 response.raise_for_status()
                 root = ElementTree.fromstring(response.content)
             except (requests.RequestException, ElementTree.ParseError) as error:
-                if pause is None:
+                wait = get_retry_after(error) or pause or 0
+                wait = max(SECONDS_BETWEEN_REQUESTS, wait)
+                self.next_request_at = time.monotonic() + wait
+                if pause is None or wait > LONGEST_PAUSE:
                     raise
-                pause = max(SECONDS_BETWEEN_REQUESTS, get_retry_after(error) or pause)
-                logger.warning("Trying again in %s seconds: %s", pause, error)
-                self.next_request_at = time.monotonic() + pause
+                logger.warning("Trying again in %s seconds: %s", wait, error)
             else:
                 self.next_request_at = time.monotonic() + SECONDS_BETWEEN_REQUESTS
                 return root
@@ -94,17 +114,36 @@ def get_retry_after(error):
     return int(value) if value.isdigit() else None
 
 
-def read_page(root):
-    """Return the records in a response, and the token that leads to the next page."""
-    page = root.find("oai:ListRecords", NAMESPACES)
-    if page is None:
+def read_page(root, can_be_empty=False):
+    """Turn a response into a Page.
+
+    Only an answer about changes can be empty. Anywhere else, papers would be missing.
+    """
+    content = root.find("oai:ListRecords", NAMESPACES)
+    nothing_new = root.find("oai:error[@code='noRecordsMatch']", NAMESPACES)
+    if content is None and (nothing_new is None or not can_be_empty):
         raise ArxivError(ElementTree.tostring(root, encoding="unicode")[:1000])
-    records = [
-        read_record(record)
-        for record in page.iterfind("oai:record", NAMESPACES)
-        if record.find("oai:header", NAMESPACES).get("status") != "deleted"
-    ]
-    return records, page.findtext("oai:resumptionToken", None, NAMESPACES)
+
+    sent_at = root.findtext("oai:responseDate", None, NAMESPACES)
+    page = Page(sent_on=datetime.fromisoformat(sent_at).date())
+    if content is None:
+        return page
+    page.token = content.findtext("oai:resumptionToken", None, NAMESPACES)
+    for record in content.iterfind("oai:record", NAMESPACES):
+        header = record.find("oai:header", NAMESPACES)
+        name = header.findtext("oai:identifier", "", NAMESPACES)
+        arxiv_id = name.removeprefix("oai:arXiv.org:")
+        if header.get("status") == "deleted":
+            page.deleted.append(arxiv_id)
+            continue
+        try:
+            page.records.append(read_record(record))
+        except Exception:  # one odd record must not block all others
+            logger.exception("Cannot read the record of %s", arxiv_id)
+            page.unreadable.append(arxiv_id)
+    if page.unreadable and not page.records:  # arXiv has probably changed the format
+        raise ArxivError(f"Cannot read any record, such as {page.unreadable[0]}.")
+    return page
 
 
 def read_record(record):
@@ -116,7 +155,7 @@ def read_record(record):
 
     dates = metadata.iterfind("raw:version/raw:date", NAMESPACES)
     modified_on = record.findtext("oai:header/oai:datestamp", None, NAMESPACES)
-    return {
+    fields = {
         "source_id": text("id"),
         "title": text("title"),
         "abstract": text("abstract"),
@@ -129,3 +168,6 @@ def read_record(record):
         "license": text("license"),
         "modified_on": date.fromisoformat(modified_on),
     }
+    if not (fields["source_id"] and fields["title"] and fields["version_dates"]):
+        raise ArxivError("The ID, the title, or the versions are missing.")
+    return fields

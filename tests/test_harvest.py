@@ -2,19 +2,50 @@ from datetime import UTC, date, datetime
 from xml.etree import ElementTree
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
+from django.db import connection
+from django.test import override_settings
+from opensearchpy import ConnectionError
 
-from detexiv.papers.harvesting import save_records
-from detexiv.papers.models import Paper, SourceRecord
+from detexiv.papers.harvesting import describe, get_next_start, save_page
+from detexiv.papers.indexing import update_index
+from detexiv.papers.locking import LOCK_ID
+from detexiv.papers.models import HarvestRun, Paper, SourceRecord
+from detexiv.search import index as search_index
 from detexiv.search.query import search
 from detexiv.sources import arxiv
 
+NOTHING_NEW = (
+    200,
+    {},
+    b"""
+    <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+      <responseDate>2026-12-26T05:30:00Z</responseDate>
+      <error code="noRecordsMatch">Nothing has changed.</error>
+    </OAI-PMH>
+    """,
+)
 
-@pytest.mark.django_db
-def test_harvest_saves_papers(arxiv_page, capsys):
-    call_command("harvest", file=arxiv_page)
 
-    assert "40 new" in capsys.readouterr().out
+def read(file, old="", new=""):
+    """Read a saved page, after replacing some text in it."""
+    text = file.read_text().replace(old, new)
+    return arxiv.read_page(ElementTree.fromstring(text))
+
+
+@pytest.fixture
+def find(opensearch, settings):
+    """Search and return the titles of the results."""
+
+    def find(text):
+        hits = search(opensearch, settings.SEARCH_INDEX, text).hits
+        return [Paper.objects.get(pk=hit.id).title for hit in hits]
+
+    return find
+
+
+def test_papers_are_saved(papers):
+    assert Paper.objects.count() == 40
     record = SourceRecord.objects.get(source_id="1212.2477")
     assert record.source == SourceRecord.Source.ARXIV
     assert record.authors.startswith("Shyong (Tony) K. Lam, David M Pennock,")
@@ -26,38 +57,25 @@ def test_harvest_saves_papers(arxiv_page, capsys):
     assert record.paper.authors[:2] == ["Shyong K. Lam", "David M Pennock"]
 
 
-@pytest.mark.django_db
-def test_harvest_removes_tex_but_keeps_the_original(arxiv_page):
-    call_command("harvest", file=arxiv_page)
-
+def test_tex_is_removed_but_the_original_stays(papers):
     record = SourceRecord.objects.get(source_id="cs/0510020")
     assert record.title.startswith(r"Sur le statut r\'{e}f\'{e}rentiel des entit\'{e}s")
     assert record.paper.title.startswith("Sur le statut référentiel des entités")
 
 
-@pytest.mark.django_db
-def test_harvest_saves_the_dates_of_the_first_and_the_latest_version(arxiv_page):
-    call_command("harvest", file=arxiv_page)
-
+def test_dates_of_the_first_and_the_latest_version_are_saved(papers):
     paper = Paper.objects.get(records__source_id="2510.25401")
     assert paper.first_version_at == datetime(2025, 10, 29, 11, 20, 10, tzinfo=UTC)
     assert paper.latest_version_at == datetime(2026, 12, 19, 13, 55, 16, tzinfo=UTC)
 
 
-@pytest.mark.django_db
-def test_second_harvest_only_saves_changes(arxiv_page, tmp_path, capsys):
-    call_command("harvest", file=arxiv_page)
+def test_only_changes_are_saved(papers, arxiv_page):
     paper = Paper.objects.get(records__source_id="cs/0412098")
-    changed_page = tmp_path / "page.xml"
-    changed_page.write_text(
-        arxiv_page.read_text().replace("The Google Similarity Distance", "A New Title")
-    )
+    changed_page = read(arxiv_page, "The Google Similarity Distance", "A New Title")
 
-    call_command("harvest", file=arxiv_page)
-    assert "40 unchanged" in capsys.readouterr().out
+    assert describe(save_page(read(arxiv_page))) == "40 unchanged"
+    assert describe(save_page(changed_page)) == "1 changed, 39 unchanged"
 
-    call_command("harvest", file=changed_page)
-    assert "Total: 1 changed, 39 unchanged" in capsys.readouterr().out
     assert Paper.objects.count() == 40
     paper.refresh_from_db()
     assert paper.title == "A New Title"
@@ -65,30 +83,197 @@ def test_second_harvest_only_saves_changes(arxiv_page, tmp_path, capsys):
 
 @pytest.mark.django_db
 def test_repeated_records_are_saved_once(arxiv_page):
-    records, _ = arxiv.read_page(ElementTree.parse(arxiv_page).getroot())
+    page = read(arxiv_page)
+    page.records *= 2
 
-    counts = save_records(SourceRecord.Source.ARXIV, records + records)
+    assert describe(save_page(page)) == "40 new, 40 unchanged"
 
-    assert counts == {"new": 40, "unchanged": 40}
+
+def test_deleted_papers_cannot_be_found_until_they_return(index, find, arxiv_page):
+    deletion = arxiv.Page(date(2026, 12, 25), deleted=["cs/0412098", "9999.99999"])
+
+    assert describe(save_page(deletion)) == "1 deleted"
+    assert update_index() == 1
+    assert find('"google similarity distance"') == []
+
+    assert describe(save_page(deletion)) == "no changes"
+    assert update_index() == 0
+
+    assert describe(save_page(read(arxiv_page))) == "1 changed, 39 unchanged"
+    assert update_index() == 1
+    assert find('"google similarity distance"') == ["The Google Similarity Distance"]
+
+
+def test_index_is_rebuilt_if_its_definition_changes(index, monkeypatch):
+    assert update_index() == 0
+
+    meta = {"definition": "another one"}
+    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
+
+    assert update_index() == 40
+    assert update_index() == 0
 
 
 @pytest.mark.django_db
-def test_harvested_papers_are_searchable(arxiv_page, opensearch, settings, capsys):
+def test_command_can_read_a_saved_page(arxiv_page, find, capsys):
     call_command("harvest", file=arxiv_page)
-    call_command("rebuild_index")
 
-    assert "40 papers are searchable" in capsys.readouterr().out
-    results = search(opensearch, settings.SEARCH_INDEX, "google distance cilibrasi")
-    paper = Paper.objects.get(pk=results.hits[0].id)
-    assert paper.title == "The Google Similarity Distance"
+    output = capsys.readouterr().out
+    assert "40 new" in output
+    assert "Papers updated in the search index: 40" in output
+    assert find('"google similarity distance"') == ["The Google Similarity Distance"]
 
 
 @pytest.mark.django_db
-def test_admin_site_shows_papers(admin_client, arxiv_page):
+def test_command_continues_after_the_last_complete_run(
+    fake_arxiv, first_answer, last_answer, opensearch
+):
+    status, headers, content = last_answer
+    next_day = content.replace(b"2026-12-24T16:28:29Z", b"2026-12-25T00:00:01Z")
+    fake = fake_arxiv(first_answer, (status, headers, next_day), NOTHING_NEW)
+
+    call_command("harvest", "--set=cs:cs:IR")
+    call_command("harvest", "--set=cs:cs:IR")
+
+    (_, first), _, (_, last) = fake.requests
+    assert "from" not in first
+    assert last["from"] == "2026-12-23"  # one day before the first run started
+    first, last = HarvestRun.objects.order_by("started_at")
+    assert (first.status, first.new, first.unchanged) == ("complete", 40, 40)
+    assert first.source_date == date(2026, 12, 24)
+    assert (last.status, last.new, last.unchanged) == ("complete", 0, 0)
+    assert last.source_date == date(2026, 12, 26)
+
+
+@pytest.mark.django_db
+def test_other_runs_do_not_change_where_the_next_one_starts():
+    for set_name, status, day in [
+        ("cs:cs:IR", "complete", 10),
+        ("cs:cs:IR", "complete", 15),
+        ("cs:cs:IR", "incomplete", 16),
+        ("cs:cs:IR", "failed", 17),
+        ("cs:cs:CL", "complete", 18),
+    ]:
+        HarvestRun.objects.create(
+            source=SourceRecord.Source.ARXIV,
+            set_name=set_name,
+            status=status,
+            source_date=date(2026, 12, day),
+        )
+
+    assert get_next_start("cs:cs:IR") == date(2026, 12, 14)
+
+
+@pytest.mark.django_db
+def test_limited_runs_are_incomplete(fake_arxiv, first_answer, opensearch):
+    fake = fake_arxiv(first_answer)
+
+    call_command("harvest", "--set=cs:cs:IR", "--since=2026-12-01", "--pages=1")
+
+    [(_, request)] = fake.requests
+    assert request["from"] == "2026-12-01"
+    run = HarvestRun.objects.get()
+    assert (run.status, run.new) == ("incomplete", 40)
+    assert run.since == date(2026, 12, 1)
+
+
+@pytest.mark.django_db
+def test_failures_are_recorded_and_do_not_stop_other_sets(
+    fake_arxiv, first_answer, last_answer, find
+):
+    error = 200, {}, b"<html>Down for maintenance</html>"
+    fake_arxiv(first_answer, error, last_answer)
+
+    with pytest.raises(CommandError, match="cs:cs:IR"):
+        call_command("harvest")
+
+    failed, complete = HarvestRun.objects.order_by("started_at")
+    assert (failed.set_name, failed.status) == ("cs:cs:IR", "failed")
+    assert "Down for maintenance" in failed.error
+    assert failed.ended_at
+    assert (complete.set_name, complete.status) == ("cs:cs:CL", "complete")
+    # Papers that came before the failure are not lost.
+    assert (failed.new, complete.unchanged) == (40, 40)
+    assert find('"google similarity distance"') == ["The Google Similarity Distance"]
+
+
+@pytest.mark.django_db
+def test_runs_remember_which_records_were_unreadable(
+    fake_arxiv, last_answer, opensearch
+):
+    status, headers, content = last_answer
+    content = content.replace(b"<title>The Google Similarity Distance</title>", b"")
+    fake_arxiv((status, headers, content))
+
+    call_command("harvest", "--set=cs:cs:IR")
+
+    run = HarvestRun.objects.get()
+    assert (run.status, run.new, run.unreadable) == ("complete", 39, 1)
+    assert run.error == "Unreadable: cs/0412098\n"
+
+
+@pytest.mark.django_db
+def test_crashes_are_recorded_by_the_next_run(
+    fake_arxiv, first_answer, last_answer, opensearch
+):
+    fake_arxiv(first_answer, KeyboardInterrupt(), last_answer)
+
+    with pytest.raises(KeyboardInterrupt):
+        call_command("harvest", "--set=cs:cs:IR")
+    run = HarvestRun.objects.get()
+    assert (run.status, run.new) == ("running", 40)
+
+    call_command("harvest", "--set=cs:cs:IR")
+    run.refresh_from_db()
+    assert run.status == "failed"
+
+
+@pytest.mark.django_db
+def test_papers_are_indexed_later_if_opensearch_is_down(arxiv_page, find):
+    with override_settings(OPENSEARCH_URL="http://127.0.0.1:1"):
+        with pytest.raises(ConnectionError):
+            call_command("harvest", file=arxiv_page)
+
     call_command("harvest", file=arxiv_page)
+    assert find('"google similarity distance"') == ["The Google Similarity Distance"]
+
+
+@pytest.mark.django_db
+def test_only_one_job_runs_at_a_time(arxiv_page):
+    other = connection.copy()
+    try:
+        with other.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_lock(%s)", [LOCK_ID])
+        for command in ["harvest", "rebuild_index"]:
+            with pytest.raises(CommandError, match="Another job"):
+                call_command(command)
+    finally:
+        other.close()
+
+    assert not HarvestRun.objects.exists()
+
+
+def test_admin_site_shows_papers(admin_client, papers):
     paper = Paper.objects.get(records__source_id="1212.2477")
 
-    papers = admin_client.get("/admin/papers/paper/", {"q": "1212.2477"})
-    assert "1 Billion Pages" in papers.text
+    list_page = admin_client.get("/admin/papers/paper/", {"q": "1212.2477"})
+    assert "1 Billion Pages" in list_page.text
     details = admin_client.get(f"/admin/papers/paper/{paper.pk}/change/")
     assert "Shyong (Tony) K. Lam" in details.text
+
+
+def test_admin_site_shows_runs(admin_client):
+    run = HarvestRun.objects.create(
+        source=SourceRecord.Source.ARXIV,
+        set_name="cs:cs:IR",
+        status=HarvestRun.Status.FAILED,
+        error="Down for maintenance",
+        new=3,
+        with_tex_left=1,
+    )
+
+    list_page = admin_client.get("/admin/papers/harvestrun/")
+    assert "cs:cs:IR" in list_page.text
+    assert "3 new, 1 with TeX left" in list_page.text
+    details = admin_client.get(f"/admin/papers/harvestrun/{run.pk}/change/")
+    assert "Down for maintenance" in details.text

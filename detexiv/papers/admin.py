@@ -1,10 +1,11 @@
 from django.contrib import admin
 
-from .models import Paper, SourceRecord
+from .harvesting import describe
+from .models import HarvestRun, Paper, SourceRecord
 
 
 class ReadOnly:
-    """Papers come from their sources, and the next harvest would undo any edits."""
+    """Only harvests change this data, and the next one would undo any edits."""
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -26,3 +27,14 @@ class PaperAdmin(ReadOnly, admin.ModelAdmin):
     ordering = ["-first_version_at"]
     search_fields = ["title", "records__source_id"]
     inlines = [SourceRecordInline]
+
+
+@admin.register(HarvestRun)
+class HarvestRunAdmin(ReadOnly, admin.ModelAdmin):
+    list_display = ["started_at", "set_name", "since", "status", "records"]
+    list_filter = ["status", "set_name"]
+    ordering = ["-started_at"]
+    readonly_fields = ["started_at"]
+
+    def records(self, run):
+        return describe(vars(run))

@@ -1,9 +1,7 @@
-from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from detexiv.papers.models import Paper
-from detexiv.search.client import connect
-from detexiv.search.index import rebuild_index
+from detexiv.papers.indexing import rebuild_index
+from detexiv.papers.locking import only_one_job
 
 
 class Command(BaseCommand):
@@ -13,10 +11,6 @@ class Command(BaseCommand):
     )
 
     def handle(self, **options):
-        papers = Paper.objects.prefetch_related("records").iterator(chunk_size=1000)
-        count = rebuild_index(
-            connect(settings.OPENSEARCH_URL, timeout=60),
-            settings.SEARCH_INDEX,
-            ((paper.pk, paper.to_document()) for paper in papers),
-        )
-        self.stdout.write(self.style.SUCCESS(f"{count} papers are searchable."))
+        with only_one_job():
+            count = rebuild_index()
+        self.stdout.write(f"Papers updated in the search index: {count}")

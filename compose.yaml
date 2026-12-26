@@ -9,7 +9,6 @@
 #   searchable:
 #
 #     docker compose exec web python manage.py harvest --set cs:cs:IR --pages 1
-#     docker compose exec web python manage.py rebuild_index
 #
 # - Server: compose.prod.yaml, because .env names it there. See .env.example.
 
