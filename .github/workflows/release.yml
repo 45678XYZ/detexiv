@@ -1,5 +1,7 @@
 name: Release
 
+# Push the tag first, and main only after this has succeeded. Installations read
+# compose.yaml from main, which must not name a version that does not exist yet.
 on:
   push:
     tags: ["v*"]
