@@ -1,53 +1,106 @@
-# The services that run everywhere. Docker Compose adds a second file to this one:
+# A complete installation of Detexiv. The README explains how to start it.
 #
-# - Development: compose.override.yaml, without being told to. Start with
-#
-#     cp .env.example .env
-#     docker compose up
-#
-#   and open http://127.0.0.1:8000. This copies 1,300 papers from arXiv and makes them
-#   searchable:
-#
-#     docker compose exec web python manage.py harvest --category cs.IR --pages 1
-#
-# - Server: compose.prod.yaml, because .env names it there. See .env.example.
+# Settings belong in the file .env. If they are not enough, write your own changes to a
+# file named compose.override.yaml. Docker Compose adds it to this one, and updates do not
+# touch it. For development, see compose.dev.yaml.
 
 name: detexiv
 
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: local  # deletes old messages, so logs cannot fill the disk
+
+x-health: &health
+  interval: 30s
+  timeout: 10s
+  start_period: 5m  # slow computers need some time
+  start_interval: 1s
+
+x-detexiv: &detexiv
+  <<: *service
+  image: ghcr.io/45678xyz/detexiv:v0.1.0-alpha.1
+  environment:
+    ARXIV_CATEGORIES: ${ARXIV_CATEGORIES:-cs.IR,cs.CL}
+    DJANGO_ALLOWED_HOSTS: "*"  # Caddy only passes on requests for this site
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?add it to the file .env}
+    POSTGRES_HOST: db
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?add it to the file .env}
+    OPENSEARCH_URL: http://opensearch:9200
+
+x-caddyfile: &caddyfile |
+  ${SITE_DOMAIN:-:80} {
+  	encode zstd gzip
+
+  	# Only for an hour, so that a site can still go back to HTTP.
+  	@https protocol https
+  	header @https Strict-Transport-Security max-age=3600
+
+  	# The admin site is not for the internet.
+  	@admin path /admin /admin/*
+  	respond @admin 404
+
+  	reverse_proxy web:8000
+  }
+
 services:
+  caddy:
+    <<: *service
+    image: caddy:2.11.9
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    labels:
+      # Docker Compose does not notice a change in a config, only one in a label.
+      caddyfile: *caddyfile
+    volumes:
+      - caddy:/data
+    depends_on:
+      - web
+
   web:
-    build: .
-    env_file: .env
-    environment:
-      POSTGRES_HOST: db
-      OPENSEARCH_URL: http://opensearch:9200
+    <<: *detexiv
     healthcheck:
+      <<: *health
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health')"]
-      interval: 10s
-      timeout: 10s
-      start_period: 30s
-      start_interval: 1s
     depends_on:
       db:
         condition: service_healthy
       opensearch:
         condition: service_healthy
 
+  # After the first start, this copies all papers of the chosen categories from arXiv.
+  # Then it looks for changes twice a day. To see what it is doing:
+  #
+  #   docker compose logs --follow updates
+  updates:
+    <<: *detexiv
+    command: python manage.py run_updates
+    init: true  # passes on the signal to stop
+    depends_on:
+      web:
+        condition: service_healthy  # because it prepares the database
+
   db:
+    <<: *service
     image: postgres:18.7-trixie
     environment:
       POSTGRES_USER: detexiv
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy .env.example to .env first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - db:/var/lib/postgresql
     healthcheck:
+      <<: *health
       # Over TCP, because the temporary server that runs during the first start only
       # accepts connections through a socket.
       test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=detexiv"]
-      interval: 2s
-      retries: 30
 
   opensearch:
+    <<: *service
     image: opensearchproject/opensearch:3.10.1
     environment:
       discovery.type: single-node
@@ -59,13 +112,18 @@ services:
       search.insights.top_queries.latency.enabled: "false"
       search.insights.top_queries.cpu.enabled: "false"
       search.insights.top_queries.memory.enabled: "false"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m  # enough for 600,000 papers in a test
     volumes:
       - opensearch:/usr/share/opensearch/data
     healthcheck:
+      <<: *health
       test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:9200/_cluster/health"]
-      interval: 5s
-      retries: 30
+
+configs:
+  caddyfile:
+    content: *caddyfile
 
 volumes:
+  caddy:
   db:
   opensearch:
