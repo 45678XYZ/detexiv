@@ -1,5 +1,8 @@
 from django import forms
+from django.conf import settings
 from django.utils import timezone
+
+from detexiv.sources.arxiv_categories import CATEGORIES
 
 FIRST_YEAR = 1991  # when arXiv started
 
@@ -7,6 +10,11 @@ FIRST_YEAR = 1991  # when arXiv started
 def get_years():
     years = range(timezone.now().year, FIRST_YEAR - 1, -1)
     return [("", "Any year"), *((year, year) for year in years)]
+
+
+def get_categories():
+    names = [(id, f"{id} {CATEGORIES[id]}") for id in settings.ARXIV_CATEGORIES]
+    return [("", "Any"), *names]
 
 
 class SearchOptions(forms.Form):
@@ -21,12 +29,15 @@ class SearchOptions(forms.Form):
         choices=[("", "Relevance"), ("newest", "Newest")],
         required=False,
     )
-    category = forms.ChoiceField(
-        choices=[("", "Any"), ("cs.IR", "cs.IR"), ("cs.CL", "cs.CL")], required=False
-    )
+    category = forms.ChoiceField(choices=get_categories, required=False)
     since = forms.TypedChoiceField(
         label="From", choices=get_years, coerce=int, empty_value=None, required=False
     )
     until = forms.TypedChoiceField(
         label="To", choices=get_years, coerce=int, empty_value=None, required=False
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if len(settings.ARXIV_CATEGORIES) == 1:
+            del self.fields["category"]

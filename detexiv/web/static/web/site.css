@@ -109,7 +109,9 @@ input {
 }
 
 select {
+  max-width: 9.5rem;
   padding: 0.25rem 0.5rem;
+  text-overflow: ellipsis;
 }
 
 button {
