@@ -33,6 +33,18 @@ def test_search_page(client, index, django_assert_max_num_queries):
     assert "<mark>Google</mark>" in text
 
 
+def test_results_show_which_words_are_missing(client, index):
+    def get_words(**parameters):
+        text = get_text(client.get("/search", parameters))
+        return re.findall(r'<p class="words"> ?(.+?) ?</p>', text)
+
+    query = "google distance zzzzzz"
+    assert "Contains: google, distance · Missing: zzzzzz" in get_words(q=query)
+    assert "Contains every word" in get_words(q="google distance")
+    assert get_words(q="google distance", sort="newest") == []
+    assert get_words(q="google") == []
+
+
 def test_long_author_lists_are_shortened(client, index):
     response = client.get("/search", {"q": '"DeepXiv-SDK"'})
 

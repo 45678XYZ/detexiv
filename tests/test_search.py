@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 
@@ -114,6 +115,50 @@ def test_search_highlights_matches_in_escaped_text(opensearch, sort):
     assert results.hits[0].passage == (
         "The &lt;<mark>script</mark>&gt; tag &amp; its uses."
     )
+
+
+def test_passages_show_quoted_words_together(opensearch):
+    apart = "Dense vectors make a dense index for retrieval."
+    together = "Later, a dense retriever reads it."
+    others = "Something else follows. " * 20
+    abstract = f"{apart} {others} {together} {others}"
+    rebuild_index(opensearch, INDEX, [("1", {"title": "", "abstract": abstract})])
+
+    def get_passage(query):
+        [hit] = search(opensearch, INDEX, query).hits
+        return re.sub("</?mark>", "", hit.passage)
+
+    assert apart in get_passage("dense retrieval")
+    assert together in get_passage('"dense retrieval"')
+    assert together in get_passage('vectors "dense retrieval"')
+
+
+def test_abstracts_without_the_quoted_words_have_no_marks(opensearch):
+    papers = {"1": {"title": "Dense retrieval", "abstract": "Dense vectors help."}}
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    [hit] = search(opensearch, INDEX, '"dense retrieval"').hits
+
+    assert hit.passage == "Dense vectors help."
+
+
+def test_hits_name_the_words_that_they_contain(opensearch):
+    papers = {
+        "title and author": {"title": "Dense retrieval", "authors": ["Jo Höpken"]},
+        "abstract": {"title": "", "abstract": "We retrieve 🔥 passages."},
+    }
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    query = "🔥 Retrieval of dense & retrieved passages by Höpken's group of groups"
+    hits = {hit.id: hit for hit in search(opensearch, INDEX, query).hits}
+
+    assert hits["title and author"].found == ["Retrieval", "dense", "Höpken's"]
+    assert hits["title and author"].missing == ["🔥", "passages", "group"]
+    assert hits["abstract"].found == ["🔥", "Retrieval", "passages"]
+    assert hits["abstract"].missing == ["dense", "Höpken's", "group"]
+    [newest] = search(opensearch, INDEX, "dense Höpken", sort="newest").hits
+    assert newest.found == ["dense", "Höpken"]
+    assert newest.missing == []
 
 
 def test_search_returns_parts_of_the_results(opensearch):

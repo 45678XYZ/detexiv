@@ -1,4 +1,5 @@
 import re
+from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -13,6 +14,8 @@ NO_ABSTRACT = {"abstract": [""]}
 class Hit:
     id: str
     passage: str  # part of the abstract as HTML, with <mark> around matching words
+    found: list[str]  # words of the query that the paper contains
+    missing: list[str]  # and those that it does not contain
 
 
 @dataclass
@@ -42,16 +45,30 @@ def search(
     is "newest", the latest papers come first, and they contain every word. Otherwise,
     new papers that share one common word would come first.
     """
+    words = get_words(client, alias, query)
+    if not words:
+        return Results(total=0, hits=[])
     if sort == "newest":
-        words = {"match": {"all": {"query": query, "operator": "and"}}}
+        matching = {"match": {"all": {"query": query, "operator": "and"}}}
         order = {"submitted_at": "desc"}
     else:
-        words = match(query, "most_fields")
+        # Every hit lists the names of the queries that it matches.
+        queries = [
+            match(" ".join(forms), "most_fields", _name=stem)
+            for stem, forms in words.items()
+        ]
+        matching = {"bool": {"should": queries}}
         order = "_score"
+    phrases = PHRASE.findall(query)
+    highlights = [
+        {"match": {"abstract": PHRASE.sub(" ", query)}},
+        # If single words of a phrase counted too, fewer passages would show the phrase.
+        *({"match_phrase": {"abstract": phrase}} for phrase in phrases),
+    ]
     filters = [
         # Ignore phrases that only consist of stop words.
         match(phrase, "phrase", zero_terms_query="all")
-        for phrase in PHRASE.findall(query)
+        for phrase in phrases
     ]
     if categories:
         filters.append({"terms": {"categories": [*categories]}})
@@ -63,11 +80,11 @@ def search(
     response = client.search(
         index=alias,
         body={
-            "query": {"bool": {"must": words, "filter": filters}},
+            "query": {"bool": {"must": matching, "filter": filters}},
             "sort": [order],
             "highlight": {
                 "encoder": "html",  # escapes the text, which comes from strangers
-                "highlight_query": {"match": {"abstract": query}},
+                "highlight_query": {"bool": {"should": highlights}},
                 "pre_tags": ["<mark>"],
                 "post_tags": ["</mark>"],
                 "fields": {
@@ -86,18 +103,39 @@ def search(
     )
     return Results(
         total=response["hits"]["total"]["value"],
-        hits=[
-            Hit(
-                id=hit["_id"],
-                passage=mark_cuts(hit.get("highlight", NO_ABSTRACT)["abstract"][0]),
-            )
-            for hit in response["hits"]["hits"]
-        ],
+        hits=[make_hit(hit, words) for hit in response["hits"]["hits"]],
     )
+
+
+def get_words(client, alias, query):
+    """Return the words of a query as it writes them, grouped by their stem.
+
+    Stop words are left out.
+    """
+    body = {"field": "abstract", "text": query}
+    tokens = client.indices.analyze(index=alias, body=body)["tokens"]
+    # OpenSearch counts in units of UTF-16, which have two bytes.
+    text = query.encode("utf-16-le")
+    words = defaultdict(list)
+    for token in tokens:
+        form = text[2 * token["start_offset"] : 2 * token["end_offset"]]
+        words[token["token"]].append(form.decode("utf-16-le"))
+    return words
 
 
 def match(text, type, **options):
     return {"multi_match": {"query": text, "type": type, "fields": FIELDS, **options}}
+
+
+def make_hit(hit, words):
+    # Only the query that needs every word has no names.
+    matched = hit.get("matched_queries", words)
+    return Hit(
+        id=hit["_id"],
+        passage=mark_cuts(hit.get("highlight", NO_ABSTRACT)["abstract"][0]),
+        found=[forms[0] for stem, forms in words.items() if stem in matched],
+        missing=[forms[0] for stem, forms in words.items() if stem not in matched],
+    )
 
 
 def mark_cuts(passage):
