@@ -62,8 +62,8 @@ After a change in `.env`, run `docker compose up --detach --wait` again.
 | Setting | Default | Meaning |
 |---|---|---|
 | `ARXIV_CATEGORIES` | `cs.IR,cs.CL` | The arXiv categories to collect, separated by commas |
-| `SITE_DOMAIN` | None | The domain name of a public site, such as `papers.example.org`. Detexiv then gets a certificate for HTTPS by itself. |
-| `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Other ports, if these are already in use. With `127.0.0.1:8080`, only programs on the same computer can open the site. |
+| `SITE_DOMAIN` | None | The domain name of a public site, such as `papers.example.org`. Detexiv then gets a certificate for HTTPS by itself. This needs ports 80 and 443. |
+| `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Other ports, if another program already uses these. With `127.0.0.1:8080`, only programs on the same computer can open the site. |
 | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` | None | Random secrets. The database keeps its first password, so do not change this one later. |
 
 ### Updates
@@ -74,6 +74,8 @@ Read the [release notes](https://github.com/45678XYZ/detexiv/releases) first. Th
 curl --fail --remote-name https://raw.githubusercontent.com/45678XYZ/detexiv/main/compose.yaml
 docker compose up --detach --wait
 ```
+
+If the new version does not start, go back to the one before. Run the same commands, but write its number instead of `main`, such as `v0.1.0`.
 
 To remove Detexiv with all its data, run `docker compose down --volumes`.
 

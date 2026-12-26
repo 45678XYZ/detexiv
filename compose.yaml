@@ -22,7 +22,7 @@ x-detexiv: &detexiv
   image: ghcr.io/45678xyz/detexiv:v0.1.0-alpha.1
   environment:
     ARXIV_CATEGORIES: ${ARXIV_CATEGORIES:-cs.IR,cs.CL}
-    DJANGO_ALLOWED_HOSTS: "*"  # Caddy only passes on requests for this site
+    DJANGO_ALLOWED_HOSTS: "*"  # Caddy decides which addresses lead to the site
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?add it to the file .env}
     POSTGRES_HOST: db
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?add it to the file .env}
@@ -36,7 +36,8 @@ x-caddyfile: &caddyfile |
   	@https protocol https
   	header @https Strict-Transport-Security max-age=3600
 
-  	# The admin site is not for the internet.
+  	# The admin site is not for the internet. To use it on this computer, publish
+  	# port 8000 of the web service on 127.0.0.1 in compose.override.yaml.
   	@admin path /admin /admin/*
   	respond @admin 404
 
