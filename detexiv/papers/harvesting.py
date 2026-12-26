@@ -11,6 +11,7 @@ from django.utils import timezone
 from .models import HarvestRun, Paper, SourceRecord
 
 ARXIV = SourceRecord.Source.ARXIV
+PAUSE_AFTER_FAILURE = timedelta(hours=1)
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +45,8 @@ def harvest(client, category, since=None, max_pages=None):
         logger.exception("The harvest of %s failed", category)
         run.status = run.Status.FAILED
         run.error += f"{type(error).__name__}: {error}"
+        wait = timedelta(seconds=client.get_wait())  # what arXiv asks for can be longer
+        run.retry_at = timezone.now() + max(PAUSE_AFTER_FAILURE, wait)
     run.ended_at = timezone.now()
     run.save()
     return run

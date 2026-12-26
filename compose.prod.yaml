@@ -39,6 +39,22 @@ services:
       # server itself. Reach it with: ssh -L 8000:127.0.0.1:8000 <server>
       - "127.0.0.1:8000:8000"
 
+  # After the first start, this copies all papers of the chosen categories from arXiv.
+  # Then it looks for changes twice a day. To see what it is doing:
+  #
+  #   docker compose logs --follow updates
+  updates:
+    <<: *service
+    extends:
+      file: compose.yaml
+      service: web
+    command: python manage.py run_updates
+    init: true  # passes on the signal to stop
+    environment:
+      DJANGO_DEBUG: "false"
+    healthcheck:
+      disable: true  # that of the web service
+
   db:
     <<: *service
 

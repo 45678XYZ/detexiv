@@ -17,7 +17,8 @@ def update_index():
     """
     client = connect(settings.OPENSEARCH_URL, timeout=60)
     if not index.is_up_to_date(client, settings.SEARCH_INDEX):
-        return rebuild_index()
+        # As long as there is no index, the site says that it has no papers yet.
+        return rebuild_index() if Paper.objects.exists() else 0
     now = timezone.now()
     papers = Paper.objects.filter(
         Q(indexed_at=None) | Q(indexed_at__lt=F("changed_at"))

@@ -79,6 +79,18 @@ def last_answer(first_answer):
     return status, headers, content.replace(b"resumptionToken", b"somethingElse")
 
 
+@pytest.fixture
+def nothing_new():
+    """An answer that says that there are no changes."""
+    content = b"""
+        <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+          <responseDate>2026-12-26T05:30:00Z</responseDate>
+          <error code="noRecordsMatch">Nothing has changed.</error>
+        </OAI-PMH>
+    """
+    return 200, {}, content
+
+
 @pytest.fixture(autouse=True)
 def default_categories(settings):
     """The developer may have chosen others for the development site."""

@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
-from opensearchpy.exceptions import OpenSearchException
+from opensearchpy.exceptions import NotFoundError, OpenSearchException
 
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
@@ -53,6 +53,8 @@ def search_papers(request):
     except OpenSearchException as error:
         # The message could contain the query, which must not appear in logs.
         logger.error("Search failed: %s", type(error).__name__)
+        # A new site has no index until it has papers.
+        context["is_new"] = isinstance(error, NotFoundError)
         return render(request, "web/search_down.html", context, status=503)
     if page > 1 and not found.hits:
         # There are fewer results than when somebody saved this address.

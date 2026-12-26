@@ -120,6 +120,9 @@ class HarvestRun(models.Model):
     status = models.CharField(max_length=20, choices=Status, default=Status.RUNNING)
     started_at = models.DateTimeField(auto_now_add=True)
     ended_at = models.DateTimeField(null=True, blank=True)
+    retry_at = models.DateTimeField(
+        null=True, blank=True, help_text="When to try again after a failure."
+    )
     source_date = models.DateField(
         null=True,
         blank=True,

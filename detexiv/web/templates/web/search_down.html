@@ -3,6 +3,11 @@
 {% block title %}Search is not available · Detexiv{% endblock %}
 
 {% block content %}
-  <h1>Search is not available right now</h1>
-  <p>This should not last long. Please try again in a few minutes.</p>
+  {% if is_new %}
+    <h1>There are no papers here yet</h1>
+    <p>Detexiv has to collect them from arXiv first. Please try again in a few minutes.</p>
+  {% else %}
+    <h1>Search is not available right now</h1>
+    <p>This should not last long. Please try again in a few minutes.</p>
+  {% endif %}
 {% endblock %}
