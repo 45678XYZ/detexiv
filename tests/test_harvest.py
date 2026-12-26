@@ -219,6 +219,18 @@ def test_failures_are_recorded_and_do_not_stop_other_categories(
 
 
 @pytest.mark.django_db
+def test_papers_are_searchable_while_other_categories_follow(
+    fake_arxiv, last_answer, find
+):
+    fake_arxiv(last_answer, KeyboardInterrupt())
+
+    with pytest.raises(KeyboardInterrupt):
+        call_command("harvest")
+
+    assert find('"google similarity distance"') == ["The Google Similarity Distance"]
+
+
+@pytest.mark.django_db
 def test_runs_remember_which_records_were_unreadable(
     fake_arxiv, last_answer, opensearch
 ):

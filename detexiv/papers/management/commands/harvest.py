@@ -51,13 +51,11 @@ class Command(BaseCommand):
             if file:
                 page = arxiv.read_page(ElementTree.parse(file).getroot())
                 self.stdout.write(f"{file}: {describe(save_page(page))}")
+                self.update_index()
                 failed = []
             else:
                 categories = categories or settings.ARXIV_CATEGORIES
                 failed = self.harvest_categories(categories, since, pages)
-            # Even after a failure, because some papers may have been saved.
-            count = update_index()
-        self.stdout.write(f"Papers updated in the search index: {count}")
         if failed:
             raise CommandError(f"The harvest failed: {', '.join(failed)}")
 
@@ -70,4 +68,10 @@ class Command(BaseCommand):
             self.stdout.write(f"{category} ({run.status}): {describe(vars(run))}")
             if run.status == HarvestRun.Status.FAILED:
                 failed.append(category)
+            # Not only at the end, so that people can already search while a new site
+            # collects its papers. Failed runs may have saved some papers too.
+            self.update_index()
         return failed
+
+    def update_index(self):
+        self.stdout.write(f"Papers updated in the search index: {update_index()}")
