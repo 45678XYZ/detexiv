@@ -14,8 +14,8 @@ from detexiv.papers.schedule import get_next_update
 class Command(BaseCommand):
     help = (
         "Harvest every category twice a day, and at once if that is overdue. This "
-        "command only ends after an error, and Docker then starts it again. It asks "
-        "arXiv at most once an hour while something is wrong."
+        "command only ends after an error, and Docker then starts it again. After a "
+        "failure, it waits for at least an hour before it asks arXiv again."
     )
 
     def handle(self, **options):

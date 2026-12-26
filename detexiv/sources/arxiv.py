@@ -89,13 +89,17 @@ class Client:
             yield page
             parameters = {"resumptionToken": page.token} if page.token else None
 
+    def get_wait(self):
+        """Return the number of seconds before the next request is allowed."""
+        return max(0, self.next_request_at - time.monotonic())
+
     def fetch(self, parameters):
         """Send a request, repeat it up to five times if it fails, and parse the XML."""
         for pause in [*PAUSES_AFTER_ERRORS, None]:
-            wait = self.next_request_at - time.monotonic()
+            wait = self.get_wait()
             if wait > LONGEST_PAUSE:
                 raise ArxivError(f"arXiv wants no requests for {wait:.0f} seconds.")
-            time.sleep(max(0, wait))
+            time.sleep(wait)
             try:
                 response = self.session.get(URL, params=parameters, timeout=60)
                 response.raise_for_status()

@@ -97,6 +97,25 @@ def test_service_repeats_failed_updates_after_an_hour(
 
 
 @pytest.mark.django_db(transaction=True)
+def test_service_waits_longer_if_arxiv_asks_for_it(
+    clock, fake_arxiv, last_answer, opensearch
+):
+    two_hours = 503, {"Retry-After": "7200"}, b""
+    fake_arxiv(two_hours, last_answer, last_answer)
+
+    with pytest.raises(CommandError):
+        call_command("run_updates")
+    clock.run_updates(hours=5)
+
+    assert get_runs() == [
+        ("cs.IR", "failed", "26 06:00"),
+        ("cs.CL", "failed", "26 06:00"),
+        ("cs.IR", "complete", "26 08:00"),
+        ("cs.CL", "complete", "26 08:00"),
+    ]
+
+
+@pytest.mark.django_db(transaction=True)
 def test_service_first_builds_the_index_that_a_new_version_needs(
     clock, index, monkeypatch
 ):

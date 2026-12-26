@@ -5,9 +5,8 @@ from datetime import timedelta
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
-from .models import HarvestRun, SourceRecord
-
-PAUSE_AFTER_FAILURE = timedelta(hours=1)
+from .harvesting import ARXIV, PAUSE_AFTER_FAILURE
+from .models import HarvestRun
 
 
 def get_next_update(category):
@@ -16,15 +15,14 @@ def get_next_update(category):
     This is in the past if an update was missed. A category that was never read
     completely gets its harvest at once.
     """
-    runs = HarvestRun.objects.filter(
-        source=SourceRecord.Source.ARXIV, category=category
-    ).order_by("started_at")
+    runs = HarvestRun.objects.filter(source=ARXIV, category=category)
+    runs = runs.order_by("started_at")
     last = runs.last()
     complete = runs.filter(status=HarvestRun.Status.COMPLETE).last()
     time = get_scheduled_time(complete.started_at) if complete else timezone.now()
     if last != complete:
         # The database knows this even if the process crashes and starts again.
-        time = max(time, last.started_at + PAUSE_AFTER_FAILURE)
+        time = max(time, last.retry_at or last.started_at + PAUSE_AFTER_FAILURE)
     return time
 
 
