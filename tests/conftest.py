@@ -80,6 +80,12 @@ def last_answer(first_answer):
 
 
 @pytest.fixture(autouse=True)
+def default_categories(settings):
+    """The developer may have chosen others for the development site."""
+    settings.ARXIV_CATEGORIES = ["cs.IR", "cs.CL"]
+
+
+@pytest.fixture(autouse=True)
 def separate_index(settings):
     """Tests must not touch the index that the development site uses."""
     settings.SEARCH_INDEX = "test-papers"

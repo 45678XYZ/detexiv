@@ -130,6 +130,50 @@ def test_unknown_filters_are_ignored(client, index):
     assert everything == get_papers(category="x", since="1", until="9" * 5000, sort="x")
 
 
+def test_filter_has_the_categories_of_the_site(client, index, settings):
+    def get_options():
+        return re.findall(r'<option value="(.*?)"', client.get("/search?q=we").text)
+
+    settings.ARXIV_CATEGORIES = ["cs.IR", "hep-th"]
+    assert {"cs.IR", "hep-th"} < set(get_options())
+    assert "cs.CL" not in get_options()
+
+    settings.ARXIV_CATEGORIES = ["cs.IR"]
+    assert "cs.IR" not in get_options()  # there is nothing to choose
+
+
+def test_site_names_its_categories(client, index, settings):
+    def check(names):
+        for path in ["/", "/unknown", "/search?q=unknown"]:
+            assert f"apers from arXiv in {names}." in get_text(client.get(path))
+
+    settings.ARXIV_CATEGORIES = ["cs.CV", "hep-th"]
+    check(
+        "Computer Vision and Pattern Recognition (cs.CV) and High Energy Physics - "
+        "Theory (hep-th)"
+    )
+    settings.ARXIV_CATEGORIES = ["cs.AI", "cs.CL", "cs.CV", "cs.IR", "cs.LG", "cs.RO"]
+    check("6 categories")
+
+
+def test_papers_of_removed_categories_are_hidden(client, index, settings):
+    record = SourceRecord.objects.filter(categories=["cs.IR"]).first()
+    address = f"/arxiv/{record.source_id}"
+
+    def is_found(**parameters):
+        query = {"q": f'"{record.paper.title}"', **parameters}
+        return address in client.get("/search", query).text
+
+    assert is_found()
+    assert client.get(address).status_code == 200
+
+    settings.ARXIV_CATEGORIES = ["cs.CL"]
+    assert not is_found()
+    assert not is_found(category="cs.IR")
+    assert client.get("/search", {"q": record.source_id}).status_code == 200
+    assert client.get(address).status_code == 404
+
+
 def test_only_the_search_page_has_filters_and_scripts(client, papers):
     for path in ["/", "/arxiv/cs/0412098"]:
         text = client.get(path).text

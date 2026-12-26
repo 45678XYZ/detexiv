@@ -7,7 +7,9 @@ they can be written in a .env file. See .env.example.
 from pathlib import Path
 
 from django.utils.csp import CSP
-from environs import env
+from environs import ValidationError, env, validate
+
+from detexiv.sources.arxiv_categories import CATEGORIES
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -76,6 +78,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "detexiv.web.context.categories",
             ],
         },
     },
@@ -95,6 +98,24 @@ if not DEBUG:
             "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
         }
     }
+
+# The arXiv categories that this site has
+
+
+def find_category(text):
+    for category in CATEGORIES:
+        if category.lower() == text.strip().lower():
+            return category
+    raise ValidationError(f'"{text}" is not a category of arXiv.')
+
+
+ARXIV_CATEGORIES = env.list(
+    "ARXIV_CATEGORIES",
+    ["cs.IR", "cs.CL"],
+    subcast=find_category,
+    validate=validate.Length(min=1, error="Choose at least one category."),
+)
+ARXIV_CATEGORIES = [*dict.fromkeys(ARXIV_CATEGORIES)]  # without repetitions
 
 # PostgreSQL and OpenSearch
 

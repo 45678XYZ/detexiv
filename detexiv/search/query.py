@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from opensearchpy import OpenSearch
@@ -25,7 +26,7 @@ def search(
     alias: str,
     query: str,
     *,
-    category: str = "",
+    categories: Iterable[str] = (),
     since: int | None = None,
     until: int | None = None,
     sort: str = "",
@@ -36,9 +37,10 @@ def search(
 
     One matching word is enough. Words in double quotes must appear in this order.
 
-    The years "since" and "until" are the first and the last one in which papers were
-    submitted. If "sort" is "newest", the latest papers come first, and they contain
-    every word. Otherwise, new papers that share one common word would come first.
+    If there are categories, papers must be in at least one of them. The years "since"
+    and "until" are the first and the last one in which papers were submitted. If "sort"
+    is "newest", the latest papers come first, and they contain every word. Otherwise,
+    new papers that share one common word would come first.
     """
     if sort == "newest":
         words = {"match": {"all": {"query": query, "operator": "and"}}}
@@ -51,8 +53,8 @@ def search(
         match(phrase, "phrase", zero_terms_query="all")
         for phrase in PHRASE.findall(query)
     ]
-    if category:
-        filters.append({"term": {"categories": category}})
+    if categories:
+        filters.append({"terms": {"categories": [*categories]}})
     if since:
         filters.append({"range": {"submitted_at": {"gte": f"{since}-01-01"}}})
     if until:

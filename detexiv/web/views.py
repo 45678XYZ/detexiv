@@ -100,8 +100,12 @@ def arxiv_paper(request, arxiv_id):
 
 
 def get_arxiv_records():
-    records = SourceRecord.objects.select_related("paper")
-    return records.filter(source=SourceRecord.Source.ARXIV, deleted_at=None)
+    """Return the records of all papers that this site shows."""
+    return SourceRecord.objects.select_related("paper").filter(
+        source=SourceRecord.Source.ARXIV,
+        categories__overlap=settings.ARXIV_CATEGORIES,
+        deleted_at=None,
+    )
 
 
 @never_cache
