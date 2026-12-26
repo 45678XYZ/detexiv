@@ -1,6 +1,9 @@
 """All categories of arXiv, as its interface for copying metadata lists them.
 
 Source, on 24 December 2026: https://oaipmh.arxiv.org/oai?verb=ListSets
+
+Some very old papers are in none of these, only in astro-ph or cond-mat as a whole. They
+are from the time before arXiv divided these two into categories.
 """
 
 CATEGORIES = {
