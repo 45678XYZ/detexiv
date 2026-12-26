@@ -9,18 +9,21 @@
   <a href="LICENSE"><img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
 </p>
 
-Detexiv is an open-source search engine for research papers in information retrieval and natural language processing. It starts with papers from [arXiv](https://arxiv.org) and will update itself every day.
+Detexiv is an open-source search engine for research papers that everyone can run. Choose the categories of [arXiv](https://arxiv.org) that you care about. Detexiv collects their papers, keeps them up to date, and shows the evidence for every result.
 
 > [!NOTE]
-> Detexiv is in early development. There is no public site yet.
+> Detexiv is in early development. There is no release and no public site yet.
 
 ## Features
 
 Planned for the first release:
 
-- **Keyword search** over the titles, abstracts, and authors of papers in cs.IR and cs.CL
-- **Filters** by category and date, with results sorted by relevance or by newest
-- **Daily updates** that make new papers searchable within a day of arXiv publishing their metadata
+- **Self-hosting** with Docker Compose, without accounts or API keys
+- **Any arXiv category:** information retrieval (cs.IR) and natural language processing (cs.CL) are only the default
+- **Keyword search** over titles, abstracts, and authors, with quotes for exact phrases
+- **Evidence for every result:** a matching passage, the words of the query that the paper contains, and those that are missing
+- **Filters** by category and year, with results sorted by relevance or by newest
+- **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
 - **Direct lookup** by arXiv ID or link
 
 ## Acknowledgements
