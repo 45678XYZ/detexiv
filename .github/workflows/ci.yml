@@ -51,7 +51,7 @@ jobs:
           DJANGO_SECRET_KEY=$(openssl rand -hex 32)
           POSTGRES_PASSWORD=$(openssl rand -hex 32)
           EOF
-      - name: Only open ports on 127.0.0.1
+      - name: Only open ports on 127.0.0.1, and do not contact arXiv
         run: |
           # On some of its machines, GitHub uses port 443 of 127.0.0.2, and then nobody can
           # open it on all addresses: https://github.com/actions/runner-images/issues/15496
@@ -61,11 +61,14 @@ jobs:
               ports: !override
                 - "127.0.0.1:80:80"
                 - "127.0.0.1:443:443"
+            updates:
+              extra_hosts:
+                - "oaipmh.arxiv.org:127.0.0.1"
           EOF
       - run: docker compose build
       - run: docker compose run --rm web python manage.py check --deploy --fail-level WARNING
       - run: docker compose run --rm web python manage.py migrate
-      - run: docker compose up --detach --wait
+      - run: docker compose up --detach --wait caddy  # everything except the updates
       - run: curl --fail --insecure --retry 5 --retry-all-errors https://detexiv.localhost/
       - run: curl --fail --insecure https://detexiv.localhost/health
       - name: Load saved papers, search for one, and open it
@@ -73,5 +76,9 @@ jobs:
           docker compose exec -T web python manage.py harvest --file /dev/stdin < tests/data/arxiv_page.xml
           curl --fail --insecure --retry 3 'https://detexiv.localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
           curl --fail --insecure https://detexiv.localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
+      - name: See whether the updates start
+        run: |
+          docker compose up --detach updates
+          timeout 60 docker compose logs --follow updates | grep --max-count=1 'Trying again in 5 seconds'
       - run: docker compose logs
         if: failure()
