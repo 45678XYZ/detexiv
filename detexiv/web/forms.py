@@ -20,8 +20,8 @@ def get_categories():
 class SearchOptions(forms.Form):
     """The order of search results, and filters for them.
 
-    The fields have the same names as the parameters of search(). Values that do not
-    exist are missing from cleaned_data, as if nobody had chosen anything.
+    The names in cleaned_data are parameters of search(). Values that do not exist are
+    missing from it, as if nobody had chosen anything.
     """
 
     sort = forms.ChoiceField(
@@ -41,3 +41,9 @@ class SearchOptions(forms.Form):
         super().__init__(*args, **kwargs)
         if len(settings.ARXIV_CATEGORIES) == 1:
             del self.fields["category"]
+
+    def clean(self):
+        chosen = self.cleaned_data.pop("category", "")
+        # Without a choice, leave out papers of categories that the site no longer has.
+        categories = [chosen] if chosen else settings.ARXIV_CATEGORIES
+        self.cleaned_data["categories"] = categories

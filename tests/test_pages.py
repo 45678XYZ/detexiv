@@ -156,6 +156,24 @@ def test_site_names_its_categories(client, index, settings):
     check("6 categories")
 
 
+def test_papers_of_removed_categories_are_hidden(client, index, settings):
+    record = SourceRecord.objects.filter(categories=["cs.IR"]).first()
+    address = f"/arxiv/{record.source_id}"
+
+    def is_found(**parameters):
+        query = {"q": f'"{record.paper.title}"', **parameters}
+        return address in client.get("/search", query).text
+
+    assert is_found()
+    assert client.get(address).status_code == 200
+
+    settings.ARXIV_CATEGORIES = ["cs.CL"]
+    assert not is_found()
+    assert not is_found(category="cs.IR")
+    assert client.get("/search", {"q": record.source_id}).status_code == 200
+    assert client.get(address).status_code == 404
+
+
 def test_only_the_search_page_has_filters_and_scripts(client, papers):
     for path in ["/", "/arxiv/cs/0412098"]:
         text = client.get(path).text

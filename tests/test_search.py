@@ -146,10 +146,11 @@ def test_search_filters_by_category_and_year(opensearch):
         return sorted(hit.id for hit in results.hits)
 
     assert find() == ["2019", "2020", "2021", "2022"]
-    assert find(category="cs.IR") == ["2019", "2021"]
+    assert find(categories=["cs.IR"]) == ["2019", "2021"]
+    assert find(categories=["cs.LG", "cs.CL"]) == ["2020", "2021", "2022"]
     assert find(since=2020) == ["2020", "2021", "2022"]
     assert find(until=2021) == ["2019", "2020", "2021"]
-    assert find(since=2020, until=2021, category="cs.CL") == ["2020"]
+    assert find(since=2020, until=2021, categories=["cs.CL"]) == ["2020"]
     assert find(since=2022, until=2020) == []
 
 
