@@ -34,51 +34,49 @@ jobs:
       - run: docker compose logs
         if: failure()
 
-  server:
+  installation:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Write the .env file of a server
-        run: |
-          # The development values stay in on purpose: they must not turn on debug mode.
-          cp .env.example .env
-          cat >> .env <<EOF
-          COMPOSE_FILE=compose.yaml:compose.prod.yaml:compose.ci.yaml
-          SITE_DOMAIN=detexiv.localhost
-          DJANGO_SECRET_KEY=$(openssl rand -hex 32)
-          POSTGRES_PASSWORD=$(openssl rand -hex 32)
-          EOF
-      - name: Only open ports on 127.0.0.1, and do not contact arXiv
+      - name: Write the settings
         run: |
           # On some of its machines, GitHub uses port 443 of 127.0.0.2, and then nobody can
           # open it on all addresses: https://github.com/actions/runner-images/issues/15496
-          cat > compose.ci.yaml <<EOF
+          cat > .env <<EOF
+          DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          HTTP_PORT=127.0.0.1:80
+          HTTPS_PORT=127.0.0.1:443
+          EOF
+      - name: Do not contact arXiv
+        run: |
+          cat > compose.override.yaml <<EOF
           services:
-            caddy:
-              ports: !override
-                - "127.0.0.1:80:80"
-                - "127.0.0.1:443:443"
             updates:
               extra_hosts:
                 - "oaipmh.arxiv.org:127.0.0.1"
           EOF
-      - run: docker compose build
+      - name: Build the image that the installation would download
+        run: docker build --tag "$(docker compose config --images | grep --max-count=1 detexiv)" .
       - run: docker compose run --rm web python manage.py check --deploy --fail-level WARNING
-      - run: docker compose run --rm web python manage.py migrate
       - run: docker compose up --detach --wait caddy  # everything except the updates
-      - run: curl --fail --insecure --retry 5 --retry-all-errors https://detexiv.localhost/
-      - run: curl --fail --insecure https://detexiv.localhost/health
+      - run: curl --fail http://localhost/health
       - name: Load saved papers, search for one, and open it
         run: |
           docker compose exec -T web python manage.py harvest --file /dev/stdin < tests/data/arxiv_page.xml
-          curl --fail --insecure --retry 3 'https://detexiv.localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
-          curl --fail --insecure https://detexiv.localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
+          curl --fail 'http://localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
+          curl --fail http://localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
       - name: See whether the updates start
         run: |
-          docker compose up --detach updates
+          docker compose up --detach --wait
           timeout 60 docker compose logs --follow updates | grep --max-count=1 'Trying again in 5 seconds'
+      - name: Give the site a domain name, and open it over HTTPS
+        run: |
+          echo SITE_DOMAIN=detexiv.localhost >> .env
+          docker compose up --detach --wait
+          curl --fail --insecure --retry 5 --retry-all-errors https://detexiv.localhost/health
       - run: docker compose logs
         if: failure()
