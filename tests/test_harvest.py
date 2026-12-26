@@ -15,17 +15,6 @@ from detexiv.search import index as search_index
 from detexiv.search.query import search
 from detexiv.sources import arxiv
 
-NOTHING_NEW = (
-    200,
-    {},
-    b"""
-    <OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
-      <responseDate>2026-12-26T05:30:00Z</responseDate>
-      <error code="noRecordsMatch">Nothing has changed.</error>
-    </OAI-PMH>
-    """,
-)
-
 
 def read(file, old="", new=""):
     """Read a saved page, after replacing some text in it."""
@@ -147,11 +136,11 @@ def test_command_can_read_a_saved_page(arxiv_page, find, capsys):
 
 @pytest.mark.django_db
 def test_command_continues_after_the_last_complete_run(
-    fake_arxiv, first_answer, last_answer, opensearch
+    fake_arxiv, first_answer, last_answer, nothing_new, opensearch
 ):
     status, headers, content = last_answer
     next_day = content.replace(b"2026-12-24T16:28:29Z", b"2026-12-25T00:00:01Z")
-    fake = fake_arxiv(first_answer, (status, headers, next_day), NOTHING_NEW)
+    fake = fake_arxiv(first_answer, (status, headers, next_day), nothing_new)
 
     call_command("harvest", "--category=cs.IR")
     call_command("harvest", "--category=cs.IR")
