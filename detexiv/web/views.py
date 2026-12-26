@@ -68,7 +68,12 @@ def search_papers(request):
         "total": found.total,
         "results": [
             # OpenSearch has escaped the passage, except for its own <mark> tags.
-            {"paper": papers[int(hit.id)], "passage": mark_safe(hit.passage)}
+            {
+                "paper": papers[int(hit.id)],
+                "passage": mark_safe(hit.passage),
+                "found": hit.found,
+                "missing": hit.missing,
+            }
             for hit in found.hits
             if int(hit.id) in papers
         ],

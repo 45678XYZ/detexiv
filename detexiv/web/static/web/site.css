@@ -179,8 +179,13 @@ button {
 }
 
 .authors,
-.details {
+.details,
+.words {
   color: var(--muted);
+}
+
+.words {
+  font-size: 0.875rem;
 }
 
 nav {

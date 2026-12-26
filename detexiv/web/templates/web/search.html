@@ -52,6 +52,14 @@
                 · {{ paper.arxiv_record.categories|join:", " }}
               </p>
               <p>{{ result.passage }}</p>
+              {% if result.missing %}
+                <p class="words">
+                  Contains: {{ result.found|join:", " }}
+                  · Missing: {{ result.missing|join:", " }}
+                </p>
+              {% elif result.found|length > 1 and options.cleaned_data.sort != "newest" %}
+                <p class="words">Contains every word</p>
+              {% endif %}
             </li>
           {% endwith %}
         {% endfor %}
