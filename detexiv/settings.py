@@ -115,6 +115,7 @@ ARXIV_CATEGORIES = env.list(
     subcast=find_category,
     validate=validate.Length(min=1, error="Choose at least one category."),
 )
+ARXIV_CATEGORIES = [*dict.fromkeys(ARXIV_CATEGORIES)]  # without repetitions
 
 # PostgreSQL and OpenSearch
 

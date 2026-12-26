@@ -9,7 +9,7 @@ from django.conf import settings
 @pytest.mark.parametrize(
     ("value", "result"),
     [
-        (" cs.ir ,HEP-TH", "['cs.IR', 'hep-th']"),
+        (" cs.ir ,HEP-TH,cs.IR", "['cs.IR', 'hep-th']"),
         ("cs.IR,cs.XX", '"cs.XX" is not a category of arXiv.'),
         ("", "Choose at least one category."),
     ],
