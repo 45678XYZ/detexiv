@@ -133,6 +133,15 @@ def test_passages_show_quoted_words_together(opensearch):
     assert together in get_passage('vectors "dense retrieval"')
 
 
+def test_abstracts_without_the_quoted_words_have_no_marks(opensearch):
+    papers = {"1": {"title": "Dense retrieval", "abstract": "Dense vectors help."}}
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    [hit] = search(opensearch, INDEX, '"dense retrieval"').hits
+
+    assert hit.passage == "Dense vectors help."
+
+
 def test_hits_name_the_words_that_they_contain(opensearch):
     papers = {
         "title and author": {"title": "Dense retrieval", "authors": ["Jo Höpken"]},

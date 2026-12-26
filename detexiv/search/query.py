@@ -62,6 +62,7 @@ def search(
     phrases = PHRASE.findall(query)
     highlights = [
         {"match": {"abstract": PHRASE.sub(" ", query)}},
+        # If single words of a phrase counted too, fewer passages would show the phrase.
         *({"match_phrase": {"abstract": phrase}} for phrase in phrases),
     ]
     filters = [
