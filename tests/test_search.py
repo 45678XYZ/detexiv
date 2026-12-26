@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 
@@ -114,6 +115,22 @@ def test_search_highlights_matches_in_escaped_text(opensearch, sort):
     assert results.hits[0].passage == (
         "The &lt;<mark>script</mark>&gt; tag &amp; its uses."
     )
+
+
+def test_passages_show_quoted_words_together(opensearch):
+    apart = "Dense vectors make a dense index for retrieval."
+    together = "Later, a dense retriever reads it."
+    others = "Something else follows. " * 20
+    abstract = f"{apart} {others} {together} {others}"
+    rebuild_index(opensearch, INDEX, [("1", {"title": "", "abstract": abstract})])
+
+    def get_passage(query):
+        [hit] = search(opensearch, INDEX, query).hits
+        return re.sub("</?mark>", "", hit.passage)
+
+    assert apart in get_passage("dense retrieval")
+    assert together in get_passage('"dense retrieval"')
+    assert together in get_passage('vectors "dense retrieval"')
 
 
 def test_search_returns_parts_of_the_results(opensearch):

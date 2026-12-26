@@ -48,10 +48,15 @@ def search(
     else:
         words = match(query, "most_fields")
         order = "_score"
+    phrases = PHRASE.findall(query)
+    highlights = [
+        {"match": {"abstract": PHRASE.sub(" ", query)}},
+        *({"match_phrase": {"abstract": phrase}} for phrase in phrases),
+    ]
     filters = [
         # Ignore phrases that only consist of stop words.
         match(phrase, "phrase", zero_terms_query="all")
-        for phrase in PHRASE.findall(query)
+        for phrase in phrases
     ]
     if categories:
         filters.append({"terms": {"categories": [*categories]}})
@@ -67,7 +72,7 @@ def search(
             "sort": [order],
             "highlight": {
                 "encoder": "html",  # escapes the text, which comes from strangers
-                "highlight_query": {"match": {"abstract": query}},
+                "highlight_query": {"bool": {"should": highlights}},
                 "pre_tags": ["<mark>"],
                 "post_tags": ["</mark>"],
                 "fields": {
