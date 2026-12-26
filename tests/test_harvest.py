@@ -81,6 +81,27 @@ def test_only_changes_are_saved(papers, arxiv_page):
     assert paper.title == "A New Title"
 
 
+def test_new_rules_for_cleaning_are_applied_to_all_papers(
+    index, find, monkeypatch, capsys
+):
+    def clean(text):
+        return text.replace("Google", "Bing"), True
+
+    monkeypatch.setattr("detexiv.papers.models.clean_text", clean)
+    call_command("clean_papers")
+
+    papers = Paper.objects.filter(title__contains="Bing")
+    assert [paper.title for paper in papers] == ["The Bing Similarity Distance"]
+    assert find("bing")[0] == "The Bing Similarity Distance"
+    assert find("google") == []
+
+    capsys.readouterr()
+    call_command("clean_papers")
+    assert capsys.readouterr().out == (
+        "Papers with different text: 0\nPapers updated in the search index: 0\n"
+    )
+
+
 @pytest.mark.django_db
 def test_repeated_records_are_saved_once(arxiv_page):
     page = read(arxiv_page)
@@ -244,7 +265,7 @@ def test_only_one_job_runs_at_a_time(arxiv_page):
     try:
         with other.cursor() as cursor:
             cursor.execute("SELECT pg_advisory_lock(%s)", [LOCK_ID])
-        for command in ["harvest", "rebuild_index"]:
+        for command in ["harvest", "rebuild_index", "clean_papers"]:
             with pytest.raises(CommandError, match="Another job"):
                 call_command(command)
     finally:

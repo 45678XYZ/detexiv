@@ -1,4 +1,4 @@
-"""Copy papers from their sources into the database."""
+"""Copy papers from their sources into the database, and keep the copies current."""
 
 import logging
 from collections import Counter
@@ -111,6 +111,20 @@ def mark_deleted(source, ids):
     )
     Paper.objects.filter(records__in=records).update(changed_at=now)
     return records.update(deleted_at=now)
+
+
+def clean_papers():
+    """Apply the rules for cleaning text again, and return the number of changes."""
+    changes = 0
+    records = SourceRecord.objects.select_related("paper")
+    for record in records.iterator(chunk_size=1000):
+        paper = record.paper
+        before = paper.title, paper.abstract, paper.authors
+        paper.copy_from(record)
+        if before != (paper.title, paper.abstract, paper.authors):
+            paper.save()
+            changes += 1
+    return changes
 
 
 def describe(counts):

@@ -45,6 +45,16 @@ def test_client_reaches_opensearch():
     assert version.startswith("3.")
 
 
+def test_opensearch_does_not_keep_what_people_search_for():
+    client = connect(settings.OPENSEARCH_URL)
+
+    kinds = client.cluster.get_settings(include_defaults=True, flat_settings=True)
+
+    for metric in ["latency", "cpu", "memory"]:
+        name = f"search.insights.top_queries.{metric}.enabled"
+        assert [kind[name] for kind in kinds.values() if name in kind] == ["false"]
+
+
 INDEX = "test-papers"
 
 PAPERS = {

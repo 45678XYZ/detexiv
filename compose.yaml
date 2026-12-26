@@ -54,6 +54,11 @@ services:
       # Without this, the image sets up demo certificates and asks for an admin password.
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       DISABLE_SECURITY_PLUGIN: "true"
+      # Without these, OpenSearch keeps slow searches for a week, including the words that
+      # people searched for.
+      search.insights.top_queries.latency.enabled: "false"
+      search.insights.top_queries.cpu.enabled: "false"
+      search.insights.top_queries.memory.enabled: "false"
     volumes:
       - opensearch:/usr/share/opensearch/data
     healthcheck:

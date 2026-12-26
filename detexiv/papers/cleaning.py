@@ -6,9 +6,27 @@ from pylatexenc import latex2text, latexwalker
 from pylatexenc.latex2text import MacroTextSpec
 from pylatexenc.macrospec import std_macro
 
+# Many abstracts have ``double'' and `single' quotes like these, even without other TeX.
+# An apostrophe within a word does not end them, and neither does an accent, as in \"o.
+DOUBLE_QUOTES = re.compile(
+    r"""
+    `` \s* ( (?: \\. | (?! ``) [^\\"] )+? )
+    (?: \s* '' (?! ') | (?<! \s) " (?! \w) )
+    """,
+    re.VERBOSE,
+)
+SINGLE_QUOTES = re.compile(
+    r"""
+    (?<! [^\s(\[{“"/–—-] )  # at the start of the text, or after one of these
+    ` (?! \s) ( (?: \\. | [^\\`] )+? ) ' (?! \w)
+    """,
+    re.VERBOSE,
+)
+
 # TeX gives these characters a meaning. Where they are plain text, a private character
-# takes their place during the conversion.
-STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$-")}
+# takes their place during the conversion. So it does for primes in formulas, which are
+# not quotes.
+STAND_INS = {ord(char): chr(0xE000 + i) for i, char in enumerate("%&#~$-'")}
 STAND_INS_BACK = {ord(stand_in): char for char, stand_in in STAND_INS.items()}
 
 # Web addresses, which must not change. Authors put a backslash before some characters.
@@ -18,7 +36,7 @@ ADDRESS = re.compile(rf"(?:https?://|www\.)(?:{ESCAPED}|[^\s\\{{}}$])+")
 PERCENT_AND_SIMILAR = re.compile(r"(?<!\\)[%&#]")
 
 # "Figure~1" uses the tilde as a space. After a space or a bracket it means "about".
-TILDE = re.compile(r"(?<![\w.,;:)}\]\\$'\"])~")
+TILDE = re.compile(r"(?<![\w.,;:)}\]\\$'\"’”])~")
 
 # Dollar signs enclose formulas, but also stand for money. When a number follows, these
 # are Pandoc's rules, which tell "$5$ to $10$" from "$5 to $10".
@@ -161,19 +179,26 @@ converter = make_converter()
 def clean_text(text):
     """Return the text without TeX, and whether that worked.
 
-    If it did not work, the text is the original one.
+    If it did not work, the text still contains TeX.
     """
-    original = join_lines(text)
-    if not re.search(r"[\\$]", original):
-        return original, True
+    text = convert_quotes(join_lines(text))
+    if not re.search(r"[\\$]", text):
+        return text, True
+    original = text.translate(STAND_INS_BACK)
     try:
-        cleaned = convert(original)
+        cleaned = convert(text)
     except Exception:  # pylatexenc raises many kinds of errors for broken TeX
         return original, False
     expected = count_letters(MARKUP.sub("", original))
     if count_letters(cleaned) < (1 - MAX_LOST_LETTERS) * expected:
         return original, False
     return cleaned, True
+
+
+def convert_quotes(text):
+    text = DOLLAR.sub(protect_primes, text)
+    text = DOUBLE_QUOTES.sub(r"“\1”", text)
+    return SINGLE_QUOTES.sub(r"‘\1’", text)
 
 
 def convert(text):
@@ -185,6 +210,10 @@ def convert(text):
     text = EXPONENT.sub(r"\1(\2)", text)
     text = converter.latex_to_text(text, latex_context=parser_context)
     return join_lines(text.translate(STAND_INS_BACK))
+
+
+def protect_primes(match):
+    return re.sub(r"(?<!\\)'", use_stand_in, match[0])
 
 
 def protect_address(match):
