@@ -8,6 +8,7 @@ from django.db import OperationalError
 from django.urls import reverse
 from django.utils.timezone import now
 
+from detexiv.papers.indexing import update_index
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.web import views
 
@@ -252,6 +253,15 @@ def test_search_page_without_opensearch(client, settings, caplog):
     assert 'id="results"' not in response.text  # search.js depends on this
     assert "Search failed: ConnectionError" in caplog.text
     assert "private" not in caplog.text
+
+
+def test_new_sites_say_that_they_have_no_papers_yet(client, opensearch):
+    assert update_index() == 0
+
+    response = client.get("/search", {"q": "google"})
+
+    assert response.status_code == 503
+    assert "There are no papers here yet" in response.text
 
 
 def test_paper_page(client, papers):

@@ -27,7 +27,12 @@ def update_index():
 
 
 def rebuild_index():
-    """Build a new search index from all papers, and return their number."""
+    """Build a new search index from all papers, and return their number.
+
+    Without papers, there is no index either. The site then says that it is new.
+    """
+    if not Paper.objects.exists():
+        return 0
     client = connect(settings.OPENSEARCH_URL, timeout=60)
     now = timezone.now()
     index.rebuild_index(
