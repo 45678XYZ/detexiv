@@ -133,6 +133,25 @@ def test_passages_show_quoted_words_together(opensearch):
     assert together in get_passage('vectors "dense retrieval"')
 
 
+def test_hits_name_the_words_that_they_contain(opensearch):
+    papers = {
+        "title and author": {"title": "Dense retrieval", "authors": ["Jo Höpken"]},
+        "abstract": {"title": "", "abstract": "We retrieve 🔥 passages."},
+    }
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    query = "🔥 Retrieval of dense & retrieved passages by Höpken's group of groups"
+    hits = {hit.id: hit for hit in search(opensearch, INDEX, query).hits}
+
+    assert hits["title and author"].found == ["Retrieval", "dense", "Höpken's"]
+    assert hits["title and author"].missing == ["🔥", "passages", "group"]
+    assert hits["abstract"].found == ["🔥", "Retrieval", "passages"]
+    assert hits["abstract"].missing == ["dense", "Höpken's", "group"]
+    [newest] = search(opensearch, INDEX, "dense Höpken", sort="newest").hits
+    assert newest.found == ["dense", "Höpken"]
+    assert newest.missing == []
+
+
 def test_search_returns_parts_of_the_results(opensearch):
     rebuild_index(opensearch, INDEX, PAPERS.items())
 
