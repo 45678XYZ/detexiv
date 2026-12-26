@@ -12,11 +12,9 @@
 Detexiv is an open-source search engine for research papers that everyone can run. Choose the categories of [arXiv](https://arxiv.org) that you care about. Detexiv collects their papers, keeps them up to date, and shows the evidence for every result.
 
 > [!NOTE]
-> Detexiv is in early development. There is no release and no public site yet.
+> Detexiv is in early development. The current release is for testing, and later ones may need a new installation. There is no public site yet.
 
 ## Features
-
-Planned for the first release:
 
 - **Self-hosting** with Docker Compose, without accounts or API keys
 - **Any arXiv category:** information retrieval (cs.IR) and natural language processing (cs.CL) are only the default
@@ -25,6 +23,59 @@ Planned for the first release:
 - **Filters** by category and year, with results sorted by relevance or by newest
 - **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
 - **Direct lookup** by arXiv ID or link
+
+## Installation
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/) 25 or newer, 2 GB of free memory, and 10 GB of disk space. On Windows, run the commands in [WSL](https://learn.microsoft.com/windows/wsl/install).
+
+1. Download the file `compose.yaml` to a new folder, and create the file `.env` with your settings and two random secrets:
+
+   ```sh
+   mkdir detexiv
+   cd detexiv
+   curl --fail --remote-name https://raw.githubusercontent.com/45678XYZ/detexiv/main/compose.yaml
+   cat > .env <<EOF
+   ARXIV_CATEGORIES=cs.IR,cs.CL
+   DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+   POSTGRES_PASSWORD=$(openssl rand -hex 32)
+   EOF
+   ```
+
+2. Open `.env`, and choose your [categories](https://arxiv.org/category_taxonomy).
+
+3. Start Detexiv:
+
+   ```sh
+   docker compose up --detach --wait
+   ```
+
+4. Open <http://localhost>. Detexiv is now collecting papers, about 15,000 per minute. Each category is searchable as soon as it is complete. This shows the progress:
+
+   ```sh
+   docker compose logs --follow updates
+   ```
+
+### Settings
+
+After a change in `.env`, run `docker compose up --detach --wait` again.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `ARXIV_CATEGORIES` | `cs.IR,cs.CL` | The arXiv categories to collect, separated by commas |
+| `SITE_DOMAIN` | None | The domain name of a public site, such as `papers.example.org`. Detexiv then gets a certificate for HTTPS by itself. |
+| `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Other ports, if these are already in use. With `127.0.0.1:8080`, only programs on the same computer can open the site. |
+| `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` | None | Random secrets. The database keeps its first password, so do not change this one later. |
+
+### Updates
+
+Read the [release notes](https://github.com/45678XYZ/detexiv/releases) first. Then run this in the same folder. Papers and settings stay.
+
+```sh
+curl --fail --remote-name https://raw.githubusercontent.com/45678XYZ/detexiv/main/compose.yaml
+docker compose up --detach --wait
+```
+
+To remove Detexiv with all its data, run `docker compose down --volumes`.
 
 ## Acknowledgements
 
