@@ -15,6 +15,8 @@ from detexiv.search.client import connect
 from detexiv.search.query import search
 from detexiv.sources import arxiv
 
+from .forms import SearchOptions
+
 MAX_QUERY_LENGTH = 300
 PAGE_SIZE = 20
 MAX_PAGES = 10
@@ -35,29 +37,34 @@ def search_papers(request):
     if arxiv_id and get_arxiv_records().filter(source_id=arxiv_id).exists():
         return redirect("arxiv-paper", arxiv_id)
 
+    options = SearchOptions(request.GET)
+    options.is_valid()  # fills cleaned_data
     page = PAGE_NUMBERS.get(request.GET.get("page"), 1)
+    context = {"query": query, "options": options}
     try:
         found = search(
             connect(settings.OPENSEARCH_URL),
             settings.SEARCH_INDEX,
             query,
+            **options.cleaned_data,
             offset=(page - 1) * PAGE_SIZE,
             limit=PAGE_SIZE,
         )
     except OpenSearchException as error:
         # The message could contain the query, which must not appear in logs.
         logger.error("Search failed: %s", type(error).__name__)
-        return render(request, "web/search_down.html", {"query": query}, status=503)
+        return render(request, "web/search_down.html", context, status=503)
     if page > 1 and not found.hits:
         # There are fewer results than when somebody saved this address.
-        return redirect(reverse("search", query={"q": query}))
+        parameters = request.GET.copy()
+        del parameters["page"]
+        return redirect(reverse("search", query=parameters))
 
     # The index can still have papers that were deleted a moment ago.
     papers = Paper.objects.filter(records__deleted_at=None).prefetch_related("records")
     papers = papers.in_bulk([int(hit.id) for hit in found.hits])
     pages = min(-(-found.total // PAGE_SIZE), MAX_PAGES)
-    context = {
-        "query": query,
+    context |= {
         "total": found.total,
         "results": [
             # OpenSearch has escaped the passage, except for its own <mark> tags.

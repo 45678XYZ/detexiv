@@ -1,6 +1,7 @@
 """The search page and the paper pages, with the 40 papers of the saved response."""
 
 import re
+from datetime import datetime
 
 import pytest
 from django.db import OperationalError
@@ -79,9 +80,62 @@ def test_search_page_has_at_most_10_pages(client, index, monkeypatch):
 
 
 def test_result_pages_that_are_gone_lead_to_the_first_one(client, index):
-    response = client.get("/search", {"q": "google & co", "page": 9})
+    parameters = {"q": "google & co", "category": "cs.IR", "page": 9}
+    response = client.get("/search", parameters)
 
-    assert response.headers["Location"] == "/search?q=google+%26+co"
+    assert response.headers["Location"] == "/search?q=google+%26+co&category=cs.IR"
+
+
+def test_search_results_can_be_filtered(client, index):
+    parameters = {"q": "we", "category": "cs.CL", "since": 2004, "until": 2012}
+    response = client.get("/search", parameters)
+
+    found = re.findall(r'<p class="details">(.+?)</p>', get_text(response))
+    assert 0 < len(found) < 20
+    for details in found:
+        assert "cs.CL" in details
+        assert 2004 <= int(re.search(r"\d{4}", details)[0]) <= 2012
+    for value in ["cs.CL", "2004", "2012"]:
+        assert f'<option value="{value}" selected>' in response.text
+
+
+def test_newest_results_come_first(client, index):
+    response = client.get("/search", {"q": "we propose", "sort": "newest"})
+
+    text = get_text(response)
+    assert "papers with every word of <strong>we propose</strong>" in text
+    dates = re.findall(r'<p class="details"> (\d+ \w+ \d{4})', text)
+    dates = [datetime.strptime(date, "%d %B %Y") for date in dates]
+    assert len(dates) > 2
+    assert dates == sorted(dates, reverse=True)
+
+
+def test_links_to_other_pages_keep_the_filters(client, index, monkeypatch):
+    monkeypatch.setattr(views, "PAGE_SIZE", 1)
+
+    response = client.get("/search", {"q": "we", "category": "cs.CL", "page": 2})
+
+    assert "?q=we&amp;category=cs.CL&amp;page=3" in response.text
+    assert "papers for <strong>we</strong> · page 2" in get_text(response)
+
+
+def test_unknown_filters_are_ignored(client, index):
+    def get_papers(**parameters):
+        response = client.get("/search", {"q": "we", **parameters})
+        assert response.status_code == 200
+        return re.findall(r'<h2><a href="(.+?)"', response.text)
+
+    everything = get_papers()
+    assert everything == get_papers(category="", since="", until="", sort="")
+    assert everything == get_papers(category="x", since="1", until="9" * 5000, sort="x")
+
+
+def test_only_the_search_page_has_filters_and_scripts(client, papers):
+    for path in ["/", "/arxiv/cs/0412098"]:
+        text = client.get(path).text
+        assert 'type="search"' in text
+        assert "<select" not in text
+        assert "<script" not in text
 
 
 @pytest.mark.parametrize("query", ["zzzzzz", "9999.99999"])
@@ -89,7 +143,25 @@ def test_search_page_without_results(client, index, query):
     response = client.get("/search", {"q": query})
 
     assert response.status_code == 200
-    assert f"No papers match <strong>{query}</strong>" in response.text
+    assert f"No papers for <strong>{query}</strong>" in get_text(response)
+
+
+def test_search_page_explains_why_there_are_no_newest_results(client, index):
+    response = client.get("/search", {"q": "google zzzzzz", "sort": "newest"})
+
+    text = get_text(response)
+    assert "No papers with every word of <strong>google zzzzzz</strong>" in text
+    assert "Sort by relevance to find papers with some of the words." in text
+
+
+@pytest.mark.parametrize("sort", ["", "newest"])
+def test_longest_queries_are_not_too_long_for_opensearch(client, index, sort):
+    # Every Chinese character counts as a word.
+    query = "".join(chr(ord("一") + i) for i in range(views.MAX_QUERY_LENGTH))
+
+    response = client.get("/search", {"q": query, "sort": sort})
+
+    assert response.status_code == 200
 
 
 def test_search_page_without_a_query_leads_home(client):
@@ -121,6 +193,7 @@ def test_search_page_without_opensearch(client, settings, caplog):
 
     assert response.status_code == 503
     assert "Search is not available right now" in response.text
+    assert 'id="results"' not in response.text  # search.js depends on this
     assert "Search failed: ConnectionError" in caplog.text
     assert "private" not in caplog.text
 

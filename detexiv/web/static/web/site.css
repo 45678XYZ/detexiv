@@ -61,7 +61,7 @@ mark {
 header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 0.75rem 1.5rem;
 }
 
@@ -75,10 +75,21 @@ header .name {
 form {
   display: flex;
   flex: 1 1 20rem;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
+.options {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 input,
+select,
 button {
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--border);
@@ -86,11 +97,19 @@ button {
   font: inherit;
 }
 
+input,
+select {
+  background: var(--surface);
+  color: var(--text);
+}
+
 input {
   flex: 1;
   min-width: 0;
-  background: var(--surface);
-  color: inherit;
+}
+
+select {
+  padding: 0.25rem 0.5rem;
 }
 
 button {
@@ -123,31 +142,37 @@ button {
 
 /* Search results */
 
-.summary {
+#summary {
   font-weight: normal;
+  outline: none;
 }
 
-.results {
+#results.htmx-request {
+  opacity: 0.5;
+  transition: opacity 0.2s 0.2s;
+}
+
+#results ol {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.results li {
+#results li {
   padding: 1.25rem 0;
   border-top: 1px solid var(--border);
 }
 
-.results h2 {
+#results h2 {
   margin: 0;
   font-size: 1.125rem;
 }
 
-.results h2 a:not(:hover) {
+#results h2 a:not(:hover) {
   text-decoration: none;
 }
 
-.results p {
+#results p {
   margin: 0.25rem 0 0;
 }
 

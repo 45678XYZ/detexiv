@@ -21,27 +21,51 @@ class Results:
 
 
 def search(
-    client: OpenSearch, alias: str, query: str, offset: int = 0, limit: int = 20
+    client: OpenSearch,
+    alias: str,
+    query: str,
+    *,
+    category: str = "",
+    since: int | None = None,
+    until: int | None = None,
+    sort: str = "",
+    offset: int = 0,
+    limit: int = 20,
 ) -> Results:
     """Return the papers that match a query, the most relevant ones first.
 
     One matching word is enough. Words in double quotes must appear in this order.
+
+    The years "since" and "until" are the first and the last one in which papers were
+    submitted. If "sort" is "newest", the latest papers come first, and they contain
+    every word. Otherwise, new papers that share one common word would come first.
     """
+    if sort == "newest":
+        words = {"match": {"all": {"query": query, "operator": "and"}}}
+        order = {"submitted_at": "desc"}
+    else:
+        words = match(query, "most_fields")
+        order = "_score"
+    filters = [
+        # Ignore phrases that only consist of stop words.
+        match(phrase, "phrase", zero_terms_query="all")
+        for phrase in PHRASE.findall(query)
+    ]
+    if category:
+        filters.append({"term": {"categories": category}})
+    if since:
+        filters.append({"range": {"submitted_at": {"gte": f"{since}-01-01"}}})
+    if until:
+        filters.append({"range": {"submitted_at": {"lt": f"{until + 1}-01-01"}}})
+
     response = client.search(
         index=alias,
         body={
-            "query": {
-                "bool": {
-                    "must": match(query, "most_fields"),
-                    "filter": [
-                        # Ignore phrases that only consist of stop words.
-                        match(phrase, "phrase", zero_terms_query="all")
-                        for phrase in PHRASE.findall(query)
-                    ],
-                }
-            },
+            "query": {"bool": {"must": words, "filter": filters}},
+            "sort": [order],
             "highlight": {
                 "encoder": "html",  # escapes the text, which comes from strangers
+                "highlight_query": {"match": {"abstract": query}},
                 "pre_tags": ["<mark>"],
                 "post_tags": ["</mark>"],
                 "fields": {

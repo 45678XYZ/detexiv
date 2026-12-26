@@ -94,10 +94,11 @@ def test_search_ignores_stop_words(find):
     assert find("") == []
 
 
-def test_search_highlights_matches_in_escaped_text(opensearch):
+@pytest.mark.parametrize("sort", ["", "newest"])
+def test_search_highlights_matches_in_escaped_text(opensearch, sort):
     rebuild_index(opensearch, INDEX, PAPERS.items())
 
-    results = search(opensearch, INDEX, "script web")
+    results = search(opensearch, INDEX, "script web", sort=sort)
 
     assert results.total == 1
     assert results.hits[0].passage == (
@@ -113,6 +114,56 @@ def test_search_returns_parts_of_the_results(opensearch):
 
     assert everything.total == second.total == 3
     assert second.hits == everything.hits[1:2]
+
+
+def test_search_filters_by_category_and_year(opensearch):
+    papers = {
+        "2019": {"categories": ["cs.IR"], "submitted_at": "2019-12-31T23:59:59Z"},
+        "2020": {"categories": ["cs.CL"], "submitted_at": "2020-01-01T00:00:00Z"},
+        "2021": {
+            "categories": ["cs.LG", "cs.IR"],
+            "submitted_at": "2021-12-31T23:59:59Z",
+        },
+        "2022": {"categories": ["cs.CL"], "submitted_at": "2022-01-01T00:00:00Z"},
+    }
+    for fields in papers.values():
+        fields["title"] = "Paper"
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    def find(**filters):
+        results = search(opensearch, INDEX, "paper", **filters)
+        assert results.total == len(results.hits)
+        return sorted(hit.id for hit in results.hits)
+
+    assert find() == ["2019", "2020", "2021", "2022"]
+    assert find(category="cs.IR") == ["2019", "2021"]
+    assert find(since=2020) == ["2020", "2021", "2022"]
+    assert find(until=2021) == ["2019", "2020", "2021"]
+    assert find(since=2020, until=2021, category="cs.CL") == ["2020"]
+    assert find(since=2022, until=2020) == []
+
+
+def test_newest_papers_contain_every_word(opensearch):
+    def find(query):
+        hits = search(opensearch, INDEX, query, sort="newest").hits
+        return [hit.id for hit in hits]
+
+    papers = {
+        "old": {"title": "Dense retrieval", "abstract": "A survey of passages."},
+        "one word": {"title": "Dense matrices", "abstract": ""},
+        "new": {"title": "Dense", "abstract": "Retrieving.", "authors": ["Jo Höpken"]},
+        "newest": {"title": "Retrieval", "abstract": "Not a dense one."},
+    }
+    for number, fields in enumerate(papers.values()):
+        fields["submitted_at"] = f"2026-12-0{number + 1}"
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    assert find("dense retrieval") == ["newest", "new", "old"]
+    assert find("the dense retrieval of & a passage") == ["old"]
+    assert find("Höpken's dense retrieval") == ["new"]
+    assert find("“dense retrieval”") == ["old"]
+    assert find("dense unknown") == []
+    assert find("the") == []
 
 
 def test_rebuilding_replaces_the_index(opensearch):

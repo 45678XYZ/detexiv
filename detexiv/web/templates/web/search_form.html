@@ -1,4 +1,9 @@
-<form action="{% url 'search' %}" role="search">
+<form
+  action="{% url 'search' %}"
+  role="search"
+  autocomplete="off"
+  {% if options %}hx-get="{% url 'search' %}" hx-trigger="change target:select"{% endif %}
+>
   <input
     type="search"
     name="q"
@@ -8,6 +13,12 @@
     {% if autofocus %}autofocus{% endif %}
     aria-label="Search papers"
     placeholder="Words, author, arXiv ID"
+    autocomplete="on"
   >
   <button>Search</button>
+  {% if options %}
+    <div class="options">
+      {% for field in options %}<label>{{ field.label }} {{ field }}</label>{% endfor %}
+    </div>
+  {% endif %}
 </form>
