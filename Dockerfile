@@ -9,6 +9,8 @@ COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
 
 FROM python:3.14.11-slim-trixie
+LABEL org.opencontainers.image.source=https://github.com/45678XYZ/detexiv
+LABEL org.opencontainers.image.licenses=Apache-2.0
 RUN useradd --system --create-home detexiv
 WORKDIR /app
 COPY --from=build /app/.venv .venv

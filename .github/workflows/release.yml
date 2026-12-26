@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: See whether compose.yaml installs this version
+        run: grep "ghcr.io/45678xyz/detexiv:$GITHUB_REF_NAME$" compose.yaml
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ github.ref_name }}
+          tags: ghcr.io/45678xyz/detexiv:${{ github.ref_name }}
+          push: true
+
+  # Nobody should read about a release that cannot be installed.
+  installation:
+    needs: image
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - run: curl --fail --remote-name "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/compose.yaml"
+      - name: Write the settings
+        run: |
+          cat > .env <<EOF
+          DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          HTTP_PORT=127.0.0.1:80
+          HTTPS_PORT=127.0.0.1:443
+          EOF
+      - run: docker compose up --detach --wait caddy  # everything except the updates
+      - run: curl --fail http://localhost/health | grep "\"$GITHUB_REF_NAME\""
+      - run: docker compose logs
+        if: failure()
+
+  release:
+    needs: installation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes $PRERELEASE
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
