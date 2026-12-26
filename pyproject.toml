@@ -1,6 +1,6 @@
 [project]
 name = "detexiv"
-version = "0.1.0.dev0"
+version = "0"  # releases are numbered by their Git tags
 description = "Search engine for research papers that everyone can run"
 license = "Apache-2.0"
 requires-python = ">=3.14"

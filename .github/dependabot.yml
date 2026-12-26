@@ -35,6 +35,8 @@ updates:
       # A new major version starts with an empty database until the data is migrated.
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
+      # Our own image. Every release chooses its version itself.
+      - dependency-name: "*/detexiv"
 
   - package-ecosystem: github-actions
     directory: /
