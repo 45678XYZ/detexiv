@@ -124,6 +124,14 @@ def test_index_is_rebuilt_if_its_definition_changes(index, monkeypatch):
     assert update_index() == 0
 
 
+def test_rebuilding_the_index_without_papers_makes_it_empty(index, find):
+    Paper.objects.all().delete()
+
+    call_command("rebuild_index")
+
+    assert find("google") == []
+
+
 @pytest.mark.django_db
 def test_command_can_read_a_saved_page(arxiv_page, find, capsys):
     call_command("harvest", file=arxiv_page)
