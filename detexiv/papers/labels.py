@@ -139,8 +139,8 @@ SHARING_SITE = r"""
 """
 LINK = re.compile(
     rf"""
-    (?: (?: https?:// )? \b (?P<shares> {SHARING_SITE} ) | https?:// | www\. )
-    [^\s\\{{}}$<>"”]+
+    (?: (?: https?:// )? \b (?P<shares> {SHARING_SITE} ) | https?://(?=\w) | www\. )
+    (?: (?!https?://) [^\s\\{{}}$<>"”] )+
     """,
     re.IGNORECASE | re.VERBOSE,
 )

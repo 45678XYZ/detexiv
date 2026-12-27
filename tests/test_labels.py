@@ -119,6 +119,7 @@ def test_similar_dois_of_journals_count(doi):
         ("Project at https://github.com/DeepXiv/sdk", "https://github.com/DeepXiv/sdk"),
         ("(www.github.com/sameearif/UQA).", "https://www.github.com/sameearif/UQA"),
         ("on https: //github.com/a/b.git.", "https://github.com/a/b.git"),
+        ("https://github.com/a/bhttps://github.com/a/b.", "https://github.com/a/b"),
         (
             "Posterior chains: https://doi.org/10.5281/zenodo.23349618",
             "https://doi.org/10.5281/zenodo.23349618",
@@ -151,6 +152,7 @@ def test_links_lead_to_code_and_data(text, address):
         "The code will follow. See https://openreview.net/forum?id=PTf4tPbIbN",
         "Code: github.com, video: https://youtu.be/Gm6T0QaaskU",
         "https://huggingface.co/papers/2612.21959",
+        "The code will be available at https://...",
         "We decode at www.example.org",
     ],
 )
