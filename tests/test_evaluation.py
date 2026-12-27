@@ -154,3 +154,52 @@ def test_recorded_results_belong_to_the_ranking_of_the_site():
     assert ranking["name"] == query.RANKING
     assert ranking["all"] == results.calculate_score(questions)
     assert len(questions) == 597
+
+
+def test_page_shows_scores_and_questions_with_missing_papers(
+    client, monkeypatch, tmp_path
+):
+    monkeypatch.setattr(results, "FOLDER", tmp_path)
+    scores = {"specific": 50.0, "broad": 100.0, "all": 66.7}
+    results.save(
+        [
+            {"name": "old", "description": "First try", **scores},
+            {"name": "new", "description": "Second try", **scores},
+        ],
+        [
+            {
+                "question": "Is this found?",
+                "kind": "specific",
+                "papers": [{"id": 1, "title": "Found", "position": 5}],
+            },
+            {
+                "question": "Is <this> late & hidden?",
+                "kind": "specific",
+                "papers": [
+                    {"id": 2, "title": "Late", "position": 6},
+                    {"id": 3, "title": "", "position": None},
+                ],
+            },
+            {
+                "question": "Is this broad?",
+                "kind": "broad",
+                "papers": [{"id": 4, "title": "Also found", "position": 20}],
+            },
+        ],
+        notice="",
+    )
+
+    response = client.get("/evaluation")
+
+    assert response.status_code == 200
+    assert not response.cookies
+    text = " ".join(response.text.split())
+    assert "Second try" in text.partition("new, used now")[0]
+    assert "First try" in text.partition("new, used now")[2]
+    assert "1 of 2 specific questions" in text
+    assert "0 of 1 broad questions" in text
+    assert 'href="/search?q=Is%20%3Cthis%3E%20late%20%26%20hidden%3F"' in text
+    assert "Is &lt;this&gt; late &amp; hidden?" in text
+    assert 'CorpusID:2">Late</a>, in position 6 ' in text
+    assert 'CorpusID:3">a paper without a title</a>, not in the first 200 ' in text
+    assert "found?" not in text

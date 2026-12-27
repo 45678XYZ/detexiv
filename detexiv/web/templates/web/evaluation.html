@@ -1,0 +1,89 @@
+{% extends "web/base.html" %}
+
+{% block title %}Search quality · Detexiv{% endblock %}
+
+{% block content %}
+  <article class="evaluation">
+    <h1>Search quality</h1>
+    <p>
+      The search is tested with <a href="https://arxiv.org/abs/2407.18940">LitSearch</a>, a
+      benchmark with 597 questions about natural language processing and machine learning.
+      It has its own collection of 64,183 papers and knows the right ones for every
+      question, usually only one.
+    </p>
+    <table>
+      <caption>Share of the right papers that are among the first results</caption>
+      <thead>
+        <tr>
+          <th scope="col">Ranking</th>
+          <th scope="col">Specific questions,<br>first 5 results</th>
+          <th scope="col">Broad questions,<br>first 20 results</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ranking in rankings reversed %}
+          <tr>
+            <th scope="row">
+              {{ ranking.description }}
+              <span class="details">{{ ranking.name }}{% if forloop.first %}, used now{% endif %}</span>
+            </th>
+            <td>{{ ranking.specific }}%</td>
+            <td>{{ ranking.broad }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tbody>
+        <tr>
+          <th scope="rowgroup" colspan="3" class="details">
+            For comparison, from the paper about LitSearch
+          </th>
+        </tr>
+        <tr>
+          <th scope="row">Keyword search (BM25)</th>
+          <td>50.0%</td>
+          <td>39.9%</td>
+        </tr>
+        <tr>
+          <th scope="row">The best search by meaning (GritLM-7B)</th>
+          <td>74.8%</td>
+          <td>70.8%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      At most 5 papers of the benchmark should fit a specific question, and at most 20 a
+      broad one. The test uses the same code as this site, but not the same papers. How
+      good the results are in other fields is unknown.
+    </p>
+    <h2>Questions with missing papers</h2>
+    <p>
+      For these questions, right papers are not among the first results. Each question
+      links to its results on this site.
+    </p>
+    {% for kind in kinds %}
+      <details>
+        <summary>{{ kind.wrong|length }} of {{ kind.total }} {{ kind.name }} questions</summary>
+        <ul>
+          {% for question, missing in kind.wrong %}
+            <li>
+              <a href="{% url 'search' %}?q={{ question|urlencode }}" rel="nofollow">{{ question }}</a>
+              {% for paper in missing %}
+                <p class="details">
+                  Missing:
+                  <a href="https://api.semanticscholar.org/CorpusID:{{ paper.id }}">{{ paper.title|default:"a paper without a title" }}</a>,
+                  {% if paper.position %}in position {{ paper.position }}{% else %}not in the first {{ depth }}{% endif %}
+                </p>
+              {% endfor %}
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endfor %}
+    <p class="details">
+      The questions and the right papers come from
+      <a href="https://github.com/princeton-nlp/LitSearch">LitSearch</a>, which is available
+      under the
+      <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License</a>.
+    </p>
+  </article>
+{% endblock %}
