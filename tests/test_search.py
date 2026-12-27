@@ -171,6 +171,18 @@ def test_search_returns_parts_of_the_results(opensearch):
     assert second.hits == everything.hits[1:2]
 
 
+def test_newer_papers_come_first_if_scores_are_equal(opensearch):
+    papers = {
+        year: {"title": "Query expansion", "submitted_at": f"{year}-05-01"}
+        for year in [2021, 2024, 2019, 2023]
+    }
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    hits = search(opensearch, INDEX, "query expansion").hits
+
+    assert [hit.id for hit in hits] == ["2024", "2023", "2021", "2019"]
+
+
 def test_search_filters_by_category_and_year(opensearch):
     papers = {
         "2019": {"categories": ["cs.IR"], "submitted_at": "2019-12-31T23:59:59Z"},
