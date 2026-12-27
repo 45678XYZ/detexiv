@@ -199,6 +199,26 @@ def test_search_filters_by_category_and_year(opensearch):
     assert find(since=2022, until=2020) == []
 
 
+def test_search_filters_by_publication_and_code(opensearch):
+    papers = {
+        "neither": {"published": False, "code": False},
+        "published": {"published": True, "code": False},
+        "code": {"published": False, "code": True},
+        "both": {"published": True, "code": True},
+    }
+    for fields in papers.values():
+        fields["title"] = "Paper"
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    def find(**filters):
+        return {hit.id for hit in search(opensearch, INDEX, "paper", **filters).hits}
+
+    assert find() == {"neither", "published", "code", "both"}
+    assert find(published=True) == {"published", "both"}
+    assert find(code=True) == {"code", "both"}
+    assert find(published=True, code=True) == {"both"}
+
+
 def test_newest_papers_contain_every_word(opensearch):
     def find(query):
         hits = search(opensearch, INDEX, query, sort="newest").hits

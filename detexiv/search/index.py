@@ -62,6 +62,8 @@ DEFINITION = {
             },
             "categories": {"type": "keyword"},
             "submitted_at": {"type": "date"},
+            "published": {"type": "boolean"},
+            "code": {"type": "boolean"},
         },
     },
 }

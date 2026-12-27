@@ -57,6 +57,8 @@ class Paper(models.Model):
             "authors": self.authors,
             "categories": sorted(categories),
             "submitted_at": self.first_version_at,
+            "published": any(record.venue for record in records),
+            "code": any(record.links for record in records),
         }
 
 
