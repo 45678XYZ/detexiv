@@ -188,6 +188,16 @@ button {
   font-size: 0.875rem;
 }
 
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.labels span {
+  min-width: 0;
+}
+
 nav {
   display: flex;
   gap: 1.5rem;
@@ -209,6 +219,10 @@ article h2 {
 
 article p {
   margin: 0;
+}
+
+article .labels {
+  margin-top: 0.5rem;
 }
 
 .links {

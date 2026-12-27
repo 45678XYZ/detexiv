@@ -40,7 +40,7 @@
     {% if total %}
       <ol>
         {% for result in results %}
-          {% with paper=result.paper %}
+          {% with paper=result.paper record=result.paper.arxiv_record %}
             <li>
               <h2><a href="{{ paper.get_absolute_url }}">{{ paper.title }}</a></h2>
               <p class="authors">
@@ -49,8 +49,9 @@
               </p>
               <p class="details">
                 {{ paper.first_version_at|date:"j F Y" }}
-                · {{ paper.arxiv_record.categories|join:", " }}
+                · {{ record.categories|join:", " }}
               </p>
+              {% include "web/labels.html" with venue=record.venue links=record.links %}
               <p>{{ result.passage }}</p>
               {% if result.missing %}
                 <p class="words">

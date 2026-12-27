@@ -1,0 +1,9 @@
+{% if venue or links %}
+  <p class="labels">
+    {% if venue %}<span>Venue: “{{ venue|truncatechars:150 }}”</span>{% endif %}
+    {% if links %}
+      <span>Code or data:
+        {% for name, address in links|slice:":3" %}<a href="{{ address }}" rel="nofollow">{{ name|truncatechars:60 }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+    {% endif %}
+  </p>
+{% endif %}
