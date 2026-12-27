@@ -14,10 +14,12 @@ ABBREVIATIONS = set(
     """
     Proc Procs Conf Int Intl Symp Trans Jour Lett Rev Bull Ann Annu Adv Arch Mag Ser
     Vol Vols No Nos Nr Iss pp pg ed eds Ed Eds Ch Sec Sect Fig Figs Eq al vs etc ca cf
-    Acad Amer Am Appl Assoc Astron Astrophys Biol Bioinf Chem Combin Comm Commun Comp
-    Comput Eng Eur Geom Inf Inform Lect Mach Math Mech Med Mod Mon Nat Natl Not Nucl
-    Phil Philos Phys Probab Res Roy Sci Soc Spec Stat Statist Syst Tech Theor Theoret
-    Top Univ Dept Inst Inter St Dr Prof Mr Mrs Ms
+    Acad Amer Am Anal Appl Artif Assoc Astron Astrophys Biol Bioinf Chem Cogn Combin
+    Comm Commun Comp Comput Electron Eng Eur Found Geom Hum Inf Inform Intell Knowl Lang
+    Learn Lect Linguist Mach Manag Math Mech Med Mod Mon Nat Natl Neurosci Not Nucl Oper
+    Optim Phil Philos Phys Probab Process Psychol Res Retr Roy Sci Sel Soc Softw Spec
+    Stat Statist Surv Syst Tech Technol Theor Theoret Top Univ Dept Inst Inter
+    St Dr Prof Mr Mrs Ms
     Jan Feb Mar Apr Jun Jul Aug Sep Sept Oct Nov Dec
     """.split()
 )
@@ -67,15 +69,16 @@ SMALL = r"(?:[^\WA-Z]|[&/@+-])*"
 NAMED = re.compile(
     rf"""
     (?: (?: [A-Z\d“"‘'(] [^\s,;:]*
-          | in | at | on | of | for | the | an? | and | & | to | as | with
+          | in | at | @ | on | of | for | the | an? | and | & | to | as | with
           | main | long | short | full | regular | poster | oral | demo | student
           | paper | version | track | session | workshop | conference | proceedings )
-        :? \s+ ){{0,14}}
+        [:,]? \s+ ){{0,14}}
     (?:
         \(? (?!COVID|PhD|MSc) (?: {SMALL} [A-Z] {SMALL} [A-Z] [\w&/@+-]* (?<!\d)
-                                | (?i:interspeech|coling) ) \)?
-        (?: (?:\s+[A-Z][a-z]+){{0,3}} ,? \s* {YEAR} | \s? ['’-] (?:\d\d|{YEAR})
-          | (?<=[A-Z]{{3}}) \d\d ) \b
+                                | (?i:interspeech|coling|emnlp|naacl|sigir) ) \)?
+        (?: (?:\s+\(?[A-Z][a-z]+\)?|:?\s+\(?(?i:findings)\)?){{0,3}} ,? \s* {YEAR}
+          | \s? ['’-] (?:\d\d|{YEAR}) | (?<=[A-Z]{{3}}) \d\d ) \b
+      | {YEAR} \s+ [A-Z]{{2}} .* (?:Findings|Workshop|Conference|Proceedings)
       | Findings \s+ of \s+ [A-Z]
       | (?i: conference | workshop | symposium | congress | colloquium | journal
            | transactions | letters | magazine | proceedings | proc\. | lecture\s+notes
@@ -225,7 +228,7 @@ def trim(statement):
 
 
 def is_detail(part):
-    if not re.search(r"\w", part):
+    if re.fullmatch(r"\W*\d{,3}\W*", part):  # but not a year
         return True
     about_venue = ACCEPTED.search(part) or PUBLISHED.search(part) or NAMED.match(part)
     return DETAIL.search(part) and not about_venue
