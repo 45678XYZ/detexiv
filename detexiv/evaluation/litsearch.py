@@ -51,5 +51,8 @@ def load(folder, name, files, columns):
     if not copy.exists():
         folder.mkdir(parents=True, exist_ok=True)
         addresses = [f"{ADDRESS}/{file}" for file in files]
-        pl.scan_parquet(addresses).select(columns).collect().write_parquet(copy)
+        rows = pl.scan_parquet(addresses).select(columns).collect()
+        # If this is interrupted, there is no copy instead of an incomplete one.
+        rows.write_parquet(copy.with_suffix(".part"))
+        copy.with_suffix(".part").rename(copy)
     return pl.read_parquet(copy).to_dicts()

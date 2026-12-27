@@ -1,3 +1,5 @@
+import shutil
+
 import polars as pl
 import pytest
 from django.core.management import CommandError, call_command
@@ -123,28 +125,45 @@ def test_score_is_the_share_of_right_papers_among_the_first_results(
     assert results.calculate_score([{"kind": kind, "papers": papers}]) == score
 
 
-def test_benchmark_is_only_downloaded_once(monkeypatch, tmp_path):
-    source = tmp_path / "source"
+@pytest.fixture
+def source(monkeypatch, tmp_path):
+    """The files that LitSearch offers, but with one question and six papers."""
+    folder = tmp_path / "source"
+    folder.joinpath("query").mkdir(parents=True)
+    folder.joinpath("corpus_clean").mkdir()
     questions = {"query": ["Who?"], "specificity": [1], "corpusids": [[7]], "more": [0]}
-    source.joinpath("query").mkdir(parents=True)
-    source.joinpath("corpus_clean").mkdir()
-    pl.DataFrame(questions).write_parquet(source / "query/full-00000-of-00001.parquet")
+    pl.DataFrame(questions).write_parquet(folder / "query/full-00000-of-00001.parquet")
     for number in range(6):
         paper = {"corpusid": [number], "title": ["A"], "abstract": ["B"], "more": [0]}
-        file = source / f"corpus_clean/full-{number:05}-of-00006.parquet"
+        file = folder / f"corpus_clean/full-{number:05}-of-00006.parquet"
         pl.DataFrame(paper).write_parquet(file)
-    monkeypatch.setattr(litsearch, "ADDRESS", source)
+    monkeypatch.setattr(litsearch, "ADDRESS", folder)
+    return folder
 
-    for address in [source, "missing"]:
-        monkeypatch.setattr(litsearch, "ADDRESS", address)
-        folder = tmp_path / "new" / "folder"
 
-        assert litsearch.load_questions(folder) == [
-            {"question": "Who?", "kind": "specific", "papers": [7]}
-        ]
-        assert litsearch.load_papers(folder) == {
-            number: {"title": "A", "abstract": "B"} for number in range(6)
-        }
+def test_benchmark_is_only_downloaded_once(source, tmp_path):
+    folder = tmp_path / "new" / "folder"
+    questions = litsearch.load_questions(folder)
+    papers = litsearch.load_papers(folder)
+    shutil.rmtree(source)
+
+    assert questions == [{"question": "Who?", "kind": "specific", "papers": [7]}]
+    assert papers == {number: {"title": "A", "abstract": "B"} for number in range(6)}
+    assert litsearch.load_questions(folder) == questions
+    assert litsearch.load_papers(folder) == papers
+
+
+def test_interrupted_downloads_start_again(source, monkeypatch, tmp_path):
+    def stop(table, file):
+        file.write_bytes(b"incomplete")
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(pl.DataFrame, "write_parquet", stop)
+        with pytest.raises(KeyboardInterrupt):
+            litsearch.load_questions(tmp_path)
+
+    assert len(litsearch.load_questions(tmp_path)) == 1
 
 
 def test_recorded_results_belong_to_the_ranking_of_the_site():
