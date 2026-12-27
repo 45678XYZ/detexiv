@@ -1,6 +1,8 @@
 import logging
+from functools import cache
 
 from django.conf import settings
+from django.contrib.humanize.templatetags.humanize import ordinal
 from django.db import Error, connection
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,6 +15,7 @@ from detexiv.evaluation import results
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.search.client import connect
+from detexiv.search.meaning import Model
 from detexiv.search.query import DEPTH, search
 from detexiv.sources import arxiv
 
@@ -20,7 +23,7 @@ from .forms import SearchOptions
 
 MAX_QUERY_LENGTH = 300
 PAGE_SIZE = 20
-MAX_PAGES = 10
+MAX_PAGES = DEPTH // PAGE_SIZE
 PAGE_NUMBERS = {str(number): number for number in range(1, MAX_PAGES + 1)}
 
 logger = logging.getLogger(__name__)
@@ -42,11 +45,13 @@ def search_papers(request):
     options.is_valid()  # fills cleaned_data
     page = PAGE_NUMBERS.get(request.GET.get("page"), 1)
     context = {"query": query, "options": options}
+    is_ranked = options.cleaned_data.get("sort") != "newest"
     try:
         found = search(
             connect(settings.OPENSEARCH_URL),
             settings.SEARCH_INDEX,
             query,
+            get_model(),
             **options.cleaned_data,
             offset=(page - 1) * PAGE_SIZE,
             limit=PAGE_SIZE,
@@ -69,13 +74,13 @@ def search_papers(request):
     pages = min(-(-found.total // PAGE_SIZE), MAX_PAGES)
     context |= {
         "total": found.total,
+        "only_best": is_ranked and found.total == DEPTH,
         "results": [
             # OpenSearch has escaped the passage, except for its own <mark> tags.
             {
                 "paper": papers[int(hit.id)],
                 "passage": mark_safe(hit.passage),
-                "found": hit.found,
-                "missing": hit.missing,
+                "evidence": " · ".join(explain(hit)) if is_ranked else "",
             }
             for hit in found.hits
             if int(hit.id) in papers
@@ -86,6 +91,36 @@ def search_papers(request):
         "next_page": page + 1 if page < pages else None,
     }
     return render(request, "web/search.html", context)
+
+
+def explain(hit):
+    """Give the reasons why a paper is in its place, in short texts."""
+    if hit.found and hit.missing:
+        yield f"Contains: {', '.join(hit.found)}"
+        yield f"Missing: {', '.join(hit.missing)}"
+    elif len(hit.missing) > 1:
+        yield "Contains none of the words"
+    elif hit.missing:
+        yield f"Missing: {hit.missing[0]}"
+    elif len(hit.found) > 1:
+        yield "Contains every word"
+    if hit.place_by_meaning:
+        yield f"{ordinal(hit.place_by_meaning)} by meaning"
+        if hit.place_by_words:
+            yield f"{ordinal(hit.place_by_words)} by words"
+
+
+@cache
+def get_model():
+    """Return the model for search by meaning, which every process loads only once.
+
+    If this computer cannot use it, return None, and then only words count.
+    """
+    try:
+        return Model(settings.MODEL_FOLDER)
+    except Exception:
+        logger.exception("Search by meaning does not work")
+        return None
 
 
 def arxiv_paper(request, arxiv_id):

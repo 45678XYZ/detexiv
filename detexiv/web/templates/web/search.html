@@ -31,6 +31,7 @@
 
 {% block content %}
   <h1 id="summary" aria-live="polite" tabindex="-1">
+    {% if only_best %}The best{% endif %}
     {% if total %}{{ total|intcomma }}{% else %}No{% endif %} paper{{ total|pluralize }}
     {% if options.cleaned_data.sort == "newest" %}with every word of{% else %}for{% endif %}
     <strong>{{ query }}</strong>
@@ -53,13 +54,8 @@
               </p>
               {% include "web/labels.html" with venue=record.venue links=record.links %}
               <p>{{ result.passage }}</p>
-              {% if result.missing %}
-                <p class="words">
-                  Contains: {{ result.found|join:", " }}
-                  · Missing: {{ result.missing|join:", " }}
-                </p>
-              {% elif result.found|length > 1 and options.cleaned_data.sort != "newest" %}
-                <p class="words">Contains every word</p>
+              {% if result.evidence %}
+                <p class="words">{{ result.evidence }}</p>
               {% endif %}
             </li>
           {% endwith %}
