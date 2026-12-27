@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .cleaning import clean_text, split_authors
+from .labels import find_links, find_venue
 
 
 class Paper(models.Model):
@@ -56,6 +57,8 @@ class Paper(models.Model):
             "authors": self.authors,
             "categories": sorted(categories),
             "submitted_at": self.first_version_at,
+            "published": any(record.venue for record in records),
+            "code": any(record.links for record in records),
         }
 
 
@@ -99,6 +102,17 @@ class SourceRecord(models.Model):
 
     def __str__(self):
         return f"{self.get_source_display()} {self.source_id}"
+
+    @property
+    def venue(self):
+        """Where the paper was accepted or published, in the words of its authors."""
+        texts = self.comments, self.journal_ref, self.doi
+        return find_venue(*(clean_text(text)[0] for text in texts))
+
+    @property
+    def links(self):
+        """The web addresses of code and data, each after a short name for it."""
+        return find_links(f"{clean_text(self.comments)[0]} ; {self.paper.abstract}")
 
 
 class HarvestRun(models.Model):

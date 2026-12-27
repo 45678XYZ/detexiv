@@ -171,6 +171,18 @@ def test_search_returns_parts_of_the_results(opensearch):
     assert second.hits == everything.hits[1:2]
 
 
+def test_newer_papers_come_first_if_scores_are_equal(opensearch):
+    papers = {
+        year: {"title": "Query expansion", "submitted_at": f"{year}-05-01"}
+        for year in [2021, 2024, 2019, 2023]
+    }
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    hits = search(opensearch, INDEX, "query expansion").hits
+
+    assert [hit.id for hit in hits] == ["2024", "2023", "2021", "2019"]
+
+
 def test_search_filters_by_category_and_year(opensearch):
     papers = {
         "2019": {"categories": ["cs.IR"], "submitted_at": "2019-12-31T23:59:59Z"},
@@ -197,6 +209,26 @@ def test_search_filters_by_category_and_year(opensearch):
     assert find(until=2021) == ["2019", "2020", "2021"]
     assert find(since=2020, until=2021, categories=["cs.CL"]) == ["2020"]
     assert find(since=2022, until=2020) == []
+
+
+def test_search_filters_by_publication_and_code(opensearch):
+    papers = {
+        "neither": {"published": False, "code": False},
+        "published": {"published": True, "code": False},
+        "code": {"published": False, "code": True},
+        "both": {"published": True, "code": True},
+    }
+    for fields in papers.values():
+        fields["title"] = "Paper"
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    def find(**filters):
+        return {hit.id for hit in search(opensearch, INDEX, "paper", **filters).hits}
+
+    assert find() == {"neither", "published", "code", "both"}
+    assert find(published=True) == {"published", "both"}
+    assert find(code=True) == {"code", "both"}
+    assert find(published=True, code=True) == {"both"}
 
 
 def test_newest_papers_contain_every_word(opensearch):
@@ -279,12 +311,12 @@ def test_updates_never_create_an_index(opensearch):
         opensearch.indices.get(index=INDEX)
 
 
-def test_index_with_another_definition_is_out_of_date(opensearch, monkeypatch):
-    assert not is_up_to_date(opensearch, INDEX)
+def test_index_of_another_version_or_definition_is_out_of_date(opensearch, monkeypatch):
+    assert not is_up_to_date(opensearch, INDEX, "v1")
 
-    rebuild_index(opensearch, INDEX, PAPERS.items())
-    assert is_up_to_date(opensearch, INDEX)
+    rebuild_index(opensearch, INDEX, PAPERS.items(), "v1")
+    assert is_up_to_date(opensearch, INDEX, "v1")
+    assert not is_up_to_date(opensearch, INDEX, "v2")
 
-    meta = {"definition": "another one"}
-    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
-    assert not is_up_to_date(opensearch, INDEX)
+    monkeypatch.setattr(search_index, "FINGERPRINT", "another one")
+    assert not is_up_to_date(opensearch, INDEX, "v1")

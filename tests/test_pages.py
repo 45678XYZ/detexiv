@@ -46,6 +46,36 @@ def test_results_show_which_words_are_missing(client, index):
     assert get_words(q="google") == []
 
 
+def get_labels(response):
+    """Return the labels of all papers on a page, without HTML."""
+    labels = re.findall(r'<p class="labels">(.+?)</p>', get_text(response))
+    return [" ".join(re.sub("<.+?>", "", label).split()) for label in labels]
+
+
+def test_results_show_where_papers_were_published_and_their_code(client, index):
+    response = client.get("/search", {"q": '"old histories"'})
+
+    assert get_labels(response) == [
+        "Venue: “Accepted at WSDM 2027 (Short Paper)” "
+        "Code or data: github.com/jdding/old-histories-new-catalogs"
+    ]
+    address = "https://github.com/jdding/old-histories-new-catalogs"
+    assert f'<a href="{address}" rel="nofollow">' in response.text
+
+
+def test_results_can_be_limited_to_published_papers_and_those_with_code(client, index):
+    def check(*names, **filters):
+        response = client.get("/search", {"q": "we", **filters})
+        labels = get_labels(response)
+        assert len(labels) == response.text.count("<h2>") > 0
+        assert all(name in label for label in labels for name in names)
+        assert response.text.count(" checked") == len(filters)
+
+    check("Venue: ", published="on")
+    check("Code or data: ", code="on")
+    check("Venue: ", "Code or data: ", published="on", code="on")
+
+
 def test_long_author_lists_are_shortened(client, index):
     response = client.get("/search", {"q": '"DeepXiv-SDK"'})
 
@@ -283,11 +313,32 @@ def test_paper_page(client, papers):
 
 
 def test_paper_page_links_to_code_and_to_the_published_version(client, papers):
-    code = "https://github.com/DeepXiv/deepxiv_sdk"
-    doi = "https://doi.org/10.1103/PhysRevE.83.046101"
+    response = client.get("/arxiv/2612.28814")  # the abstract contains the link
 
-    assert f'<a href="{code}"' in client.get("/arxiv/2603.00084").text
+    assert get_labels(response) == [
+        "Venue: “Accepted by KDD 2027 Dataset and Benchmark Track” "
+        "Code or data: github.com/ShawnChenn/FaithProfileBench"
+    ]
+    doi = "https://doi.org/10.1103/PhysRevE.83.046101"
     assert f'<a href="{doi}"' in client.get("/arxiv/1009.2913").text
+
+
+def test_paper_page_shows_a_doi_if_nothing_else_names_the_venue(client, papers):
+    SourceRecord.objects.filter(source_id="2612.35723").update(doi="10.1002/asi.21062")
+
+    response = client.get("/arxiv/2612.35723")
+
+    assert get_labels(response) == ["Venue: “DOI 10.1002/asi.21062”"]
+
+
+def test_labels_cannot_contain_html(client, papers):
+    comments = "Accepted at <b>ACL</b> 2026. Code: https://github.com/a'onclick='b"
+    SourceRecord.objects.filter(source_id="2612.35723").update(comments=comments)
+
+    text = client.get("/arxiv/2612.35723").text
+
+    assert "“Accepted at &lt;b&gt;ACL&lt;/b&gt; 2026”" in text
+    assert 'href="https://github.com/a&#x27;onclick=&#x27;b"' in text
 
 
 def test_paper_page_cleans_dois(client, papers):
@@ -303,7 +354,7 @@ def test_paper_page_only_shows_details_that_exist(client, papers):
     response = client.get("/arxiv/2612.35723")
 
     assert "Submitted" in response.text
-    for name in ["Last revised", "Comments", "Published in", "DOI"]:
+    for name in ["Last revised", "Comments", "Published in", "DOI", "labels"]:
         assert name not in response.text
 
 

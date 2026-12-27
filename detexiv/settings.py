@@ -43,6 +43,7 @@ SECURE_CSP = {
 
 INSTALLED_APPS = [
     "detexiv.accounts",
+    "detexiv.evaluation",
     "detexiv.papers",
     "detexiv.web",
     "django.contrib.admin",

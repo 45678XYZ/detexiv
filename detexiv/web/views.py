@@ -9,6 +9,7 @@ from django.utils.safestring import mark_safe
 from django.views.decorators.cache import never_cache
 from opensearchpy.exceptions import NotFoundError, OpenSearchException
 
+from detexiv.evaluation import results
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.search.client import connect
@@ -104,6 +105,23 @@ def arxiv_paper(request, arxiv_id):
         "dois": dict.fromkeys(dois.split()),  # some records repeat their DOI
     }
     return render(request, "web/paper.html", context)
+
+
+def evaluation(request):
+    """Show how good the search is, and for which questions it misses papers."""
+    questions = results.load_questions()
+    kinds = []
+    for name in results.FIRST_RESULTS:
+        these = [question for question in questions if question["kind"] == name]
+        missing = [(each["question"], results.find_missing(each)) for each in these]
+        wrong = [(question, papers) for question, papers in missing if papers]
+        kinds.append({"name": name, "total": len(these), "wrong": wrong})
+    context = {
+        "rankings": results.load_rankings(),
+        "kinds": kinds,
+        "depth": results.DEPTH,
+    }
+    return render(request, "web/evaluation.html", context)
 
 
 def get_arxiv_records():

@@ -188,6 +188,16 @@ button {
   font-size: 0.875rem;
 }
 
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.labels span {
+  min-width: 0;
+}
+
 nav {
   display: flex;
   gap: 1.5rem;
@@ -211,6 +221,10 @@ article p {
   margin: 0;
 }
 
+article .labels {
+  margin-top: 0.5rem;
+}
+
 .links {
   display: flex;
   gap: 1.5rem;
@@ -230,6 +244,63 @@ dt {
 
 dd {
   min-width: 0;
+  margin: 0;
+}
+
+/* Search quality */
+
+.evaluation p {
+  margin: 1rem 0;
+}
+
+table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+}
+
+caption {
+  font-weight: 600;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: normal;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+th .details {
+  display: block;
+}
+
+summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.evaluation ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.evaluation li {
+  margin: 0.5rem 0 1rem;
+}
+
+.evaluation li > a:not(:hover) {
+  text-decoration: none;
+}
+
+.evaluation li p {
   margin: 0;
 }
 

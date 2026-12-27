@@ -5,6 +5,10 @@ from dataclasses import dataclass
 
 from opensearchpy import OpenSearch
 
+# The name of the ranking, which depends on this module and on the index definition. The
+# command "evaluate" notices when the ranking changes, and then asks for a new name.
+RANKING = "bm25-1"
+
 FIELDS = ["title^2", "abstract", "authors"]
 PHRASE = re.compile(r'["“”„]([^"“”„]+)["“”„]')
 NO_ABSTRACT = {"abstract": [""]}
@@ -32,6 +36,8 @@ def search(
     categories: Iterable[str] = (),
     since: int | None = None,
     until: int | None = None,
+    published: bool = False,
+    code: bool = False,
     sort: str = "",
     offset: int = 0,
     limit: int = 20,
@@ -41,16 +47,19 @@ def search(
     One matching word is enough. Words in double quotes must appear in this order.
 
     If there are categories, papers must be in at least one of them. The years "since"
-    and "until" are the first and the last one in which papers were submitted. If "sort"
-    is "newest", the latest papers come first, and they contain every word. Otherwise,
-    new papers that share one common word would come first.
+    and "until" are the first and the last one in which papers were submitted. With
+    "published", papers must have been accepted or published somewhere, and with "code",
+    they must come with code or data. If "sort" is "newest", the latest papers come
+    first, and they contain every word. Otherwise, new papers that share one common word
+    would come first.
     """
+    newest_first = {"submitted_at": "desc"}
     words = get_words(client, alias, query)
     if not words:
         return Results(total=0, hits=[])
     if sort == "newest":
         matching = {"match": {"all": {"query": query, "operator": "and"}}}
-        order = {"submitted_at": "desc"}
+        order = [newest_first]
     else:
         # Every hit lists the names of the queries that it matches.
         queries = [
@@ -58,7 +67,8 @@ def search(
             for stem, forms in words.items()
         ]
         matching = {"bool": {"should": queries}}
-        order = "_score"
+        # Without a rule for equal scores, papers could change places between two pages.
+        order = ["_score", newest_first]
     phrases = PHRASE.findall(query)
     highlights = [
         {"match": {"abstract": PHRASE.sub(" ", query)}},
@@ -76,12 +86,16 @@ def search(
         filters.append({"range": {"submitted_at": {"gte": f"{since}-01-01"}}})
     if until:
         filters.append({"range": {"submitted_at": {"lt": f"{until + 1}-01-01"}}})
+    if published:
+        filters.append({"term": {"published": True}})
+    if code:
+        filters.append({"term": {"code": True}})
 
     response = client.search(
         index=alias,
         body={
             "query": {"bool": {"must": matching, "filter": filters}},
-            "sort": [order],
+            "sort": order,
             "highlight": {
                 "encoder": "html",  # escapes the text, which comes from strangers
                 "highlight_query": {"bool": {"should": highlights}},
