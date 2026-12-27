@@ -5,6 +5,10 @@ from dataclasses import dataclass
 
 from opensearchpy import OpenSearch
 
+# The name of the ranking, which depends on this module and on the index definition. The
+# command "evaluate" notices when the ranking changes, and then asks for a new name.
+RANKING = "bm25-1"
+
 FIELDS = ["title^2", "abstract", "authors"]
 PHRASE = re.compile(r'["“”„]([^"“”„]+)["“”„]')
 NO_ABSTRACT = {"abstract": [""]}
