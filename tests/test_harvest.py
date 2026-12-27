@@ -25,8 +25,8 @@ def read(file, old="", new=""):
 def find(opensearch, settings):
     """Search and return the titles of the results."""
 
-    def find(text):
-        hits = search(opensearch, settings.SEARCH_INDEX, text).hits
+    def find(text, **filters):
+        hits = search(opensearch, settings.SEARCH_INDEX, text, **filters).hits
         return [Paper.objects.get(pk=hit.id).title for hit in hits]
 
     return find
@@ -73,7 +73,9 @@ def test_new_rules_for_cleaning_are_applied_to_all_papers(
     index, find, monkeypatch, capsys
 ):
     def clean(text):
-        return text.replace("Google", "Bing"), True
+        return text.replace("Google", "Bing").replace("Accepted", "Submitted"), True
+
+    assert len(find('"old histories"', published=True)) == 1
 
     monkeypatch.setattr("detexiv.papers.models.clean_text", clean)
     call_command("clean_papers")
@@ -82,11 +84,12 @@ def test_new_rules_for_cleaning_are_applied_to_all_papers(
     assert [paper.title for paper in papers] == ["The Bing Similarity Distance"]
     assert find("bing")[0] == "The Bing Similarity Distance"
     assert find("google") == []
+    assert find('"old histories"', published=True) == []  # only its comments changed
 
     capsys.readouterr()
     call_command("clean_papers")
     assert capsys.readouterr().out == (
-        "Papers with different text: 0\nPapers updated in the search index: 0\n"
+        "Papers with different text: 0\nPapers updated in the search index: 40\n"
     )
 
 
