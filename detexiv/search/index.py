@@ -62,25 +62,28 @@ DEFINITION = {
             },
             "categories": {"type": "keyword"},
             "submitted_at": {"type": "date"},
+            "published": {"type": "boolean"},
+            "code": {"type": "boolean"},
         },
     },
 }
 
-# Every index remembers the definition that it was built with.
 FINGERPRINT = hashlib.sha256(json.dumps(DEFINITION).encode()).hexdigest()
-DEFINITION["mappings"]["_meta"] = {"definition": FINGERPRINT}
 
 # Pairs of an ID and the properties above, or None if the paper should not be found
 Papers = Iterable[tuple[int | str, dict | None]]
 
 
-def is_up_to_date(client: OpenSearch, alias: str) -> bool:
-    """Return whether there is an index, and whether it has the definition above."""
+def is_up_to_date(client: OpenSearch, alias: str, version: str = "") -> bool:
+    """Return whether there is an index that was built with this version.
+
+    It must also have the definition above.
+    """
     try:
         [index] = client.indices.get_mapping(index=alias).values()
     except NotFoundError:
         return False
-    return index["mappings"].get("_meta") == DEFINITION["mappings"]["_meta"]
+    return index["mappings"].get("_meta") == make_meta(version)
 
 
 def update_index(client: OpenSearch, alias: str, papers: Papers) -> None:
@@ -98,14 +101,17 @@ def update_index(client: OpenSearch, alias: str, papers: Papers) -> None:
     client.indices.refresh(index=alias)
 
 
-def rebuild_index(client: OpenSearch, alias: str, papers: Papers) -> None:
+def rebuild_index(
+    client: OpenSearch, alias: str, papers: Papers, version: str = ""
+) -> None:
     """Build a new index from the papers.
 
     Searches use the alias, which points to the previous index until the new one is
     complete.
     """
     name = f"{alias}.{datetime.now(UTC):%Y%m%d-%H%M%S-%f}"
-    client.indices.create(index=name, body=DEFINITION)
+    mappings = {**DEFINITION["mappings"], "_meta": make_meta(version)}
+    client.indices.create(index=name, body={**DEFINITION, "mappings": mappings})
     bulk(client, make_actions(name, papers))
     client.indices.refresh(index=name)
 
@@ -119,6 +125,15 @@ def rebuild_index(client: OpenSearch, alias: str, papers: Papers) -> None:
             ]
         }
     )
+
+
+def make_meta(version):
+    """Return what an index remembers about how it was built.
+
+    The definition is not enough, because the code that makes the documents can change
+    too, such as the rules that find out where a paper was published.
+    """
+    return {"definition": FINGERPRINT, "version": version}
 
 
 def make_actions(index: str, papers: Papers) -> Iterable[dict]:

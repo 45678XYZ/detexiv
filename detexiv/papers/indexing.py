@@ -13,10 +13,11 @@ from .models import Paper
 def update_index():
     """Make all changes to the papers searchable, and return the number of papers.
 
-    If there is no index yet or if its structure is out of date, this builds a new one.
+    If there is no index yet or if another version of Detexiv made it, this builds a new
+    one.
     """
     client = connect(settings.OPENSEARCH_URL, timeout=60)
-    if not index.is_up_to_date(client, settings.SEARCH_INDEX):
+    if not index.is_up_to_date(client, settings.SEARCH_INDEX, settings.VERSION):
         # As long as there is no index, the site says that it has no papers yet.
         return rebuild_index() if Paper.objects.exists() else 0
     now = timezone.now()
@@ -31,9 +32,8 @@ def rebuild_index():
     """Build a new search index from all papers, and return their number."""
     client = connect(settings.OPENSEARCH_URL, timeout=60)
     now = timezone.now()
-    index.rebuild_index(
-        client, settings.SEARCH_INDEX, get_documents(Paper.objects.all())
-    )
+    documents = get_documents(Paper.objects.all())
+    index.rebuild_index(client, settings.SEARCH_INDEX, documents, settings.VERSION)
     return Paper.objects.update(indexed_at=now)
 
 

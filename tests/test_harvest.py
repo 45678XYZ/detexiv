@@ -11,7 +11,6 @@ from detexiv.papers.harvesting import describe, get_next_start, save_page
 from detexiv.papers.indexing import update_index
 from detexiv.papers.locking import LOCK_ID
 from detexiv.papers.models import HarvestRun, Paper, SourceRecord
-from detexiv.search import index as search_index
 from detexiv.search.query import search
 from detexiv.sources import arxiv
 
@@ -26,8 +25,8 @@ def read(file, old="", new=""):
 def find(opensearch, settings):
     """Search and return the titles of the results."""
 
-    def find(text):
-        hits = search(opensearch, settings.SEARCH_INDEX, text).hits
+    def find(text, **filters):
+        hits = search(opensearch, settings.SEARCH_INDEX, text, **filters).hits
         return [Paper.objects.get(pk=hit.id).title for hit in hits]
 
     return find
@@ -74,7 +73,9 @@ def test_new_rules_for_cleaning_are_applied_to_all_papers(
     index, find, monkeypatch, capsys
 ):
     def clean(text):
-        return text.replace("Google", "Bing"), True
+        return text.replace("Google", "Bing").replace("Accepted", "Submitted"), True
+
+    assert len(find('"old histories"', published=True)) == 1
 
     monkeypatch.setattr("detexiv.papers.models.clean_text", clean)
     call_command("clean_papers")
@@ -83,11 +84,12 @@ def test_new_rules_for_cleaning_are_applied_to_all_papers(
     assert [paper.title for paper in papers] == ["The Bing Similarity Distance"]
     assert find("bing")[0] == "The Bing Similarity Distance"
     assert find("google") == []
+    assert find('"old histories"', published=True) == []  # only its comments changed
 
     capsys.readouterr()
     call_command("clean_papers")
     assert capsys.readouterr().out == (
-        "Papers with different text: 0\nPapers updated in the search index: 0\n"
+        "Papers with different text: 0\nPapers updated in the search index: 40\n"
     )
 
 
@@ -114,11 +116,10 @@ def test_deleted_papers_cannot_be_found_until_they_return(index, find, arxiv_pag
     assert find('"google similarity distance"') == ["The Google Similarity Distance"]
 
 
-def test_index_is_rebuilt_if_its_definition_changes(index, monkeypatch):
+def test_every_version_of_detexiv_builds_its_own_index(index, settings):
     assert update_index() == 0
 
-    meta = {"definition": "another one"}
-    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
+    settings.VERSION = "v9.9.9"
 
     assert update_index() == 40
     assert update_index() == 0

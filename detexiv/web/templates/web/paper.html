@@ -6,6 +6,7 @@
   <article>
     <h1>{{ paper.title }}</h1>
     <p class="authors">{{ paper.authors|join:", " }}</p>
+    {% include "web/labels.html" with venue=record.venue links=record.links %}
     <p class="links">
       <a href="https://arxiv.org/abs/{{ record.source_id }}">arXiv page</a>
       <a href="https://arxiv.org/pdf/{{ record.source_id }}">PDF</a>

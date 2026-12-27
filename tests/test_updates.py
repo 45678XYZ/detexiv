@@ -10,7 +10,6 @@ from detexiv.papers import schedule
 from detexiv.papers.indexing import update_index
 from detexiv.papers.management.commands import run_updates
 from detexiv.papers.models import HarvestRun, SourceRecord
-from detexiv.search import index as search_index
 
 
 class TimeIsUp(Exception):
@@ -116,13 +115,10 @@ def test_service_waits_longer_if_arxiv_asks_for_it(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_service_first_builds_the_index_that_a_new_version_needs(
-    clock, index, monkeypatch
-):
+def test_service_first_builds_the_index_of_a_new_version(clock, index, settings):
     for category in ["cs.IR", "cs.CL"]:
         add_run(category, "complete", 26, "05:30")
-    meta = {"definition": "another one"}
-    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
+    settings.VERSION = "v9.9.9"
 
     clock.run_updates(hours=5)
 

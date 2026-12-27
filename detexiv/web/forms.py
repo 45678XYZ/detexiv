@@ -36,6 +36,8 @@ class SearchOptions(forms.Form):
     until = forms.TypedChoiceField(
         label="To", choices=get_years, coerce=int, empty_value=None, required=False
     )
+    published = forms.BooleanField(label="Accepted or published", required=False)
+    code = forms.BooleanField(label="With code or data", required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
