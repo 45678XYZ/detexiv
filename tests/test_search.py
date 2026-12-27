@@ -279,12 +279,12 @@ def test_updates_never_create_an_index(opensearch):
         opensearch.indices.get(index=INDEX)
 
 
-def test_index_with_another_definition_is_out_of_date(opensearch, monkeypatch):
-    assert not is_up_to_date(opensearch, INDEX)
+def test_index_of_another_version_or_definition_is_out_of_date(opensearch, monkeypatch):
+    assert not is_up_to_date(opensearch, INDEX, "v1")
 
-    rebuild_index(opensearch, INDEX, PAPERS.items())
-    assert is_up_to_date(opensearch, INDEX)
+    rebuild_index(opensearch, INDEX, PAPERS.items(), "v1")
+    assert is_up_to_date(opensearch, INDEX, "v1")
+    assert not is_up_to_date(opensearch, INDEX, "v2")
 
-    meta = {"definition": "another one"}
-    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
-    assert not is_up_to_date(opensearch, INDEX)
+    monkeypatch.setattr(search_index, "FINGERPRINT", "another one")
+    assert not is_up_to_date(opensearch, INDEX, "v1")

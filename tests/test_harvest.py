@@ -11,7 +11,6 @@ from detexiv.papers.harvesting import describe, get_next_start, save_page
 from detexiv.papers.indexing import update_index
 from detexiv.papers.locking import LOCK_ID
 from detexiv.papers.models import HarvestRun, Paper, SourceRecord
-from detexiv.search import index as search_index
 from detexiv.search.query import search
 from detexiv.sources import arxiv
 
@@ -114,11 +113,10 @@ def test_deleted_papers_cannot_be_found_until_they_return(index, find, arxiv_pag
     assert find('"google similarity distance"') == ["The Google Similarity Distance"]
 
 
-def test_index_is_rebuilt_if_its_definition_changes(index, monkeypatch):
+def test_every_version_of_detexiv_builds_its_own_index(index, settings):
     assert update_index() == 0
 
-    meta = {"definition": "another one"}
-    monkeypatch.setitem(search_index.DEFINITION["mappings"], "_meta", meta)
+    settings.VERSION = "v9.9.9"
 
     assert update_index() == 40
     assert update_index() == 0
