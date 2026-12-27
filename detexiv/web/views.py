@@ -13,7 +13,7 @@ from detexiv.evaluation import results
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.search.client import connect
-from detexiv.search.query import search
+from detexiv.search.query import DEPTH, search
 from detexiv.sources import arxiv
 
 from .forms import SearchOptions
@@ -119,7 +119,7 @@ def evaluation(request):
     context = {
         "rankings": results.load_rankings(),
         "kinds": kinds,
-        "depth": results.DEPTH,
+        "depth": DEPTH,
     }
     return render(request, "web/evaluation.html", context)
 

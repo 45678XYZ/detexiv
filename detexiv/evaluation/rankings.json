@@ -5,5 +5,12 @@
     "specific": 52.1,
     "broad": 45.7,
     "all": 50.5
+  },
+  {
+    "name": "hybrid-1",
+    "description": "Keyword search and search by meaning, merged by reciprocal rank fusion",
+    "specific": 61.9,
+    "broad": 57.7,
+    "all": 60.8
   }
 ]
