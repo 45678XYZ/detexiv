@@ -168,14 +168,15 @@ def find_venue(comments, journal_ref="", dois=""):
         return journal_ref
     text = ADDRESS_WITH_WORDS.sub(" ; ", comments)
     statements = [trim(statement) for statement in split(text)]
-    for says_so in (is_accepted, is_published, is_name):
-        for statement in statements:
-            if says_so(statement):
-                return statement
-    for doi in dois.split():
-        if not OTHER_DOI.match(doi):
-            return f"DOI {doi}"
-    return ""
+    found = [
+        statement
+        for says_so in (is_accepted, is_published, is_name)
+        for statement in statements
+        if says_so(statement)
+    ]
+    found += [f"DOI {doi}" for doi in dois.split() if not OTHER_DOI.match(doi)]
+    # Some only say "Author accepted manuscript", and something else names the venue.
+    return max(found, key=has_name, default="")
 
 
 def find_links(text):
@@ -203,6 +204,11 @@ def is_name(statement):
 
 def is_open(statement):
     return OPEN.search(statement) or REJECTED.search(statement)
+
+
+def has_name(statement):
+    pattern = rf"[A-Z]\w*[A-Z]|\b(?:in|at|by|for|to|of)\b.*[A-Z]|{YEAR}"
+    return bool(re.search(pattern, statement))
 
 
 def split(text):

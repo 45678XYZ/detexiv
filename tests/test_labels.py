@@ -17,7 +17,6 @@ from detexiv.papers.labels import find_links, find_venue
         "«Phys. Rev. D (in press)»",
         "gzipped, uuencoded Postscript file, «to appear in ACL'96»",
         "9 pages, «submitted and accepted in Damor2012 conference»: www.uninova.pt/a",
-        "Presented at NeurIPS 2026. «v2: camera-ready version, revised»",
         # Published or presented
         "9+1 pages, «published at COLING 2016»",
         "«7 pages in Proc. of COLING2005»",
@@ -49,6 +48,15 @@ from detexiv.papers.labels import find_links, find_venue
         "«Accepted at WSDM 2027 (Short Paper)». Code: https://github.com/jdding/old",
         "«ICML 2021». Code & data available at https://github.com/michiyasunaga/bifi",
         "15 pages, 3 figures, «CWMT2017». arXiv admin note: text overlap with others",
+        # The name of the venue matters most.
+        "Author Accepted Manuscript. «Published in IEEE INFOCOM 2026»",
+        "Accepted manuscript. «Published in Scientific Reports»",
+        "«Presented at NeurIPS 2026». v2: camera-ready version, revised",
+        "34 pages, 6 figures, «published version»",
+        # Then, an acceptance says most, and a name alone says least.
+        "«Accepted for publication at EMNLP». See ACL Anthology for published version",
+        "LaTeX (colap.sty for COLING-96); «to appear in Proceedings of COLING-96»",
+        "LaTeX (aclap.sty for ACL-96); «Proceedings of ACL-96 Santa Cruz, USA»",
     ],
 )
 def test_comments_say_where_a_paper_was_published(marked):
@@ -94,6 +102,8 @@ def test_journal_reference_comes_before_comments_and_doi():
     assert find_venue("Accepted at KDD 2027", "KDD '27, 1-9", doi) == "KDD '27, 1-9"
     assert find_venue("Accepted at KDD 2027", "", doi) == "Accepted at KDD 2027"
     assert find_venue("9 pages", "", doi) == "DOI 10.1145/3862868.3871080"
+    assert find_venue("Accepted version", "", doi) == "DOI 10.1145/3862868.3871080"
+    assert find_venue("accepted to sigir 2027", "", doi) == "accepted to sigir 2027"
 
 
 @pytest.mark.parametrize(
