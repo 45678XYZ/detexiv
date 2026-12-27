@@ -1,0 +1,9 @@
+[
+  {
+    "name": "bm25-1",
+    "description": "Keyword search (BM25) in which words of the title count twice",
+    "specific": 52.1,
+    "broad": 45.7,
+    "all": 50.5
+  }
+]

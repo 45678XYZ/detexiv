@@ -145,3 +145,12 @@ def test_benchmark_is_only_downloaded_once(monkeypatch, tmp_path):
         assert litsearch.load_papers(folder) == {
             number: {"title": "A", "abstract": "B"} for number in range(6)
         }
+
+
+def test_recorded_results_belong_to_the_ranking_of_the_site():
+    ranking = results.load_rankings()[-1]
+    questions = results.load_questions()
+
+    assert ranking["name"] == query.RANKING
+    assert ranking["all"] == results.calculate_score(questions)
+    assert len(questions) == 597
