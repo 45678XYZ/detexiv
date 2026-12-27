@@ -53,12 +53,13 @@ def search(
     first, and they contain every word. Otherwise, new papers that share one common word
     would come first.
     """
+    newest_first = {"submitted_at": "desc"}
     words = get_words(client, alias, query)
     if not words:
         return Results(total=0, hits=[])
     if sort == "newest":
         matching = {"match": {"all": {"query": query, "operator": "and"}}}
-        order = {"submitted_at": "desc"}
+        order = [newest_first]
     else:
         # Every hit lists the names of the queries that it matches.
         queries = [
@@ -66,7 +67,8 @@ def search(
             for stem, forms in words.items()
         ]
         matching = {"bool": {"should": queries}}
-        order = "_score"
+        # Without a rule for equal scores, papers could change places between two pages.
+        order = ["_score", newest_first]
     phrases = PHRASE.findall(query)
     highlights = [
         {"match": {"abstract": PHRASE.sub(" ", query)}},
@@ -93,7 +95,7 @@ def search(
         index=alias,
         body={
             "query": {"bool": {"must": matching, "filter": filters}},
-            "sort": [order],
+            "sort": order,
             "highlight": {
                 "encoder": "html",  # escapes the text, which comes from strangers
                 "highlight_query": {"bool": {"should": highlights}},

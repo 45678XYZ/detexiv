@@ -57,7 +57,10 @@ def answer_questions():
     client = connect(settings.OPENSEARCH_URL, timeout=60)
     index = f"{settings.SEARCH_INDEX}-litsearch"
     papers = litsearch.load_papers(FOLDER)
-    rebuild_index(client, index, papers.items())
+    # If scores are equal, the search shows newer papers first. The benchmark has no
+    # dates, so its IDs take their place.
+    documents = ((id, {**paper, "submitted_at": id}) for id, paper in papers.items())
+    rebuild_index(client, index, documents)
 
     def answer(question):
         hits = search(client, index, question["question"], limit=results.DEPTH).hits
