@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv run --locked ruff check
+      - run: uv run --locked ruff format --check
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: cp .env.example .env
+      - run: docker compose up --detach --wait db opensearch
+      - run: uv run --locked pytest
+      - run: docker compose logs
+        if: failure()
+
+  installation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write the settings
+        run: |
+          # On some of its machines, GitHub uses port 443 of 127.0.0.2, and then nobody can
+          # open it on all addresses: https://github.com/actions/runner-images/issues/15496
+          cat > .env <<EOF
+          DJANGO_SECRET_KEY=$(openssl rand -hex 32)
+          POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          HTTP_PORT=127.0.0.1:80
+          HTTPS_PORT=127.0.0.1:443
+          EOF
+      - name: Do not contact arXiv
+        run: |
+          cat > compose.override.yaml <<EOF
+          services:
+            updates:
+              extra_hosts:
+                - "oaipmh.arxiv.org:127.0.0.1"
+          EOF
+      - name: Build the image that the installation would download
+        run: docker build --tag "$(docker compose config --images | grep --max-count=1 detexiv)" .
+      - run: docker compose run --rm web python manage.py check --deploy --fail-level WARNING
+      - run: docker compose up --detach --wait caddy  # everything except the updates
+      - run: curl --fail http://localhost/health
+      - name: Load saved papers, search for one, and open it
+        run: |
+          docker compose exec -T web python manage.py harvest --file /dev/stdin < tests/data/arxiv_page.xml
+          curl --fail 'http://localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
+          curl --fail http://localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
+      - name: See whether the updates start
+        run: |
+          docker compose up --detach --wait
+          timeout 60 docker compose logs --follow updates | grep --max-count=1 'Trying again in 5 seconds'
+      - name: Give the site a domain name, and open it over HTTPS
+        run: |
+          echo SITE_DOMAIN=detexiv.localhost >> .env
+          docker compose up --detach --wait
+          curl --fail --insecure --retry 5 --retry-all-errors https://detexiv.localhost/health
+      - run: docker compose logs
+        if: failure()

@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}
+
+{% block header %}{% endblock %}
+
+{% block content %}
+  <div class="home">
+    <h1>Detexiv</h1>
+    <p class="tagline">Track down the right paper.</p>
+    {% include "web/search_form.html" with autofocus=True %}
+    <p class="hint">
+      Papers from arXiv in {{ categories }}. Put words in "double quotes" to find them in
+      exactly this order.
+    </p>
+  </div>
+{% endblock %}

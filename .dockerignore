@@ -1,0 +1,8 @@
+# Ignore everything except what the image needs, so that private files never end up in it.
+*
+!detexiv/
+!LICENSE
+!manage.py
+!pyproject.toml
+!uv.lock
+**/__pycache__/

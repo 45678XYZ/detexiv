@@ -1,0 +1,42 @@
+import pytest
+from django.db import OperationalError, connection
+
+
+def test_home_page(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "Detexiv" in response.text
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+    assert not response.cookies  # visitors get no cookies
+
+
+@pytest.mark.django_db
+def test_health(client):
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"version": "dev", "database": True, "search": True}
+    assert "no-store" in response.headers["Cache-Control"]
+
+
+@pytest.mark.django_db
+def test_health_without_opensearch(client, settings):
+    settings.OPENSEARCH_URL = "http://127.0.0.1:9"
+
+    response = client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json() == {"version": "dev", "database": True, "search": False}
+
+
+def test_health_without_postgresql(client, monkeypatch):
+    def fail():
+        raise OperationalError
+
+    monkeypatch.setattr(connection, "cursor", fail)
+
+    response = client.get("/health")
+
+    assert response.status_code == 503
+    assert response.json() == {"version": "dev", "database": False, "search": True}

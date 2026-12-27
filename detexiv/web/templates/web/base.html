@@ -1,0 +1,27 @@
+{% load static %}<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Detexiv{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'web/site.css' %}">
+    {% block head %}{% endblock %}
+  </head>
+  <body {% block body_attributes %}{% endblock %}>
+    {% block header %}
+      <header>
+        <a class="name" href="{% url 'home' %}">Detexiv</a>
+        {% include "web/search_form.html" %}
+      </header>
+    {% endblock %}
+    <main>{% block content %}{% endblock %}</main>
+    <footer>
+      <p>
+        Thank you to arXiv for use of its open access interoperability. This service was
+        not reviewed or approved by, nor does it necessarily express or reflect the
+        policies or opinions of, arXiv.
+      </p>
+      <p><a href="https://github.com/45678XYZ/detexiv">Source code</a></p>
+    </footer>
+  </body>
+</html>

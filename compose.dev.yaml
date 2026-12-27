@@ -1,0 +1,40 @@
+# Changes for development. The file .env adds them to compose.yaml. Start with
+#
+#   cp .env.example .env
+#   docker compose up
+#
+# and open http://127.0.0.1:8000. This copies 1,300 papers from arXiv and makes them
+# searchable:
+#
+#   docker compose exec web python manage.py harvest --category cs.IR --pages 1
+#
+# No port is reachable from other computers.
+
+name: detexiv-dev  # keeps its data apart from an installation on the same computer
+
+services:
+  caddy: !reset null
+  updates: !reset null
+
+  web:
+    build: .
+    image: !reset null
+    restart: "no"
+    command: sh -c "python manage.py migrate && exec python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DJANGO_DEBUG: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./detexiv:/app/detexiv:ro
+
+  db:
+    restart: "no"
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  opensearch:
+    restart: "no"
+    ports:
+      - "127.0.0.1:9200:9200"
