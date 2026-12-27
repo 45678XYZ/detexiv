@@ -8,10 +8,13 @@ dependencies = [
     "django>=6.1.4,<6.2",
     "environs>=15.3.0",
     "gunicorn>=27.0.1",
+    "numpy>=2.5.5",
     "opensearch-py>=3.2.0",
+    "openvino>=2026.5.1",
     "psycopg[binary]>=3.3.11",
     "pylatexenc>=2.11",
     "requests>=2.32",
+    "tokenizers>=0.23.3",
     "whitenoise>=6.12.0",
 ]
 
@@ -22,6 +25,11 @@ dev = [
     "pytest-django>=4.14.0",
     "ruff>=0.17.8",
 ]
+
+[tool.uv]
+# These would send usage statistics to Intel and download files from Hugging Face. OpenVINO
+# and tokenizers also work without them.
+exclude-dependencies = ["huggingface-hub", "openvino-telemetry"]
 
 [tool.pytest]
 DJANGO_SETTINGS_MODULE = "detexiv.settings"
