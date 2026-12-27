@@ -20,7 +20,8 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 - **Any arXiv category:** information retrieval (cs.IR) and natural language processing (cs.CL) are only the default
 - **Keyword search** over titles, abstracts, and authors, with quotes for exact phrases
 - **Evidence for every result:** a matching passage, the words of the query that the paper contains, and those that are missing
-- **Filters** by category and year, with results sorted by relevance or by newest
+- **Labels:** where a paper was accepted or published, in the words of its authors, and links to its code and data
+- **Filters** by category, year, and label, with results sorted by relevance or by newest
 - **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
 - **Direct lookup** by arXiv ID or link
 
