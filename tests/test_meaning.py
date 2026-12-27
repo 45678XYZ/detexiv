@@ -96,6 +96,10 @@ def test_threads_can_share_the_model(model):
     assert together == [pytest.approx(vector, abs=1e-5) for vector in alone]
 
 
+def test_model_does_not_use_all_processors_of_large_computers(model):
+    assert model.network.get_property("INFERENCE_NUM_THREADS") <= 4
+
+
 @pytest.fixture
 def source(monkeypatch, tmp_path):
     """A model that consists of two small files."""

@@ -21,6 +21,10 @@ SIZE = 256
 MAX_TOKENS = 512  # The model was not trained with longer texts.
 PROMPT = "Represent this sentence for searching relevant passages: "
 
+# More threads are hardly faster, and they are much slower if the time on the processors
+# is limited, as with "docker run --cpus 2".
+MAX_THREADS = 4
+
 
 class Model:
     """The model from model_files.py. Several threads can use it at the same time."""
@@ -35,10 +39,11 @@ class Model:
         self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self.tokenizer.enable_truncation(MAX_TOKENS)
         self.tokenizer.no_padding()
+        options = {"INFERENCE_NUM_THREADS": MAX_THREADS}
+        if exact:
+            options["INFERENCE_PRECISION_HINT"] = "f32"
         self.network = openvino.Core().compile_model(
-            folder / "model_fp16.onnx",
-            "CPU",
-            {"INFERENCE_PRECISION_HINT": "f32"} if exact else {},
+            folder / "model_fp16.onnx", "CPU", options
         )
 
     def read_paper(self, title: str, abstract: str) -> np.ndarray:
