@@ -63,6 +63,19 @@ def test_results_show_where_papers_were_published_and_their_code(client, index):
     assert f'<a href="{address}" rel="nofollow">' in response.text
 
 
+def test_results_can_be_limited_to_published_papers_and_those_with_code(client, index):
+    def check(*names, **filters):
+        response = client.get("/search", {"q": "we", **filters})
+        labels = get_labels(response)
+        assert len(labels) == response.text.count("<h2>") > 0
+        assert all(name in label for label in labels for name in names)
+        assert response.text.count(" checked") == len(filters)
+
+    check("Venue: ", published="on")
+    check("Code or data: ", code="on")
+    check("Venue: ", "Code or data: ", published="on", code="on")
+
+
 def test_long_author_lists_are_shortened(client, index):
     response = client.get("/search", {"q": '"DeepXiv-SDK"'})
 

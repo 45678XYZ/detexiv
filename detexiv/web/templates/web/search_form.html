@@ -2,7 +2,7 @@
   action="{% url 'search' %}"
   role="search"
   autocomplete="off"
-  {% if options %}hx-get="{% url 'search' %}" hx-trigger="change target:select"{% endif %}
+  {% if options %}hx-get="{% url 'search' %}" hx-trigger="change target:(.options *)"{% endif %}
 >
   <input
     type="search"
@@ -18,7 +18,11 @@
   <button>Search</button>
   {% if options %}
     <div class="options">
-      {% for field in options %}<label>{{ field.label }} {{ field }}</label>{% endfor %}
+      {% for field in options %}
+        <label>
+          {% if field.widget_type == "checkbox" %}{{ field }} {{ field.label }}{% else %}{{ field.label }} {{ field }}{% endif %}
+        </label>
+      {% endfor %}
     </div>
   {% endif %}
 </form>
