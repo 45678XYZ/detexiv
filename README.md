@@ -24,6 +24,7 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 - **Filters** by category, year, and label, with results sorted by relevance or by newest
 - **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
 - **Direct lookup** by arXiv ID or link
+- **Measured quality:** a page shows how well the search does on the 597 questions of the benchmark [LitSearch](https://arxiv.org/abs/2407.18940), and for which ones it misses papers
 
 ## Installation
 
@@ -83,5 +84,7 @@ To remove Detexiv with all its data, run `docker compose down --volumes`.
 ## Acknowledgements
 
 Paper metadata comes from arXiv, which offers it under CC0 1.0. Detexiv does not host papers and links to arXiv instead.
+
+The questions and scores on the page about search quality are based on [LitSearch](https://github.com/princeton-nlp/LitSearch), which is available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/).
 
 Thank you to arXiv for use of its open access interoperability. This service was not reviewed or approved by, nor does it necessarily express or reflect the policies or opinions of, arXiv.
