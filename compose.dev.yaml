@@ -4,9 +4,10 @@
 #   docker compose up
 #
 # and open http://127.0.0.1:8000. This copies 1,300 papers from arXiv and makes them
-# searchable:
+# searchable, first by words and then by meaning:
 #
 #   docker compose exec web python manage.py harvest --category cs.IR --pages 1
+#   docker compose exec web python manage.py compute_vectors
 #
 # No port is reachable from other computers.
 
