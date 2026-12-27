@@ -17,7 +17,7 @@ class Migration(migrations.Migration):
                 ('paper', models.OneToOneField(on_delete=django.db.models.deletion.CASCADE, primary_key=True, serialize=False, to='papers.paper')),
                 ('name', models.CharField(help_text='Only vectors with the same name can be compared.', max_length=50)),
                 ('content', models.BinaryField(help_text='The numbers, with 16 bits each.')),
-                ('computed_at', models.DateTimeField(help_text='Later changes need a new vector.')),
+                ('paper_changed_at', models.DateTimeField(help_text='What changed_at was when the model read the paper.')),
             ],
         ),
     ]

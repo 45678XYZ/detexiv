@@ -1,5 +1,7 @@
 """The vectors of papers, which make them searchable by meaning."""
 
+from datetime import timedelta
+
 import pytest
 from django.core.management import call_command
 from django.db import connection
@@ -71,6 +73,7 @@ def test_changed_papers_need_a_new_vector(index, find):
     assert "Cooking" not in find(QUESTION)
     paper.refresh_from_db()
     assert paper.vector.numbers != old
+    assert not get_papers_without_vector().exists()
 
 
 def test_papers_can_change_while_the_model_is_reading(papers, monkeypatch):
@@ -83,8 +86,9 @@ def test_papers_can_change_while_the_model_is_reading(papers, monkeypatch):
             cursor.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_ID])
             assert cursor.fetchone() == (True,)
         other.close()
-        now = timezone.now()
-        Paper.objects.filter(title=title).update(title="Another", changed_at=now)
+        # Such a change can have started long before it becomes visible.
+        start = timezone.now() - timedelta(minutes=1)
+        Paper.objects.filter(title=title).update(title="Another", changed_at=start)
         return read_paper(self, title, abstract)
 
     with monkeypatch.context() as patch:
@@ -92,6 +96,14 @@ def test_papers_can_change_while_the_model_is_reading(papers, monkeypatch):
         call_command("compute_vectors", limit=1)
 
     assert get_papers_without_vector().filter(title="Another").exists()
+
+
+def test_wrong_clocks_do_not_lead_to_the_same_vectors_again(papers):
+    Paper.objects.update(changed_at=timezone.now() + timedelta(days=1))
+
+    save_vectors(compute_vectors(limit=1))
+
+    assert get_papers_without_vector().count() == 39
 
 
 def test_vectors_with_another_name_are_replaced_but_not_used(index, find, monkeypatch):

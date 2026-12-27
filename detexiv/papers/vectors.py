@@ -3,7 +3,6 @@
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Exists, F, OuterRef
-from django.utils import timezone
 
 from detexiv.search import meaning
 
@@ -19,7 +18,7 @@ def get_papers_without_vector():
     )
     return (
         Paper.objects.filter(Exists(records))
-        .exclude(vector__name=meaning.NAME, vector__computed_at__gte=F("changed_at"))
+        .exclude(vector__name=meaning.NAME, vector__paper_changed_at=F("changed_at"))
         .order_by("-first_version_at", "pk")
     )
 
@@ -29,17 +28,15 @@ def compute_vectors(limit):
 
     This takes a while. Other jobs may change the papers in the meantime.
     """
-    now = timezone.now()
-    papers = get_papers_without_vector()[:limit]
     model = meaning.Model(settings.MODEL_FOLDER)
     return [
         Vector(
             paper=paper,
             name=meaning.NAME,
             numbers=model.read_paper(paper.title, paper.abstract),
-            computed_at=now,
+            paper_changed_at=paper.changed_at,
         )
-        for paper in papers
+        for paper in get_papers_without_vector()[:limit]
     ]
 
 
@@ -50,7 +47,7 @@ def save_vectors(vectors):
             vectors,
             update_conflicts=True,
             unique_fields=["paper"],
-            update_fields=["name", "content", "computed_at"],
+            update_fields=["name", "content", "paper_changed_at"],
         )
         ids = [vector.paper_id for vector in vectors]
         Paper.objects.filter(pk__in=ids).update(indexed_at=None)

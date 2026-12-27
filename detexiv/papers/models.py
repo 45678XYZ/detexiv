@@ -81,7 +81,9 @@ class Vector(models.Model):
         max_length=50, help_text="Only vectors with the same name can be compared."
     )
     content = models.BinaryField(help_text="The numbers, with 16 bits each.")
-    computed_at = models.DateTimeField(help_text="Later changes need a new vector.")
+    paper_changed_at = models.DateTimeField(
+        help_text="What changed_at was when the model read the paper."
+    )
 
     def __str__(self):
         return f"{self.name}, {self.paper}"
