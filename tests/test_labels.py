@@ -57,6 +57,8 @@ def test_comments_say_where_a_paper_was_published(marked):
         "18 pages, 9 figures. Comments are welcome",
         "Submitted to the 2017 IEEE Speech Recognition Workshop (ASRU 2017)",
         "15 pages, 7 figures, under review as a conference paper at ICLR 2018",
+        "ICLR 2026 under double-blind review",
+        "Accepted at ACL 2026 but withdrawn by the authors",
         "submitted to 13 conferences in 2006, and strongly rejected by 12 of them",
         "Under consideration in Theory and Practice of Logic Programming (TPLP)",
         "Preprint. The code will be released if the paper is accepted",
@@ -92,6 +94,8 @@ def test_journal_reference_comes_before_comments_and_doi():
         "10.48550/arXiv.2510.25401",
         "10.5281/zenodo.25417645",
         "10.31234/osf.io/abcde",
+        "10.1101/2020.03.22.20041079",
+        "10.64898/2026.12.10.26370174",
         "10.1145/0000000.0000000",
         "10.1145/nnnnnnn.nnnnnnn",
     ],
@@ -99,6 +103,13 @@ def test_journal_reference_comes_before_comments_and_doi():
 def test_dois_of_archives_and_templates_do_not_count(doi):
     assert find_venue("", "", doi) == ""
     assert find_venue("", "", f"{doi} 10.1002/asi.21062") == "DOI 10.1002/asi.21062"
+
+
+@pytest.mark.parametrize(
+    "doi", ["10.1101/gr.107524.110", "10.1097/00000542-200001000-00001"]
+)
+def test_similar_dois_of_journals_count(doi):
+    assert find_venue("", "", doi) == f"DOI {doi}"
 
 
 @pytest.mark.parametrize(

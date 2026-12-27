@@ -90,15 +90,17 @@ NAMED = re.compile(
 # an acceptance is stronger: "submitted to and accepted by".
 OPEN = re.compile(
     r"""
-    \b (?: (?:re)?submi\w+ | under \s+ (?:\w+\s+)? (?:review|consideration|revision)
+    \b (?: (?:re)?submi\w+
+         | under \s+ (?:[\w-]+\s+){0,2} (?:peer-)? (?:review|consideration|revision)
          | in \s+ (?:peer\s+)? (?-i:review) (?!\s+of) | in \s+ preparation
-         | withdr\w+ | prepared \s+ for | intended \s+ for ) \b
+         | prepared \s+ for | intended \s+ for ) \b
     """,
     re.IGNORECASE | re.VERBOSE,
 )
 REJECTED = re.compile(
     r"""
-    \b (?: reject\w* | (?:not|never) \s+ (?:\w+\s+)? (?:accepted|published|appear)
+    \b (?: reject\w* | withdr\w+
+         | (?:not|never) \s+ (?:\w+\s+)? (?:accepted|published|appear)
          | (?:if|until|once|when|upon) \s+ (?:\w+\s+){0,3} (?:accepted|published) ) \b
     """,
     re.IGNORECASE | re.VERBOSE,
@@ -116,12 +118,13 @@ DETAIL = re.compile(
 )
 
 # These DOIs do not mean a publication. They belong to archives, such as arXiv, Zenodo,
-# SSRN, bioRxiv, figshare, and OSF, or are part of a template for papers.
+# SSRN, bioRxiv, figshare, and OSF, or are part of a template for papers. In front of a
+# letter, 10.1101 belongs to journals.
 OTHER_DOI = re.compile(
     r"""
-      10\.(?: 48550 | 5281 | 2139 | 1101 | 6084 | 17605 | 312[1-3]\d | 21203 | 20944
-           | 26434 | 36227 | 13140 )/
-    | 10\.\d+/[0nx]{4}
+      10\.(?: 48550 | 5281 | 2139 | 1101(?=/\d) | 64898 | 6084 | 17605 | 312[1-3]\d
+           | 21203 | 20944 | 26434 | 36227 | 13140 )/
+    | 10\.\d+/(?: 0{7} | n{7} | x{7} )\.
     """,
     re.IGNORECASE | re.VERBOSE,
 )
