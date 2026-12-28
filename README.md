@@ -26,7 +26,7 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 - **Filters** by category, year, and label, with results sorted by relevance or by newest
 - **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
 - **Direct lookup** by arXiv ID or link
-- **Measured quality:** a page shows how well the search does on the 597 questions of the benchmark [LitSearch](https://arxiv.org/abs/2407.18940), and for which ones it misses papers
+- **Measured quality:** a page shows how well the search does on the 597 questions of the benchmark [LitSearch](https://arxiv.org/abs/2407.18940) and on 144 paper titles in Chinese, and for which ones it misses papers
 
 ## Installation
 
@@ -92,6 +92,6 @@ Search by meaning uses the model [mdbr-leaf-ir](https://huggingface.co/MongoDB/m
 
 Questions in Chinese are translated with [OpenCC](https://github.com/BYVoid/OpenCC), which is available under the Apache License 2.0. The translation model that you can add is [Hy-MT3](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) by Tencent, under the same license. It runs in [llama.cpp](https://github.com/ggml-org/llama.cpp), which is available under the MIT License.
 
-The questions and scores on the page about search quality are based on [LitSearch](https://github.com/princeton-nlp/LitSearch), which is available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+The questions and scores on the page about search quality are based on [LitSearch](https://github.com/princeton-nlp/LitSearch), which is available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/). The paper titles in Chinese come from the [ACL Anthology](https://aclanthology.org) and are available under the [Creative Commons Attribution License](https://creativecommons.org/licenses/by/4.0/).
 
 Thank you to arXiv for use of its open access interoperability. This service was not reviewed or approved by, nor does it necessarily express or reflect the policies or opinions of, arXiv.

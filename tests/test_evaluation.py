@@ -1,3 +1,4 @@
+import json
 import shutil
 
 import numpy as np
@@ -5,7 +6,7 @@ import polars as pl
 import pytest
 from django.core.management import CommandError, call_command
 
-from detexiv.evaluation import litsearch, results
+from detexiv.evaluation import collection, litsearch, results
 from detexiv.evaluation.management.commands import evaluate
 from detexiv.search import meaning, query
 
@@ -31,7 +32,7 @@ def benchmark(opensearch, monkeypatch, tmp_path):
     monkeypatch.setattr(litsearch, "load_papers", lambda folder: PAPERS)
     monkeypatch.setattr(litsearch, "load_questions", lambda folder: QUESTIONS)
     monkeypatch.setattr(results, "FOLDER", tmp_path)
-    monkeypatch.setattr(evaluate, "FOLDER", tmp_path)
+    monkeypatch.setattr(collection, "FOLDER", tmp_path)
     results.save([], [], notice="")
 
 
@@ -178,20 +179,19 @@ def test_score_is_the_share_of_right_papers_among_the_first_results(
     assert results.calculate_score([{"kind": kind, "papers": papers}]) == score
 
 
-def test_a_few_papers_can_have_another_position(monkeypatch, tmp_path):
+def test_a_few_papers_can_have_another_position():
     def answer(*positions):
         papers = [{"id": n, "position": each} for n, each in enumerate(positions)]
         return [{"question": "Who?", "kind": "broad", "papers": papers}]
 
-    monkeypatch.setattr(results, "FOLDER", tmp_path)
-    results.save([], answer(*[7] * 100), notice="")
+    recorded = answer(*[7] * 100)
 
-    assert not results.have_changed(answer(*[7] * 98, 8, 5))
-    assert results.have_changed(answer(*[7] * 97, 8, 7, 8, 6))
-    assert results.have_changed(answer(*[7] * 97, 8, 8, 8))
-    assert results.have_changed(answer(*[7] * 99, 4))
-    assert results.have_changed(answer(*[7] * 99, None))
-    assert results.have_changed(answer(*[7] * 99))
+    assert not results.have_changed(answer(*[7] * 98, 8, 5), recorded)
+    assert results.have_changed(answer(*[7] * 97, 8, 7, 8, 6), recorded)
+    assert results.have_changed(answer(*[7] * 97, 8, 8, 8), recorded)
+    assert results.have_changed(answer(*[7] * 99, 4), recorded)
+    assert results.have_changed(answer(*[7] * 99, None), recorded)
+    assert results.have_changed(answer(*[7] * 99), recorded)
 
 
 @pytest.fixture
@@ -276,6 +276,14 @@ def test_page_shows_scores_and_questions_with_missing_papers(
         ],
         notice="",
     )
+    title = {
+        "chinese": "",
+        "english": "",
+        "source": "",
+        "id": 5,
+        "positions": {"lists": 1},
+    }
+    (tmp_path / "chinese_titles.json").write_text(json.dumps({"titles": [title]}))
 
     response = client.get("/evaluation")
 

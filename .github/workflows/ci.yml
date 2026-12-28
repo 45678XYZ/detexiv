@@ -41,7 +41,7 @@ jobs:
 
   evaluation:
     runs-on: ubuntu-latest
-    timeout-minutes: 90  # usually 3, but more if there are no vectors in the cache
+    timeout-minutes: 90  # usually 4, but more if there are no vectors in the cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,6 +55,7 @@ jobs:
       - run: cp .env.example .env
       - run: docker compose up --detach --wait opensearch
       - run: uv run --locked python -u manage.py evaluate
+      - run: uv run --locked python -u manage.py evaluate_chinese
       - run: docker compose logs
         if: failure()
 

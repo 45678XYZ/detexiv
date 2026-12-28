@@ -1,0 +1,1734 @@
+{
+  "description": "144 papers with a title in Chinese and one in English by the same authors. These are all papers from 2016 on in the conferences CCL and ROCLING and in the journal IJCLCLP whose English title is in the collection of the benchmark LitSearch exactly once. \"id\" is the ID of the paper in LitSearch. \"positions\" tells where the paper is in the results of Detexiv for the title in Chinese, for its translations with two lists of words and with the model Hy-MT3 in addition, and for the title in English.",
+  "notice": "The titles come from the ACL Anthology (https://aclanthology.org) and are available under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). The page in \"source\" names the authors. Detexiv separated the two titles and left out the note \"[In Chinese]\". It did not change them otherwise.",
+  "titles": [
+    {
+      "chinese": "評估尺度相關最佳化方法於華語錯誤發音檢測之研究",
+      "english": "Evaluation Metric-related Optimization Methods for Mandarin Mispronunciation Detection",
+      "source": "https://aclanthology.org/O16-1001",
+      "id": 39183834,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "使用字典學習法於強健性語音辨識",
+      "english": "The Use of Dictionary Learning Approach for Robustness Speech Recognition",
+      "source": "https://aclanthology.org/O16-1003",
+      "id": 12744446,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "「V到」結構的合分詞及語意區分",
+      "english": "Word segmentation and sense representation for V-dao structure in Chinese",
+      "source": "https://aclanthology.org/O16-1005",
+      "id": 33557569,
+      "positions": {
+        "untranslated": 1,
+        "lists": 15,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "歌詞演唱錯誤偵測",
+      "english": "Automatic Sung Lyrics Verification",
+      "source": "https://aclanthology.org/O16-1006",
+      "id": 45741619,
+      "positions": {
+        "untranslated": null,
+        "lists": 32,
+        "english": 1,
+        "model": 28
+      }
+    },
+    {
+      "chinese": "基於詞語分布均勻度的核心詞彙選擇之研究",
+      "english": "A Study on Dispersion Measures for Core Vocabulary Compilation",
+      "source": "https://aclanthology.org/O16-1007",
+      "id": 31025955,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "運用序列到序列生成架構於重寫式自動摘要",
+      "english": "Exploiting Sequence-to-Sequence Generation Framework for Automatic Abstractive Summarization",
+      "source": "https://aclanthology.org/O16-1012",
+      "id": 31283166,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於字元階層之語音合成用文脈訊息擷取",
+      "english": "Character-Level Linguistic Features Extraction for Text-to-Speech System",
+      "source": "https://aclanthology.org/O16-1013",
+      "id": 23967599,
+      "positions": {
+        "untranslated": null,
+        "lists": 9,
+        "english": 1,
+        "model": 5
+      }
+    },
+    {
+      "chinese": "多通道之多重音頻串流方法之研究",
+      "english": "Multi-channel Source Clustering of Polyphonic Music",
+      "source": "https://aclanthology.org/O16-1014",
+      "id": 19597907,
+      "positions": {
+        "untranslated": null,
+        "lists": 47,
+        "english": 1,
+        "model": 10
+      }
+    },
+    {
+      "chinese": "非負矩陣分解法於語音調變頻譜強化之研究",
+      "english": "A study of enhancing the modulation spectrum of speech signals via nonnegative matrix factorization",
+      "source": "https://aclanthology.org/O16-1018",
+      "id": 765181,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "以多重表示選擇文章分類的樣本",
+      "english": "Using Multiple Representations to Select Instances for Text Classification",
+      "source": "https://aclanthology.org/O16-1019",
+      "id": 15530764,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "Facebook 活動事件擷取系統",
+      "english": "Facebook Activity Event Extraction System",
+      "source": "https://aclanthology.org/O16-1022",
+      "id": 13310213,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於深層類神經網路及表示學習技術之文件可讀性分類",
+      "english": "Classification of Text Readability Based on Deep Neural Network and Representation Learning Techniques",
+      "source": "https://aclanthology.org/O16-1024",
+      "id": 43591303,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "命名實體識別運用於產品同義詞擴增",
+      "english": "Using Named Entity Recognition Increases the Synonym of Products",
+      "source": "https://aclanthology.org/O16-1025",
+      "id": 10467562,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基於深層類神經網路之音訊事件偵測系統",
+      "english": "Deep Neural Networks for Audio Event Detection",
+      "source": "https://aclanthology.org/O16-1028",
+      "id": 6253753,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於增強式深層類神經網路之語言辨認系統",
+      "english": "Reinforcement Training for Deep Neural Networks-based Language Recognition",
+      "source": "https://aclanthology.org/O16-1029",
+      "id": 39868457,
+      "positions": {
+        "untranslated": null,
+        "lists": null,
+        "english": 1,
+        "model": 9
+      }
+    },
+    {
+      "chinese": "中文近義詞的偵測與判別",
+      "english": "Detection and Discrimination of Chinese Near-synonyms",
+      "source": "https://aclanthology.org/O16-1030",
+      "id": 15145361,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於多模態主動式學習法進行需備標記樣本之挑選用於候用校長評鑑之自動化評分系統建置",
+      "english": "A Multimodal Active Learning Approach toward Identifying Samples to Label during the Development of Automatic Oral Presentation Assessment System for Pre-service Principals Certification Program",
+      "source": "https://aclanthology.org/O16-1033",
+      "id": 15451282,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "運用類神經網路方法之語言端點偵測研究",
+      "english": "A Study on Voice Activation Detection by Using Neural Networks",
+      "source": "https://aclanthology.org/O17-1002",
+      "id": 38621337,
+      "positions": {
+        "untranslated": null,
+        "lists": 48,
+        "english": 1,
+        "model": 50
+      }
+    },
+    {
+      "chinese": "基於卷積類神經網路之廣播節目音訊事件偵測系統",
+      "english": "Automatic Audio Event Detection of Broadcast Radio Programs Based on Convolution Neural Networks",
+      "source": "https://aclanthology.org/O17-1003",
+      "id": 39485158,
+      "positions": {
+        "untranslated": null,
+        "lists": 2,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "手機平台 APP 之四縣客語輸入法的研發",
+      "english": "Research and Implementation of Sixian Hakka Pinyin Input Method for Mobile Cell APP",
+      "source": "https://aclanthology.org/O17-1008",
+      "id": 31221949,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "使用查詢意向探索與類神經網路於語音文件檢索之研究",
+      "english": "Exploring Query Intent and Neural Network modeling Techniques for Spoken Document Retrieval",
+      "source": "https://aclanthology.org/O17-1015",
+      "id": 6479514,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "PTT 網站餐廳美食類別擷取之研究",
+      "english": "A Study of Restaurant Information and Food Type Extraction from PTT",
+      "source": "https://aclanthology.org/O17-1019",
+      "id": 2830566,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "完全基於類神經網路之語音合成系統初步研究",
+      "english": "A Preliminary Study on Fully Neural Network-based Speech Synthesis System",
+      "source": "https://aclanthology.org/O17-1021",
+      "id": 13190446,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "應用詞向量於語言樣式探勘之研究",
+      "english": "Mining Language Patterns Using Word Embeddings",
+      "source": "https://aclanthology.org/O17-1022",
+      "id": 11394500,
+      "positions": {
+        "untranslated": null,
+        "lists": 8,
+        "english": 3,
+        "model": null
+      }
+    },
+    {
+      "chinese": "當代非監督式方法之比較於節錄式語音摘要",
+      "english": "An Empirical Comparison of Contemporary Unsupervised Approaches for Extractive Speech Summarization",
+      "source": "https://aclanthology.org/O17-2001",
+      "id": 37893133,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "探究使用基於類神經網路之特徵於文本可讀性分類",
+      "english": "Exploring the Use of Neural Network based Features for Text Readability Classification",
+      "source": "https://aclanthology.org/O17-3004",
+      "id": 35249929,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "使用性別資訊於語者驗證系統之研究與實作",
+      "english": "A study and implementation on Speaker Verification System using Gender Information",
+      "source": "https://aclanthology.org/O18-1003",
+      "id": 59523799,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "是非題之支持證據檢索",
+      "english": "Supporting Evidence Retrieval for Answering Yes/No Questions",
+      "source": "https://aclanthology.org/O18-1006",
+      "id": 59528267,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "探討聲學模型的合併技術與半監督鑑別式訓練於會議語音辨識之研究",
+      "english": "Investigating acoustic model combination and semi-supervised discriminative training for meeting speech recognition",
+      "source": "https://aclanthology.org/O18-1007",
+      "id": 59524406,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於基因演算法的組合式多文件摘要方法",
+      "english": "An Ensemble Approach for Multi-document Summarization using Genetic Algorithms",
+      "source": "https://aclanthology.org/O18-1008",
+      "id": 59523984,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "探討鑑別式訓練聲學模型之類神經網路架構及優化方法的改進",
+      "english": "Discriminative Training of Acoustic Models Leveraging Improved Neural Network Architecture and Optimization Method",
+      "source": "https://aclanthology.org/O18-1010",
+      "id": 59524308,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "使用長短期記憶類神經網路建構中文語音辨識器之研究",
+      "english": "A study on Mandarin speech recognition using Long Short-Term Memory neural network",
+      "source": "https://aclanthology.org/O18-1011",
+      "id": 236179527,
+      "positions": {
+        "untranslated": null,
+        "lists": 7,
+        "english": 1,
+        "model": 5
+      }
+    },
+    {
+      "chinese": "探索結合快速文本及卷積神經網路於可讀性模型之建立",
+      "english": "Exploring Combination of FastText and Convolutional Neural Networks for Building Readability Models",
+      "source": "https://aclanthology.org/O18-1012",
+      "id": 59524257,
+      "positions": {
+        "untranslated": null,
+        "lists": 2,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "智慧手機客語拼音輸入法之研發-以臺灣海陸腔為例",
+      "english": "Research and Implementation of Hakka Pinyin Input Method for Mobile Cell - An Example of Taiwan HioLiuk Accent",
+      "source": "https://aclanthology.org/O18-1015",
+      "id": 59523780,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "以深層類神經網路標記中文階層式多標籤語意概念",
+      "english": "Hierarchical Multi-Label Chinese Word Semantic Labeling using Deep Neural Network",
+      "source": "https://aclanthology.org/O18-1016",
+      "id": 59524019,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "結合卷積神經網路與遞迴神經網路於推文極性分類",
+      "english": "Combining Convolutional Neural Network and Recurrent Neural Network for Tweet Polarity Classification",
+      "source": "https://aclanthology.org/O18-1023",
+      "id": 59524073,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "輔助建立混合性系統之自然語言處理系統深度評估平台 — 以評估依存關係分析器為例",
+      "english": "The Platform providing NLP System Deep Comparative Evaluation and Auxiliary Information for Hybrid NLP System Building: Trial on Dependency Parser Evaluation",
+      "source": "https://aclanthology.org/O18-1024",
+      "id": 59524297,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "應用記憶增強條件隨機場域與之深度學習及自動化詞彙特徵於中文命名實體辨識之研究",
+      "english": "Leveraging Memory Enhanced Conditional Random Fields with Gated CNN and Automatic BAPS Features for Chinese Named Entity Recognition",
+      "source": "https://aclanthology.org/2019.ijclclp-1.1",
+      "id": 236179520,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於特徵粒度之訓練策略於中文口語問答系統之應用",
+      "english": "A Feature-granularity Training Strategy for Chinese Spoken Question Answering",
+      "source": "https://aclanthology.org/2019.ijclclp-2.1",
+      "id": 235482414,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "EBSUM: 基於 BERT 的強健性抽取式摘要法",
+      "english": "EBSUM: An Enhanced BERT-based Extractive Summarization Framework",
+      "source": "https://aclanthology.org/2019.ijclclp-2.2",
+      "id": 235482359,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "即時中文語音合成系統",
+      "english": "Real-Time Mandarin Speech Synthesis System",
+      "source": "https://aclanthology.org/2019.ijclclp-2.4",
+      "id": 235482399,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "室內遠距離語音辨識實驗",
+      "english": "Experiments on In-House Far-Field Speech Recognition",
+      "source": "https://aclanthology.org/2019.rocling-1.6",
+      "id": 235482419,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於BERT模型之多國語言機器閱讀理解研究",
+      "english": "Multilingual Machine Reading Comprehension based on BERT Model",
+      "source": "https://aclanthology.org/2019.rocling-1.7",
+      "id": 235482389,
+      "positions": {
+        "untranslated": 13,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "預訓練詞向量模型應用於客服對話系統意圖偵測之研究",
+      "english": "Study on Pre-trained Word Vector Model Applied to Intent Detection of Customer Service Dialogue System",
+      "source": "https://aclanthology.org/2019.rocling-1.8",
+      "id": 235482362,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "結合LDA與SVM之社群使用者立場檢測",
+      "english": "Stance Detection of Social Network Users by combining Latent Dirichlet Allocation and Support Vector Machine",
+      "source": "https://aclanthology.org/2019.rocling-1.11",
+      "id": 235482368,
+      "positions": {
+        "untranslated": 13,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於深度學習之簡答題問答系統初步探討",
+      "english": "A Preliminary Study on Deep Learning-based Short Answer Question Answering System",
+      "source": "https://aclanthology.org/2019.rocling-1.13",
+      "id": 235482370,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於深度類神經網路之多模式情感偵測初步探討",
+      "english": "A Preliminary Study on Deep Learning Neural Networks-based Multi-Model Sentiment Detection",
+      "source": "https://aclanthology.org/2019.rocling-1.15",
+      "id": 235482401,
+      "positions": {
+        "untranslated": null,
+        "lists": 68,
+        "english": 1,
+        "model": 11
+      }
+    },
+    {
+      "chinese": "植基於深度學習假新聞人工智慧偵測:台灣真實資料實作",
+      "english": "Deep Learning Based Fake News AI Detection:Evidence From Taiwan News Report",
+      "source": "https://aclanthology.org/2019.rocling-1.20",
+      "id": 235482404,
+      "positions": {
+        "untranslated": null,
+        "lists": 3,
+        "english": 1,
+        "model": 3
+      }
+    },
+    {
+      "chinese": "使用生成對抗網路於強健式自動語音辨識的應用",
+      "english": "Exploiting Generative Adversarial Network for Robustness Automatic Speech Recognition",
+      "source": "https://aclanthology.org/2019.rocling-1.21",
+      "id": 235482420,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "探究端對端語音辨識於發音檢測與診斷",
+      "english": "Investigating on Computer-Assisted Pronunciation Training Leveraging End-to-End Speech Recognition Techniques",
+      "source": "https://aclanthology.org/2019.rocling-1.26",
+      "id": 235482425,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於語境特徵及分群模型之中文多義詞消歧",
+      "english": "Using Contextual Information in Clustering Methods for Chinese Word Disambiguation",
+      "source": "https://aclanthology.org/2019.rocling-1.27",
+      "id": 235482433,
+      "positions": {
+        "untranslated": null,
+        "lists": 23,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "以三元組損失微調時延神經網路語者嵌入函數之語者辨識系統",
+      "english": "Time Delay Neural Network-based Speaker Embedding Function Fine-tuned with Triplet Loss for Distance-based Speaker Recognition",
+      "source": "https://aclanthology.org/2019.rocling-1.29",
+      "id": 235482436,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於階層式編碼架構之文本可讀性預測",
+      "english": "A Hierarchical Encoding Framework for Text Readability Prediction",
+      "source": "https://aclanthology.org/2019.rocling-1.31",
+      "id": 235482429,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "國語語音辨識系統中之人名語言模型",
+      "english": "The Personal Name Modeling in Mandarin ASR System",
+      "source": "https://aclanthology.org/2019.rocling-1.32",
+      "id": 235482430,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於Seq2Seq模型的中文文法錯誤診斷系統",
+      "english": "A Chinese Grammatical Error Diagnosis System Based on Seq2Seq Model",
+      "source": "https://aclanthology.org/2019.rocling-1.33",
+      "id": 235482371,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "利用Attentive來改善端對端中文語篇剖析遞迴類神經網路系統",
+      "english": "Using Attentive to improve Recursive LSTM End-to-End Chinese Discourse Parsing",
+      "source": "https://aclanthology.org/2019.rocling-1.36",
+      "id": 235482396,
+      "positions": {
+        "untranslated": 70,
+        "lists": 2,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "漢語及物化的大數據研究",
+      "english": "A Data Scientific Study of Transitivization in Chinese",
+      "source": "https://aclanthology.org/2019.rocling-1.38",
+      "id": 235482360,
+      "positions": {
+        "untranslated": null,
+        "lists": 23,
+        "english": 1,
+        "model": 12
+      }
+    },
+    {
+      "chinese": "標註英中同步樣式文法之研究",
+      "english": "Annotating Synchronous Grammar Patterns across English and Chinese",
+      "source": "https://aclanthology.org/2019.rocling-1.40",
+      "id": 235482408,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于计量的百年中国人名用字性别特征研究",
+      "english": "A Quantified Research on Gender Characteristics of Chinese Names in A Century",
+      "source": "https://aclanthology.org/2020.ccl-1.3",
+      "id": 225063110,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于组块分析的汉语块依存语法",
+      "english": "Chinese Chunk-Based Dependency Grammar",
+      "source": "https://aclanthology.org/2020.ccl-1.12",
+      "id": 225062633,
+      "positions": {
+        "untranslated": null,
+        "lists": 13,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基于神经网络的连动句识别",
+      "english": "Recognition of serial-verb sentences based on Neural Network",
+      "source": "https://aclanthology.org/2020.ccl-1.17",
+      "id": 225062704,
+      "positions": {
+        "untranslated": null,
+        "lists": 2,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于多头注意力和BiLSTM改进DAM模型的中文问答匹配方法",
+      "english": "Chinese question answering method based on multi-head attention and BiLSTM improved DAM model",
+      "source": "https://aclanthology.org/2020.ccl-1.30",
+      "id": 225063171,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于深度学习的实体关系抽取研究综述",
+      "english": "Review of Entity Relation Extraction based on deep learning",
+      "source": "https://aclanthology.org/2020.ccl-1.33",
+      "id": 225062645,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于BERT的端到端中文篇章事件抽取",
+      "english": "A BERT-based End-to-End Model for Chinese Document-level Event Extraction",
+      "source": "https://aclanthology.org/2020.ccl-1.36",
+      "id": 225062666,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "汉语块依存语法与树库构建",
+      "english": "Chinese Chunk-Based Dependency Grammar and Treebank construction",
+      "source": "https://aclanthology.org/2020.ccl-1.53",
+      "id": 225063152,
+      "positions": {
+        "untranslated": null,
+        "lists": 3,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于半监督学习的中文社交文本事件聚类方法",
+      "english": "Semi-supervised Method to Cluster Chinese Events on Social Streams",
+      "source": "https://aclanthology.org/2020.ccl-1.59",
+      "id": 225062674,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "文本情感分析中的重叠现象研究",
+      "english": "A Study on Repetition in Text-based Sentiment Analysis",
+      "source": "https://aclanthology.org/2020.ccl-1.61",
+      "id": 225063036,
+      "positions": {
+        "untranslated": null,
+        "lists": 5,
+        "english": 1,
+        "model": 4
+      }
+    },
+    {
+      "chinese": "基于层次注意力机制和门机制的属性级别情感分析",
+      "english": "Aspect-level Sentiment Analysis Based on Hierarchical Attention and Gate Networks",
+      "source": "https://aclanthology.org/2020.ccl-1.64",
+      "id": 225063191,
+      "positions": {
+        "untranslated": null,
+        "lists": 9,
+        "english": 2,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "半监督跨领域语义依存分析技术研究",
+      "english": "Semi-supervised Domain Adaptation for Semantic Dependency Parsing",
+      "source": "https://aclanthology.org/2020.ccl-1.73",
+      "id": 225062658,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "汉英篇章衔接对齐语料构建研究",
+      "english": "Research on the Construction of Chinese-English Discourse Cohesion Alignment Corpus",
+      "source": "https://aclanthology.org/2020.ccl-1.74",
+      "id": 225062777,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於圖神經網路之中文健康照護命名實體辨識",
+      "english": "Chinese Healthcare Named Entity Recognition Based on Graph Neural Networks",
+      "source": "https://aclanthology.org/2020.ijclclp-2.2",
+      "id": 236179518,
+      "positions": {
+        "untranslated": null,
+        "lists": 4,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "改善詞彙對齊以擷取片語翻譯之方法",
+      "english": "Improving Word Alignment for Extraction Phrasal Translation",
+      "source": "https://aclanthology.org/2020.ijclclp-2.3",
+      "id": 236179538,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "NSYSU+CHT 團隊於 2020 遠場語者驗證比賽之語者驗證系統",
+      "english": "NSYSU+CHT Speaker Verification System for Far-Field Speaker Verification Challenge 2020",
+      "source": "https://aclanthology.org/2020.ijclclp-2.4",
+      "id": 236179533,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於深度學習之中文文字轉台語語音合成系統初步探討",
+      "english": "A Preliminary Study on Deep Learning-based Chinese Text to Taiwanese Speech Synthesis System",
+      "source": "https://aclanthology.org/2020.ijclclp-2.5",
+      "id": 233029504,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基於深度聲學模型其狀態精確度最大化之強健語音特徵擷取的初步研究",
+      "english": "The Preliminary Study of Robust Speech Feature Extraction based on Maximizing the Accuracy of States in Deep Acoustic Models",
+      "source": "https://aclanthology.org/2020.ijclclp-2.6",
+      "id": 233029488,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "融合XLM词语表示的神经机器译文自动评价方法",
+      "english": "Neural Automatic Evaluation of Machine Translation Method Combined with XLM Word Representation",
+      "source": "https://aclanthology.org/2021.ccl-1.2",
+      "id": 237366367,
+      "positions": {
+        "untranslated": 4,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "利用语义关联增强的跨语言预训练模型的译文质量评估",
+      "english": "A Cross-language Pre-trained Model with Enhanced Semantic Connection for MT Quality Estimation",
+      "source": "https://aclanthology.org/2021.ccl-1.3",
+      "id": 237366187,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于双编码器的医学文本中文分词",
+      "english": "Chinese word segmentation of medical text based on dual-encoder",
+      "source": "https://aclanthology.org/2021.ccl-1.8",
+      "id": 237365338,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "先秦词网构建及梵汉对比研究",
+      "english": "The Construction of Pre-Qin Ancient Chinese WordNet and Cross Language Comparative Study between Ancient Sanskrit WordNet and Pre-Qin Ancient Chinese WordNet",
+      "source": "https://aclanthology.org/2021.ccl-1.11",
+      "id": 237366370,
+      "positions": {
+        "untranslated": null,
+        "lists": 9,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于BERT的意图分类与槽填充联合方法",
+      "english": "Joint Method of Intention Classification and Slot Filling Based on BERT",
+      "source": "https://aclanthology.org/2021.ccl-1.12",
+      "id": 237366255,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "JCapsR: 一种联合胶囊神经网络的藏语知识图谱表示学习模型",
+      "english": "JCapsR: A Joint Capsule Neural Network for Tibetan Knowledge Graph Representation Learning",
+      "source": "https://aclanthology.org/2021.ccl-1.18",
+      "id": 237365390,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "Ti-Reader: 基于注意力机制的藏文机器阅读理解端到端网络模型",
+      "english": "Ti-Reader: An End-to-End Network Model Based on Attention Mechanisms for Tibetan Machine Reading Comprehension",
+      "source": "https://aclanthology.org/2021.ccl-1.21",
+      "id": 237366256,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "藏文文本校对评测集构建",
+      "english": "Construction of Tibetan Text Proofreading Evaluation Set",
+      "source": "https://aclanthology.org/2021.ccl-1.22",
+      "id": 237366891,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于风格化嵌入的中文文本风格迁移",
+      "english": "Chinese text style transfer based on stylized embedding",
+      "source": "https://aclanthology.org/2021.ccl-1.26",
+      "id": 237366369,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "利用图像描述与知识图谱增强表示的视觉问答",
+      "english": "Exploiting Image Captions and External Knowledge as Representation Enhancement for Visual Question Answering",
+      "source": "https://aclanthology.org/2021.ccl-1.30",
+      "id": 237366250,
+      "positions": {
+        "untranslated": null,
+        "lists": 5,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基于序列到序列的中文AMR解析",
+      "english": "Chinese AMR Parsing based on Sequence-to-Sequence Modeling",
+      "source": "https://aclanthology.org/2021.ccl-1.35",
+      "id": 237366285,
+      "positions": {
+        "untranslated": 18,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "多模态表述视域下的小学数学课堂语言计量初探",
+      "english": "A preliminary study of language measurement in elementary school mathematics classrooms from the perspective of multimodal representation",
+      "source": "https://aclanthology.org/2021.ccl-1.38",
+      "id": 237366202,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "回避类动词的句法语义",
+      "english": "The Syntax and Semantics of Verbs of Avoiding",
+      "source": "https://aclanthology.org/2021.ccl-1.45",
+      "id": 237366209,
+      "positions": {
+        "untranslated": null,
+        "lists": 37,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "数据标注方法比较研究:以依存句法树标注为例",
+      "english": "Comparison Study on Data Annotation Approaches: Dependency Tree Annotation as Case Study",
+      "source": "https://aclanthology.org/2021.ccl-1.48",
+      "id": 237366088,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于人物特征增强的拟人句要素抽取方法研究",
+      "english": "Research on Element Extraction of Personified Sentences Based on Enhanced Characters",
+      "source": "https://aclanthology.org/2021.ccl-1.55",
+      "id": 237365881,
+      "positions": {
+        "untranslated": null,
+        "lists": 6,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "糖尿病电子病历实体及关系标注语料库构建",
+      "english": "Construction of Corpus for Entity and Relation Annotation of Diabetes Electronic Medical Records",
+      "source": "https://aclanthology.org/2021.ccl-1.56",
+      "id": 237365369,
+      "positions": {
+        "untranslated": null,
+        "lists": 2,
+        "english": 2,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "脑卒中疾病电子病历实体及实体关系标注语料库构建",
+      "english": "Corpus Construction for Named-Entity and Entity Relations for Electronic Medical Records of Stroke Disease",
+      "source": "https://aclanthology.org/2021.ccl-1.57",
+      "id": 237366203,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "中文关系抽取的句级语言学特征探究",
+      "english": "A Probe into the Sentence-level Linguistic Features of Chinese Relation Extraction",
+      "source": "https://aclanthology.org/2021.ccl-1.58",
+      "id": 237366368,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "SaGE: 基于句法感知图卷积神经网络和ELECTRA的中文隐喻识别模型",
+      "english": "SaGE: Syntax-aware GCN with ELECTRA for Chinese Metaphor Detection",
+      "source": "https://aclanthology.org/2021.ccl-1.60",
+      "id": 237366184,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "阅读分级相关研究综述",
+      "english": "A Survey of Leveled Reading",
+      "source": "https://aclanthology.org/2021.ccl-1.62",
+      "id": 237365388,
+      "positions": {
+        "untranslated": null,
+        "lists": 2,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基于大规模语料库的《古籍汉字分级字表》研究",
+      "english": "The Formulation of The graded Chinese character list of ancient books Based on Large-scale Corpus",
+      "source": "https://aclanthology.org/2021.ccl-1.70",
+      "id": 237366200,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于多质心异质图学习的社交网络用户建模",
+      "english": "User Representation Learning based on Multi-centroid Heterogeneous Graph Neural Networks",
+      "source": "https://aclanthology.org/2021.ccl-1.74",
+      "id": 237366372,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于BPE分词的中国古诗主题模型及主题可控的诗歌生成",
+      "english": "Topic model and topic-controlled poetry generation of Chinese ancient poem based on BPE",
+      "source": "https://aclanthology.org/2021.ccl-1.77",
+      "id": 237366146,
+      "positions": {
+        "untranslated": 6,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "NSYSU-MITLab團隊於福爾摩沙語音辨識競賽2020之語音辨識系統",
+      "english": "NSYSU-MITLab Speech Recognition System for Formosa Speech Recognition Challenge 2020",
+      "source": "https://aclanthology.org/2021.ijclclp-1.2",
+      "id": 248182543,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "整合語者嵌入向量與後置濾波器於提升個人化合成語音之語者相似度",
+      "english": "Incorporating Speaker Embedding and Post-Filter Network for Improving Speaker Similarity of Personalized Speech Synthesis System",
+      "source": "https://aclanthology.org/2021.ijclclp-2.4",
+      "id": 248182547,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "一个适合汉语的带有范畴转换的组合范畴语法",
+      "english": "A Chinese-Suitable Combinatory Categorial Grammar with Categorial Conversions",
+      "source": "https://aclanthology.org/2022.ccl-1.2",
+      "id": 252763292,
+      "positions": {
+        "untranslated": null,
+        "lists": 4,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "儿童心理词汇输出策略及影响因素研究",
+      "english": "A Study of Children’s Mental Vocabulary Output Strategies and The Factors Influencing Them",
+      "source": "https://aclanthology.org/2022.ccl-1.9",
+      "id": 252763305,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "汉语增强依存句法自动转换研究",
+      "english": "Transformation of Enhanced Dependencies in Chinese",
+      "source": "https://aclanthology.org/2022.ccl-1.10",
+      "id": 252763285,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于新闻图式结构的篇章功能语用识别方法",
+      "english": "Discourse Functional Pragmatics Recognition Based on News Schemata",
+      "source": "https://aclanthology.org/2022.ccl-1.12",
+      "id": 252763276,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "融合知识的多目标词联合框架语义分析模型",
+      "english": "Knowledge-integrated Joint Model For Multi-target Frame Semantic Parsing",
+      "source": "https://aclanthology.org/2022.ccl-1.13",
+      "id": 252763346,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "专业技术文本关键词抽取方法",
+      "english": "Keyword Extraction on Professional Technical Text",
+      "source": "https://aclanthology.org/2022.ccl-1.14",
+      "id": 252763314,
+      "positions": {
+        "untranslated": null,
+        "lists": 4,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "生成,推理与排序:基于多任务架构的数学文字题生成",
+      "english": "Generating, Reasoning & Ranking: Multitask Learning Framework for Math Word Problem Generation",
+      "source": "https://aclanthology.org/2022.ccl-1.17",
+      "id": 252763296,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于SoftLexicon和注意力机制的中文因果关系抽取",
+      "english": "Chinese Causality Extraction Based on SoftLexicon and Attention Mechanism",
+      "source": "https://aclanthology.org/2022.ccl-1.18",
+      "id": 252763339,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于GCN和门机制的汉语框架排歧方法",
+      "english": "Chinese Frame Disambiguation Method Based on GCN and Gate Mechanism",
+      "source": "https://aclanthology.org/2022.ccl-1.19",
+      "id": 252763299,
+      "positions": {
+        "untranslated": 5,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于平行交互注意力网络的中文电子病历实体及关系联合抽取",
+      "english": "Parallel Interactive Attention Network for Joint Entity and Relation Extraction Based on Chinese Electronic Medical Record",
+      "source": "https://aclanthology.org/2022.ccl-1.21",
+      "id": 252763317,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于图文细粒度对齐语义引导的多模态神经机器翻译方法",
+      "english": "Based on Semantic Guidance of Fine-grained Alignment of Image-Text for Multi-modal Neural Machine Translation",
+      "source": "https://aclanthology.org/2022.ccl-1.26",
+      "id": 252763281,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "机器音译研究综述",
+      "english": "Survey on Machine Transliteration",
+      "source": "https://aclanthology.org/2022.ccl-1.29",
+      "id": 252763311,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "面向 Transformer 模型的蒙古语语音识别词特征编码方法",
+      "english": "Researching of the Mongolian word encoding method based on Transformer Mongolian speech recognition",
+      "source": "https://aclanthology.org/2022.ccl-1.30",
+      "id": 252763349,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于预训练及控制码法的藏文律诗自动生成方法",
+      "english": "Automatic Generation of Tibetan Poems based on Pre-training and Control Code Method",
+      "source": "https://aclanthology.org/2022.ccl-1.33",
+      "id": 252763359,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "CoreValue:面向价值观计算的中文核心价值-行为体系及知识库",
+      "english": "CoreValue: Chinese Core Value-Behavior Frame and Knowledge Base for Value Computing",
+      "source": "https://aclanthology.org/2022.ccl-1.38",
+      "id": 252763319,
+      "positions": {
+        "untranslated": 1,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于《同义词词林》的中文语体分类资源构建",
+      "english": "Construction of Chinese register classification resources based on “Tongyici Cilin”",
+      "source": "https://aclanthology.org/2022.ccl-1.39",
+      "id": 252763283,
+      "positions": {
+        "untranslated": null,
+        "lists": 5,
+        "english": 1,
+        "model": 5
+      }
+    },
+    {
+      "chinese": "中文专利关键信息语料库的构建研究",
+      "english": "Research on the construction of Chinese patent key information corpus",
+      "source": "https://aclanthology.org/2022.ccl-1.41",
+      "id": 252763288,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "句式结构树库的自动构建研究",
+      "english": "Automatic Construction of Sentence Pattern Structure Treebank",
+      "source": "https://aclanthology.org/2022.ccl-1.42",
+      "id": 252763278,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于知识迁移的情感-原因对抽取",
+      "english": "Emotion-Cause Pair Extraction Based on Knowledge-Transfer",
+      "source": "https://aclanthology.org/2022.ccl-1.45",
+      "id": 252763312,
+      "positions": {
+        "untranslated": null,
+        "lists": 3,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "标签先验知识增强的方面类别情感分析方法研究",
+      "english": "Aspect-Category based Sentiment Analysis Enhanced by Label Prior Knowledge",
+      "source": "https://aclanthology.org/2022.ccl-1.49",
+      "id": 252763336,
+      "positions": {
+        "untranslated": null,
+        "lists": 8,
+        "english": 3,
+        "model": 8
+      }
+    },
+    {
+      "chinese": "基于相似度进行句子选择的机器阅读理解数据增强",
+      "english": "Machine reading comprehension data Augmentation for sentence selection based on similarity",
+      "source": "https://aclanthology.org/2022.ccl-1.51",
+      "id": 252763335,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "一种非结构化数据表征增强的术后风险预测模型",
+      "english": "An Unstructured Data Representation Enhanced Model for Postoperative Risk Prediction",
+      "source": "https://aclanthology.org/2022.ccl-1.52",
+      "id": 252763315,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "生成模型在层次结构极限多标签文本分类中的应用",
+      "english": "Generation Model for Hierarchical Extreme Multi-label Text Classification",
+      "source": "https://aclanthology.org/2022.ccl-1.60",
+      "id": 252763297,
+      "positions": {
+        "untranslated": null,
+        "lists": 8,
+        "english": 2,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基于多源知识融合的领域情感词典表示学习研究",
+      "english": "Domain Sentiment Lexicon Representation Learning Based on Multi-source Knowledge Fusion",
+      "source": "https://aclanthology.org/2022.ccl-1.61",
+      "id": 252763289,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于强化学习的古今汉语句子对齐研究",
+      "english": "Research on Sentence Alignment of Ancient and Modern Chinese based on Reinforcement Learning",
+      "source": "https://aclanthology.org/2022.ccl-1.63",
+      "id": 252763352,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于情感增强非参数模型的社交媒体观点聚类",
+      "english": "A Sentiment Enhanced Nonparametric Model for Social Media Opinion Clustering",
+      "source": "https://aclanthology.org/2022.ccl-1.64",
+      "id": 252763318,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "中英文語碼轉換語音合成系統開發",
+      "english": "Development of Mandarin-English Code-switching Speech Synthesis System",
+      "source": "https://aclanthology.org/2022.ijclclp-2.3",
+      "id": 253628219,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于不完全标注的自监督多标签文本分类",
+      "english": "Self-Training With Incomplete Labeling For Multi-Label Text Classification",
+      "source": "https://aclanthology.org/2023.ccl-1.2",
+      "id": 261341544,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于网络词典的现代汉语词义消歧数据集构建",
+      "english": "Construction of a Modern Chinese Word Sense Dataset Based on Online Dictionaries",
+      "source": "https://aclanthology.org/2023.ccl-1.4",
+      "id": 261342040,
+      "positions": {
+        "untranslated": null,
+        "lists": 3,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基于语音文本跨模态表征对齐的端到端语音翻译",
+      "english": "End-to-end Speech Translation Based on Cross-modal Representation Alignment of Speech and Text",
+      "source": "https://aclanthology.org/2023.ccl-1.7",
+      "id": 261341775,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于离散化自监督表征增强的老挝语非自回归语音合成方法",
+      "english": "A Discretized Self-Supervised Representation Enhancement based Non-Autoregressive Speech Synthesis Method for Lao Language",
+      "source": "https://aclanthology.org/2023.ccl-1.8",
+      "id": 261342032,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "基于数据增强的藏文机器阅读有难度问题的生成",
+      "english": "Difficult Question Generation of Tibetan Machine Reading Based on Data Enhancement",
+      "source": "https://aclanthology.org/2023.ccl-1.15",
+      "id": 261342056,
+      "positions": {
+        "untranslated": null,
+        "lists": 6,
+        "english": 1,
+        "model": 4
+      }
+    },
+    {
+      "chinese": "基于句法特征的事件要素抽取方法",
+      "english": "Syntax-aware Event Argument Extraction",
+      "source": "https://aclanthology.org/2023.ccl-1.18",
+      "id": 261341857,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "融合词典信息的古籍命名实体识别研究",
+      "english": "A Study on the Recognition of Named Entities of Ancient Books Using Lexical Information",
+      "source": "https://aclanthology.org/2023.ccl-1.21",
+      "id": 261342031,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "结合全局对应矩阵和相对位置信息的古汉语实体关系联合抽取",
+      "english": "Joint Extraction of Ancient Chinese Entity Relations by Combining Global Correspondence Matrix and Relative Position Information",
+      "source": "https://aclanthology.org/2023.ccl-1.22",
+      "id": 261342050,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "由L2到L1的跨语言激活路径研究——基于词汇识别的ERP数据",
+      "english": "Cross-lingual Activation Path from L2 to L1——Based on ERP Data during Word Recognition",
+      "source": "https://aclanthology.org/2023.ccl-1.39",
+      "id": 261342045,
+      "positions": {
+        "untranslated": 7,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "汉语语义构词的资源建设与计算评估",
+      "english": "Construction of Chinese Semantic Word-Formation and its Computing Applications",
+      "source": "https://aclanthology.org/2023.ccl-1.40",
+      "id": 261342038,
+      "positions": {
+        "untranslated": null,
+        "lists": 5,
+        "english": 1,
+        "model": 2
+      }
+    },
+    {
+      "chinese": "基于多尺度建模的端到端自动语音识别方法",
+      "english": "An End-to-End Automatic Speech Recognition Method Based on Multiscale Modeling",
+      "source": "https://aclanthology.org/2023.ccl-1.41",
+      "id": 261342030,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "机器翻译和大语言模型研究进展",
+      "english": "Research Development of Machine translation and Large Language Model",
+      "source": "https://aclanthology.org/2023.ccl-2.3",
+      "id": 261341577,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "生成式信息检索前沿进展与挑战",
+      "english": "Challenges and Advances in Generative Information Retrieval",
+      "source": "https://aclanthology.org/2023.ccl-2.5",
+      "id": 261341902,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "大模型与知识图谱",
+      "english": "Large Language Models and Knowledge Graphs",
+      "source": "https://aclanthology.org/2023.ccl-2.6",
+      "id": 261341583,
+      "positions": {
+        "untranslated": null,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "CCL23-Eval 任务2系统报告:基于图融合的自回归和非自回归中文AMR语义分析",
+      "english": "System Report for CCL23-Eval Task 2: Autoregressive and Non-autoregressive Chinese AMR Semantic Parsing based on Graph Ensembling",
+      "source": "https://aclanthology.org/2023.ccl-3.6",
+      "id": 261341567,
+      "positions": {
+        "untranslated": 11,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "CCL23-Eval 任务7赛道一系统报告:基于序列到序列模型的自动化文本纠错系统",
+      "english": "System Report for CCL23-Eval Task 7 Track 1: Automated text error correction pipeline based on sequence-to-sequence models",
+      "source": "https://aclanthology.org/2023.ccl-3.24",
+      "id": 261341892,
+      "positions": {
+        "untranslated": 3,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    },
+    {
+      "chinese": "CCL23-Eval 任务9总结报告:汉语高考阅读理解对抗鲁棒评测",
+      "english": "Overview of CCL23-Eval Task 9: Adversarial Robustness Evaluation for Chinese Gaokao Reading Comprehension",
+      "source": "https://aclanthology.org/2023.ccl-3.33",
+      "id": 261341866,
+      "positions": {
+        "untranslated": 5,
+        "lists": 1,
+        "english": 1,
+        "model": 1
+      }
+    }
+  ]
+}
