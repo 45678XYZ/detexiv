@@ -5,7 +5,7 @@ import polars as pl
 import pytest
 from django.core.management import CommandError, call_command
 
-from detexiv.evaluation import litsearch, results
+from detexiv.evaluation import collection, litsearch, results
 from detexiv.evaluation.management.commands import evaluate
 from detexiv.search import meaning, query
 
@@ -31,7 +31,7 @@ def benchmark(opensearch, monkeypatch, tmp_path):
     monkeypatch.setattr(litsearch, "load_papers", lambda folder: PAPERS)
     monkeypatch.setattr(litsearch, "load_questions", lambda folder: QUESTIONS)
     monkeypatch.setattr(results, "FOLDER", tmp_path)
-    monkeypatch.setattr(evaluate, "FOLDER", tmp_path)
+    monkeypatch.setattr(collection, "FOLDER", tmp_path)
     results.save([], [], notice="")
 
 
