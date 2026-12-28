@@ -15,6 +15,7 @@ from opensearchpy.exceptions import NotFoundError, OpenSearchException
 from detexiv.evaluation import results
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
+from detexiv.papers.schedule import get_last_update
 from detexiv.search.client import connect
 from detexiv.search.meaning import Model, can_read
 from detexiv.search.query import DEPTH, search
@@ -32,7 +33,10 @@ logger = logging.getLogger(__name__)
 
 
 def home(request):
-    context = {"has_translator": bool(settings.TRANSLATOR_URL)}
+    context = {
+        "has_translator": bool(settings.TRANSLATOR_URL),
+        "updated_at": get_last_update(),
+    }
     return render(request, "web/home.html", context)
 
 

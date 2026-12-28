@@ -1,12 +1,30 @@
-"""Decide when to look for changes at arXiv again."""
+"""Decide when to look for changes at arXiv again, and know when that last worked."""
 
 from datetime import timedelta
 
+from django.conf import settings
+from django.db.models import Max
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
 from .harvesting import ARXIV, PAUSE_AFTER_FAILURE
 from .models import HarvestRun
+
+
+def get_last_update():
+    """Return when the site last got all changes, or None if papers are still missing.
+
+    If one category was updated earlier than the others, this is about that one.
+    """
+    runs = HarvestRun.objects.filter(
+        source=ARXIV,
+        category__in=settings.ARXIV_CATEGORIES,
+        status=HarvestRun.Status.COMPLETE,
+    )
+    times = [
+        run["last"] for run in runs.values("category").annotate(last=Max("ended_at"))
+    ]
+    return min(times) if len(times) == len(settings.ARXIV_CATEGORIES) else None
 
 
 def get_next_update(category):
