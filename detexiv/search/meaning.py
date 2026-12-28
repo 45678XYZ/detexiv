@@ -56,11 +56,9 @@ class Model:
         The model only knows English. For other scripts, there is no vector, because it
         would be similar to papers that have nothing to do with the question.
         """
-        # People copy texts from PDF files, which can have special letters such as "𝛽".
-        question = unicodedata.normalize("NFKC", question)
-        if not all(map(is_familiar, question)):
+        if not can_read(question):
             return None
-        return self.read(PROMPT + question)
+        return self.read(PROMPT + unicodedata.normalize("NFKC", question))
 
     def read(self, text):
         # One text at a time is as fast as many, and it needs the least memory.
@@ -73,6 +71,12 @@ class Model:
         outputs = self.network.create_infer_request().infer(inputs)
         vector = outputs["sentence_embedding"][0, :SIZE]
         return vector / np.linalg.norm(vector)
+
+
+def can_read(text: str) -> bool:
+    """Return whether the model knows the script of a text."""
+    # People copy texts from PDF files, which can have special letters such as "𝛽".
+    return all(map(is_familiar, unicodedata.normalize("NFKC", text)))
 
 
 def is_familiar(character):

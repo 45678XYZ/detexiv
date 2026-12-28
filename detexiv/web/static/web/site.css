@@ -149,6 +149,10 @@ button {
   outline: none;
 }
 
+.translation {
+  color: var(--muted);
+}
+
 #results.htmx-request {
   opacity: 0.5;
   transition: opacity 0.2s 0.2s;

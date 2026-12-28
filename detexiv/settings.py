@@ -138,6 +138,11 @@ SEARCH_INDEX = "papers"
 # downloads it.
 MODEL_FOLDER = BASE_DIR / ".cache" / "mdbr-leaf-ir"
 
+# The address of the translation model, which only runs with this profile of Compose
+TRANSLATOR_URL = (
+    "http://translator:8080" if "translator" in env.list("COMPOSE_PROFILES", []) else ""
+)
+
 # User accounts, only used for the admin site
 
 AUTH_USER_MODEL = "accounts.User"

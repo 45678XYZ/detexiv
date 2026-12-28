@@ -1,18 +1,23 @@
 """The search page and the paper pages, with the 40 papers of the saved response."""
 
+import html
 import re
 from datetime import datetime
 from functools import cache
+from itertools import islice
+from urllib.parse import urlsplit
 
 import pytest
 from django.core.management import call_command
 from django.db import OperationalError
+from django.http import QueryDict
 from django.urls import reverse
 from django.utils.timezone import now
 
 from detexiv.papers.indexing import update_index
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.search import query as search_query
+from detexiv.search import translation
 from detexiv.web import views
 
 pytestmark = pytest.mark.django_db
@@ -304,12 +309,82 @@ def test_search_page_explains_why_there_are_no_newest_results(client, index):
 
 @pytest.mark.parametrize("sort", ["", "newest"])
 def test_longest_queries_are_not_too_long_for_opensearch(client, index, sort):
-    # Every Chinese character counts as a word.
-    query = "".join(chr(ord("一") + i) for i in range(views.MAX_QUERY_LENGTH))
+    # Every Chinese character counts as a word. These are too rare for a translation.
+    query = "".join(chr(ord("㐀") + i) for i in range(views.MAX_QUERY_LENGTH))
 
     response = client.get("/search", {"q": query, "sort": sort})
 
     assert response.status_code == 200
+
+
+def test_chinese_questions_are_translated(client, index):
+    response = client.get("/search", {"q": "語意相似度", "since": "2004"})
+
+    address = "/search?q=semantic+similarity&since=2004&original="
+    assert response.headers["Location"].startswith(address)
+    response = client.get(response.headers["Location"])
+    text = get_text(response)
+    assert "for <strong>semantic similarity</strong>" in text
+    assert "Translated from <strong>語意相似度</strong>" in text
+    assert "There is no translation" not in text
+    assert 'name="q" value="semantic similarity"' in text
+    assert "The Google Similarity Distance" in text
+
+
+def test_search_page_tells_which_parts_have_no_translation(
+    client, index, settings, monkeypatch
+):
+    def search(question):
+        return get_text(client.get("/search", {"q": question}, follow=True))
+
+    question = "龍貓和獨角獸的語意相似度"
+    assert "There is no translation for 龍貓, 獨角獸." in search(question)
+
+    answer = "semantic similarity of totoros and unicorns"
+    settings.TRANSLATOR_URL = "http://translator:8080"
+    monkeypatch.setattr(translation, "ask", lambda server, text: answer)
+
+    text = search(question)
+    assert f"for <strong>{answer}</strong>" in text
+    assert f"Translated from <strong>{question}</strong>" in text
+    assert "There is no translation" not in text
+
+
+def test_long_translations_end_after_a_complete_word(client, index):
+    names = translation.read(translation.TERMS)
+    terms = {english: term for term, english in names.items()}
+    question = "、".join(["龍貓", *islice(terms.values(), 30)])
+
+    address = client.get("/search", {"q": question}).headers["Location"]
+
+    query = QueryDict(urlsplit(address).query)["q"]
+    assert 250 < len(query) <= 300
+    assert translation.look_up(question).text.startswith(f"{query} ")
+    text = get_text(client.get(address))
+    assert f"for <strong>{query}</strong>" in text
+    assert "There is no translation for 龍貓." in text
+
+
+def test_search_page_tells_if_it_cannot_translate_a_question(client, index):
+    response = client.get("/search", {"q": "龍貓"})
+
+    assert "No papers for <strong>龍貓</strong>" in get_text(response)
+    assert "this site could not translate your question" in get_text(response)
+    response = client.get("/search", {"q": "zzzzzz"})
+    assert "could not translate" not in response.text
+
+
+def test_pages_keep_the_original_question(client, index):
+    response = client.get("/search", {"q": "we", "original": "<我們>"})
+
+    assert "Translated from <strong>&lt;我們&gt;</strong>" in get_text(response)
+    # Filters send this, too.
+    assert 'id="original" name="original" value="&lt;我們&gt;"' in response.text
+    assert 'hx-include="#original"' in response.text
+    [next_page] = re.findall('<a href="([^"]+)" rel="next">', response.text)
+    response = client.get("/search" + html.unescape(next_page))
+    assert "Page 2 of 2" in get_text(response)
+    assert "Translated from <strong>&lt;我們&gt;</strong>" in get_text(response)
 
 
 def test_search_page_without_a_query_leads_home(client):

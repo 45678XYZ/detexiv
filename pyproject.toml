@@ -9,6 +9,7 @@ dependencies = [
     "environs>=15.3.0",
     "gunicorn>=27.0.1",
     "numpy>=2.5.5",
+    "opencc>=1.4.2",
     "opensearch-py>=3.2.0",
     "openvino>=2026.5.1",
     "psycopg[binary]>=3.3.11",
