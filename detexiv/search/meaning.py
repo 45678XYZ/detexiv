@@ -21,6 +21,10 @@ SIZE = 256
 MAX_TOKENS = 512  # The model was not trained with longer texts.
 PROMPT = "Represent this sentence for searching relevant passages: "
 
+# OpenVINO keeps memory for every length of texts that it has seen. Filling up texts to
+# a multiple of this number of tokens leaves only a few lengths.
+LENGTH_STEP = 32
+
 # More threads are hardly faster, and they are much slower if the time on the processors
 # is limited, as with "docker run --cpus 2".
 MAX_THREADS = 4
@@ -38,8 +42,13 @@ class Model:
         download(folder)
         self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self.tokenizer.enable_truncation(MAX_TOKENS)
-        self.tokenizer.no_padding()
-        options = {"INFERENCE_NUM_THREADS": MAX_THREADS}
+        self.tokenizer.enable_padding(pad_to_multiple_of=LENGTH_STEP)
+        options = {
+            "INFERENCE_NUM_THREADS": MAX_THREADS,
+            # With this optimization, two threads of OpenVINO change the same table when
+            # the model runs for the first time. That sometimes crashes the program.
+            "SNIPPETS_MODE": "DISABLE",
+        }
         if exact:
             options["INFERENCE_PRECISION_HINT"] = "f32"
         self.network = openvino.Core().compile_model(
@@ -62,11 +71,11 @@ class Model:
 
     def read(self, text):
         # One text at a time is as fast as many, and it needs the least memory.
-        tokens = np.array([self.tokenizer.encode(text).ids])
+        encoding = self.tokenizer.encode(text)
         inputs = {
-            "input_ids": tokens,
-            "attention_mask": np.ones_like(tokens),
-            "token_type_ids": np.zeros_like(tokens),
+            "input_ids": np.array([encoding.ids]),
+            "attention_mask": np.array([encoding.attention_mask]),
+            "token_type_ids": np.array([encoding.type_ids]),
         }
         outputs = self.network.create_infer_request().infer(inputs)
         vector = outputs["sentence_embedding"][0, :SIZE]
