@@ -139,15 +139,22 @@ def test_recording_needs_the_translation_model(titles):
     assert get_positions() == [{}, {}]
 
 
-def test_translation_model_must_be_ready(titles, monkeypatch):
+@pytest.mark.parametrize(
+    ("statuses", "error"),
+    [
+        ({"GET": 503}, requests.HTTPError),  # while it loads the model
+        ({"GET": 200, "POST": 500}, AssertionError),
+    ],
+)
+def test_translation_model_must_work(titles, monkeypatch, statuses, error):
     def send(session, request, **kwargs):
         response = requests.Response()
-        response.status_code = 503  # while it loads the model
+        response.status_code = statuses[request.method]
         return response
 
     monkeypatch.setattr(requests.Session, "send", send)
 
-    with pytest.raises(requests.HTTPError):
+    with pytest.raises(error):
         call_command("evaluate_chinese", translator=SERVER, record=True)
 
     assert get_positions() == [{}, {}]

@@ -1,3 +1,5 @@
+from unittest import TestCase
+
 import requests
 from django.core.management.base import BaseCommand, CommandError
 
@@ -74,7 +76,9 @@ def make_searches(title, translator):
         "english": title["english"],
     }
     if translator:
-        searches["model"] = translate_like_site(title["chinese"], translator)
+        # If the model fails, the site uses the lists instead, and only the log tells.
+        with TestCase().assertNoLogs("detexiv.search.translation"):
+            searches["model"] = translate_like_site(title["chinese"], translator)
     return searches
 
 
