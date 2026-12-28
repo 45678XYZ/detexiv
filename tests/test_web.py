@@ -1,7 +1,13 @@
+from datetime import timedelta
+
 import pytest
 from django.db import OperationalError, connection
+from django.utils.timezone import now
+
+from detexiv.papers.models import HarvestRun, SourceRecord
 
 
+@pytest.mark.django_db
 def test_home_page(client):
     response = client.get("/")
 
@@ -12,6 +18,7 @@ def test_home_page(client):
     assert not response.cookies  # visitors get no cookies
 
 
+@pytest.mark.django_db
 def test_home_page_tells_in_which_languages_people_can_ask(client, settings):
     def get_hint():
         return " ".join(client.get("/").text.split())
@@ -19,6 +26,31 @@ def test_home_page_tells_in_which_languages_people_can_ask(client, settings):
     assert "Enter keywords in English or Chinese, or describe in English" in get_hint()
     settings.TRANSLATOR_URL = "http://translator:8080"
     assert "describe what you are looking for, in English or Chinese." in get_hint()
+
+
+@pytest.mark.django_db
+def test_home_page_tells_when_all_papers_were_last_updated(client):
+    def get_hint():
+        return " ".join(client.get("/").text.split())
+
+    def add_run(category, status, hours_ago):
+        HarvestRun.objects.create(
+            source=SourceRecord.Source.ARXIV,
+            category=category,
+            status=status,
+            ended_at=now() - timedelta(hours=hours_ago),
+        )
+
+    add_run("cs.IR", "complete", 1)
+    add_run("cs.CL", "incomplete", 1)
+    add_run("cs.CV", "complete", 9)  # not a category of this site
+    assert "The site is still collecting them." in get_hint()
+
+    add_run("cs.CL", "complete", 30)
+    add_run("cs.CL", "complete", 5)
+    add_run("cs.CL", "failed", 0)
+    assert "(cs.CL), updated 5 hours ago." in get_hint()
+    assert "still collecting" not in get_hint()
 
 
 @pytest.mark.django_db

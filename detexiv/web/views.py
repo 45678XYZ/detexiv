@@ -15,9 +15,10 @@ from opensearchpy.exceptions import NotFoundError, OpenSearchException
 from detexiv.evaluation import results
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
+from detexiv.papers.schedule import get_last_update
 from detexiv.search.client import connect
 from detexiv.search.meaning import Model, can_read
-from detexiv.search.query import DEPTH, search
+from detexiv.search.query import DEPTH, find_similar, search
 from detexiv.search.translation import look_up, translate
 from detexiv.sources import arxiv
 
@@ -32,7 +33,10 @@ logger = logging.getLogger(__name__)
 
 
 def home(request):
-    context = {"has_translator": bool(settings.TRANSLATOR_URL)}
+    context = {
+        "has_translator": bool(settings.TRANSLATOR_URL),
+        "updated_at": get_last_update(),
+    }
     return render(request, "web/home.html", context)
 
 
@@ -84,9 +88,7 @@ def search_papers(request):
         del parameters["page"]
         return redirect(reverse("search", query=parameters))
 
-    # The index can still have papers that were deleted a moment ago.
-    papers = Paper.objects.filter(records__deleted_at=None).prefetch_related("records")
-    papers = papers.in_bulk([int(hit.id) for hit in found.hits])
+    papers = get_papers(hit.id for hit in found.hits)
     pages = min(-(-found.total // PAGE_SIZE), MAX_PAGES)
     context |= {
         "total": found.total,
@@ -94,12 +96,12 @@ def search_papers(request):
         "results": [
             # OpenSearch has escaped the passage, except for its own <mark> tags.
             {
-                "paper": papers[int(hit.id)],
+                "paper": papers[hit.id],
                 "passage": mark_safe(hit.passage),
                 "evidence": " · ".join(explain(hit)) if is_ranked else "",
             }
             for hit in found.hits
-            if int(hit.id) in papers
+            if hit.id in papers
         ],
         "page": page,
         "pages": pages,
@@ -107,6 +109,16 @@ def search_papers(request):
         "next_page": page + 1 if page < pages else None,
     }
     return render(request, "web/search.html", context)
+
+
+def get_papers(ids):
+    """Return papers by the IDs that they have in the search index.
+
+    The index can still have papers that were deleted a moment ago. They are left out.
+    """
+    papers = Paper.objects.filter(records__deleted_at=None).prefetch_related("records")
+    papers = papers.in_bulk([int(id) for id in ids])
+    return {str(id): paper for id, paper in papers.items()}
 
 
 def get_text(request, name):
@@ -175,8 +187,25 @@ def arxiv_paper(request, arxiv_id):
         "comments": comments,
         "journal_ref": journal_ref,
         "dois": dict.fromkeys(dois.split()),  # some records repeat their DOI
+        "similar_papers": find_similar_papers(record.paper),
     }
     return render(request, "web/paper.html", context)
+
+
+def find_similar_papers(paper):
+    """Return the most similar papers. If the search does not work, there are none."""
+    try:
+        ids = find_similar(
+            connect(settings.OPENSEARCH_URL),
+            settings.SEARCH_INDEX,
+            str(paper.pk),
+            categories=settings.ARXIV_CATEGORIES,
+        )
+    except OpenSearchException as error:
+        logger.error("Similar papers are missing: %s", type(error).__name__)
+        return []
+    papers = get_papers(ids)
+    return [papers[id] for id in ids if id in papers]
 
 
 def evaluation(request):

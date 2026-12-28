@@ -12,7 +12,7 @@
 Detexiv is an open-source search engine for research papers that everyone can run. Choose the categories of [arXiv](https://arxiv.org) that you care about. Detexiv collects their papers, keeps them up to date, and shows the evidence for every result.
 
 > [!NOTE]
-> Detexiv is in early development. The current release is for testing, and later ones may need a new installation. There is no public site yet.
+> Detexiv is in early development. The current release is for testing, and later ones may need a new installation.
 
 ## Features
 
@@ -24,6 +24,7 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 - **Evidence for every result:** a matching passage, the words of the query that the paper contains, those that are missing, and how far up the paper is by words and by meaning
 - **Labels:** where a paper was accepted or published, in the words of its authors, and links to its code and data
 - **Filters** by category, year, and label, with results sorted by relevance or by newest
+- **Similar papers** on the page of each paper, so that one good paper leads to others
 - **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
 - **Direct lookup** by arXiv ID or link
 - **Measured quality:** a page shows how well the search does on the 597 questions of the benchmark [LitSearch](https://arxiv.org/abs/2407.18940) and on 144 paper titles in Chinese, and for which ones it misses papers
@@ -58,6 +59,8 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) 25 or newer, 
    ```sh
    docker compose logs --follow updates
    ```
+
+   After that, Detexiv looks for new papers twice a day. The home page shows when it last got them. If that was more than a day ago, the same command tells you why.
 
 ### Settings
 

@@ -1,4 +1,5 @@
 {% extends "web/base.html" %}
+{% load humanize %}
 
 {% block header %}{% endblock %}
 
@@ -8,7 +9,11 @@
     <p class="tagline">Track down the right paper.</p>
     {% include "web/search_form.html" with autofocus=True %}
     <p class="hint">
-      Papers from arXiv in {{ categories }}.
+      {% if updated_at %}
+        Papers from arXiv in {{ categories }}, updated {{ updated_at|naturaltime }}.
+      {% else %}
+        Papers from arXiv in {{ categories }}. The site is still collecting them.
+      {% endif %}
       {% if has_translator %}
         Enter keywords, or describe what you are looking for, in English or Chinese.
       {% else %}
