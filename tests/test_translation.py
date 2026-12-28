@@ -163,7 +163,9 @@ def test_questions_do_not_go_to_a_proxy(fake_model, monkeypatch):
     assert len(model.requests) == 1
 
 
-@pytest.mark.parametrize("answer", ['Do "totoros" dream?', "Do “totoros” dream?"])
+@pytest.mark.parametrize(
+    "answer", ['Do "totoros" dream?', "Do “totoros” dream?", 'Do ""totoros"" dream?']
+)
 def test_quotes_of_the_model_do_not_become_exact_phrases(fake_model, answer):
     fake_model(answer)
 

@@ -34,6 +34,7 @@ TIMEOUT = 15  # seconds
 
 CHINESE = re.compile("[㐀-鿿]+")
 CHINESE_OR_NOT = re.compile("[㐀-鿿]+|[^㐀-鿿]+")
+QUOTES = re.compile('["“”„]')
 JAPANESE = re.compile("[ぁ-ゖァ-ヺ]")
 # Chinese has no spaces, but these characters show where words begin and end. Any other
 # single character can be a part of a longer word that the files do not know.
@@ -239,5 +240,5 @@ def ask(server, text):
         free_places.release()
     if not PHRASE.search(text):
         # Papers do not have to contain a phrase only because the model quotes it.
-        answer = PHRASE.sub(r"\1", answer)
+        answer = QUOTES.sub("", answer)
     return answer if can_read(answer) else None
