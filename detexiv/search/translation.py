@@ -38,6 +38,17 @@ JAPANESE = re.compile("[ぁ-ゖァ-ヺ]")
 # Chinese has no spaces, but these characters show where words begin and end. Any other
 # single character can be a part of a longer word that the files do not know.
 SEPARATORS = "的之了嗎呢吧啊是和與及或而但也都在於對用以把將被從到由"
+# Words with the same meaning, most of them from Taiwan and from mainland China. A term
+# in the files also stands for the same term with the other words. If a word contains
+# another one, it comes first.
+SAME_WORDS = """
+    網路|網絡 資料|數據 資訊|信息 語意|語義 文字|文本 文件|文檔 句子|語句|文句 字元|字符
+    搜尋|搜索 辨識|識別 偵測|檢測 擷取|抽取|提取|萃取 探勘|挖掘 斷詞|分詞 相依|依存
+    影像|圖像 視訊|視頻|影片 回饋|反饋 智慧|智能 使用者|用戶 提示詞|提示 品質|質量
+    類神經|神經 深層|深度 遞迴|遞歸 摺積|卷積 強化學習|增強學習 微調|精調 多模態|多模式
+    演算法|算法 程式碼|代碼 函式|函數 最佳化|優化 平行|並行 線上|在線 即時|實時
+    軟體|軟件 硬體|硬件
+""".split()
 WORD = re.compile(r"[^\W_][\w.+#&@%'’/-]*")  # such as "C#" and "R&D"
 SMALL_LETTERS = str.maketrans(ascii_uppercase, ascii_lowercase)
 
@@ -165,8 +176,19 @@ def read(file):
             continue
         english, _, chinese = line.partition("=")
         for term in filter(None, chinese.strip().split("|")):
-            names[make_comparable(term)] = english.strip()
+            for same_term in vary(term):
+                names[make_comparable(same_term)] = english.strip()
     return names
+
+
+def vary(term):
+    """Return a term with all words that have the same meaning."""
+    terms = [term]
+    for group in SAME_WORDS:
+        words = group.split("|")
+        if found := next((word for word in words if word in term), None):
+            terms = [each.replace(found, word) for each in terms for word in words]
+    return terms
 
 
 def make_comparable(text):

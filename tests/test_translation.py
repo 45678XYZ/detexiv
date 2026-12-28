@@ -19,6 +19,7 @@ from detexiv.search.translation import (
     look_up,
     make_comparable,
     translate,
+    vary,
 )
 
 SERVER = "http://translator:8080"
@@ -84,6 +85,10 @@ def fake_model(monkeypatch):
         ("word to word 對齊", "word to word alignment"),
         ("機器翻譯・語音辨識", "machine translation speech recognition"),
         ("C# 與 R&D 的文件檢索", "C# R&D document retrieval"),
+        # The files only have these terms with words of Taiwan.
+        ("图卷积神经网络", "graph convolutional network"),
+        ("數據挖掘的遺傳算法", "data mining genetic algorithm"),
+        ("数据转文本", "data-to-text generation"),
         # This does not contain "了解" and "常識".
         ("為了解決幻覺的異常識別", "hallucination anomaly detection"),
     ],
@@ -228,8 +233,7 @@ def test_only_a_few_threads_wait_for_the_model(fake_model, monkeypatch, caplog):
 
 def test_files_have_one_name_for_every_term():
     names = defaultdict(set)
-    files = translation.TERMS, translation.WORDS
-    for file in files:
+    for file in translation.TERMS, translation.WORDS:
         text = Path(translation.__file__).with_name(file).read_text("utf-8")
         for line in text.splitlines():
             if line and not line.startswith("#"):
@@ -237,8 +241,10 @@ def test_files_have_one_name_for_every_term():
                 assert can_read(english)
                 for term in chinese.strip().split("|"):
                     assert CHINESE.search(term)
-                    names[make_comparable(term)].add(english)
+                    for same_term in vary(term):
+                        names[make_comparable(same_term)].add(english.strip())
 
     assert {term: each for term, each in names.items() if len(each) > 1} == {}
-    known = translation.read(files[0]) | translation.read(files[1])
-    assert known == {term: each.pop().strip() for term, each in names.items()}
+    assert translation.read(translation.WORDS) | translation.read(
+        translation.TERMS
+    ) == {term: each.pop() for term, each in names.items()}
