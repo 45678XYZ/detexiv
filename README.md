@@ -20,6 +20,7 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 - **Any arXiv category:** information retrieval (cs.IR) and natural language processing (cs.CL) are only the default
 - **Keyword search** over titles, abstracts, and authors, with quotes for exact phrases
 - **Search by meaning**, so that questions in English also find papers that use other words. A small language model does this on your own computer, which needs no graphics card.
+- **Questions in Chinese:** Detexiv translates them into English, and shows the translation so that you can correct it. Without any setup, it knows many research terms. For whole sentences, you can add a translation model.
 - **Evidence for every result:** a matching passage, the words of the query that the paper contains, those that are missing, and how far up the paper is by words and by meaning
 - **Labels:** where a paper was accepted or published, in the words of its authors, and links to its code and data
 - **Filters** by category, year, and label, with results sorted by relevance or by newest
@@ -67,6 +68,7 @@ After a change in `.env`, run `docker compose up --detach --wait` again.
 | `ARXIV_CATEGORIES` | `cs.IR,cs.CL` | The arXiv categories to collect, separated by commas |
 | `SITE_DOMAIN` | None | The domain name of a public site, such as `papers.example.org`. Detexiv then gets a certificate for HTTPS by itself. This needs ports 80 and 443. |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | Other ports, if another program already uses these. With `127.0.0.1:8080`, only programs on the same computer can open the site. |
+| `COMPOSE_PROFILES` | None | With `translator`, a translation model runs on your computer, so that people can ask whole questions in Chinese. It needs 1.5 GB more memory and 3 GB more disk space. If you remove this setting later, also run `docker compose rm --stop translator`. |
 | `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD` | None | Random secrets. The database keeps its first password, so do not change this one later. |
 
 ### Updates
@@ -80,13 +82,15 @@ docker compose up --detach --wait
 
 If the new version does not start, go back to the one before. Run the same commands, but write its number instead of `main`, such as `v0.1.0`.
 
-To remove Detexiv with all its data, run `docker compose down --volumes`.
+To remove Detexiv with all its data, run `docker compose --profile translator down --volumes`.
 
 ## Acknowledgements
 
 Paper metadata comes from arXiv, which offers it under CC0 1.0. Detexiv does not host papers and links to arXiv instead.
 
 Search by meaning uses the model [mdbr-leaf-ir](https://huggingface.co/MongoDB/mdbr-leaf-ir) by MongoDB Research, which is available under the Apache License 2.0.
+
+Questions in Chinese are translated with [OpenCC](https://github.com/BYVoid/OpenCC), which is available under the Apache License 2.0. The translation model that you can add is [Hy-MT3](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF) by Tencent, under the same license. It runs in [llama.cpp](https://github.com/ggml-org/llama.cpp), which is available under the MIT License.
 
 The questions and scores on the page about search quality are based on [LitSearch](https://github.com/princeton-nlp/LitSearch), which is available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/).
 
