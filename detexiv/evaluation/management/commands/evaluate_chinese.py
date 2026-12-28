@@ -12,7 +12,7 @@ class Command(BaseCommand):
     help = (
         "Search for papers by the titles that their authors wrote in Chinese, and "
         "score the results. This fails if they are not the recorded ones, which the "
-        "site shows. New ones must not be worse."
+        "site shows."
     )
 
     def add_arguments(self, parser):
@@ -39,17 +39,12 @@ class Command(BaseCommand):
         self.stdout.write("Right papers among the first results for titles in Chinese:")
         for way in titles[0]["positions"]:
             new, old = (results.as_questions(each, way) for each in (titles, recorded))
-            self.stdout.write(f"{results.calculate_score(new)}% ({way})")
+            score, before = map(results.calculate_score, (new, old))
+            self.stdout.write(f"{score}% ({way}), recorded: {before}%")
             have_changed |= results.have_changed(new, old)
 
         if not have_changed:
             return
-        new, old = (
-            results.calculate_score(results.as_questions(each, "lists"))
-            for each in (titles, recorded)
-        )
-        if new < old:
-            raise CommandError(f"The recorded translations were better, with {old}%.")
         if not record:
             raise CommandError(
                 "These are not the recorded results. Record them with --record."

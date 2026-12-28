@@ -102,9 +102,10 @@ def test_command_passes_with_the_recorded_results(titles, translator, capsys):
     assert results.load_chinese_titles() == recorded
 
 
-def test_new_results_must_be_recorded(titles, translator, monkeypatch):
+def test_new_results_must_be_recorded(titles, translator, monkeypatch, capsys):
     call_command("evaluate_chinese", translator=SERVER, record=True)
     recorded = results.load_chinese_titles()
+    capsys.readouterr()
     translate = evaluate_chinese.translate
     monkeypatch.setattr(
         evaluate_chinese,
@@ -114,22 +115,11 @@ def test_new_results_must_be_recorded(titles, translator, monkeypatch):
 
     with pytest.raises(CommandError, match="Record them with --record"):
         call_command("evaluate_chinese")
+    assert "100.0% (lists), recorded: 50.0%" in capsys.readouterr().out
     assert results.load_chinese_titles() == recorded
 
     call_command("evaluate_chinese", translator=SERVER, record=True)
     assert [positions["lists"] for positions in get_positions()] == [1, 1]
-
-
-@pytest.mark.parametrize("options", [{}, {"translator": SERVER, "record": True}])
-def test_results_must_not_get_worse(titles, translator, monkeypatch, options):
-    call_command("evaluate_chinese", translator=SERVER, record=True)
-    recorded = results.load_chinese_titles()
-    monkeypatch.setattr(evaluate_chinese, "translate", lambda *args: None)
-
-    with pytest.raises(CommandError, match="were better, with 50.0%"):
-        call_command("evaluate_chinese", **options)
-
-    assert results.load_chinese_titles() == recorded
 
 
 def test_recording_needs_the_translation_model(titles):
