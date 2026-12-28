@@ -38,7 +38,7 @@ JAPANESE = re.compile("[ぁ-ゖァ-ヺ]")
 # Chinese has no spaces, but these characters show where words begin and end. Any other
 # single character can be a part of a longer word that the files do not know.
 SEPARATORS = "的之了嗎呢吧啊是和與及或而但也都在於對用以把將被從到由"
-WORD = re.compile(r"[^\W_][\w.+-]*")
+WORD = re.compile(r"[^\W_][\w.+#&@%'’/-]*")  # such as "C#" and "R&D"
 SMALL_LETTERS = str.maketrans(ascii_uppercase, ascii_lowercase)
 
 get_converter = cache(OpenCC)

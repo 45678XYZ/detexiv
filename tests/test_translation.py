@@ -83,6 +83,7 @@ def fake_model(monkeypatch):
         ('檢索 "檢索"、檢索 "！"', 'retrieval "retrieval"'),
         ("word to word 對齊", "word to word alignment"),
         ("機器翻譯・語音辨識", "machine translation speech recognition"),
+        ("C# 與 R&D 的文件檢索", "C# R&D document retrieval"),
         # This does not contain "了解" and "常識".
         ("為了解決幻覺的異常識別", "hallucination anomaly detection"),
     ],
