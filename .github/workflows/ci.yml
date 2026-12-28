@@ -60,7 +60,7 @@ jobs:
 
   installation:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -92,6 +92,8 @@ jobs:
         run: |
           docker compose exec -T web python manage.py harvest --file /dev/stdin < tests/data/arxiv_page.xml
           curl --fail 'http://localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
+          curl --fail --location --get --data-urlencode 'q=語意相似度' http://localhost/search |
+            grep 'href="/arxiv/cs/0412098"'
           curl --fail http://localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
           docker compose exec -T web python manage.py compute_vectors
           curl --fail 'http://localhost/search?q=understanding+language+with+the+internet' |
@@ -100,6 +102,12 @@ jobs:
         run: |
           docker compose up --detach --wait
           timeout 60 docker compose logs --follow updates | grep --max-count=1 'Trying again in 5 seconds'
+      - name: Add the translation model, and ask a question that only the model can translate
+        run: |
+          echo COMPOSE_PROFILES=translator >> .env
+          docker compose up --detach --wait
+          curl --fail --location --get --data-urlencode 'q=貓會作夢嗎' http://localhost/search |
+            grep --ignore-case '<strong>.*dream.*</strong>'
       - name: Give the site a domain name, and open it over HTTPS
         run: |
           echo SITE_DOMAIN=detexiv.localhost >> .env

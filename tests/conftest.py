@@ -17,7 +17,7 @@ def no_requests_to_arxiv(monkeypatch):
     def refuse(*args, **kwargs):
         raise AssertionError("a test tried to contact arXiv")
 
-    monkeypatch.setattr(requests.Session, "request", refuse)
+    monkeypatch.setattr(requests.Session, "send", refuse)
 
 
 class FakeArxiv:
@@ -95,6 +95,12 @@ def nothing_new():
 def default_categories(settings):
     """The developer may have chosen others for the development site."""
     settings.ARXIV_CATEGORIES = ["cs.IR", "cs.CL"]
+
+
+@pytest.fixture(autouse=True)
+def no_translator(settings):
+    """The development site may have one."""
+    settings.TRANSLATOR_URL = ""
 
 
 @pytest.fixture(autouse=True)

@@ -8,12 +8,25 @@ addEventListener("formdata", ({ formData }) => {
   }
 });
 
-// An answer without results is an error, or a paper whose arXiv ID is in the search box.
+// If somebody has changed the text in the search box, choosing a filter is like pressing
+// the button.
+const searchBox = document.querySelector("[name=q]");
+addEventListener("htmx:configRequest", (event) => {
+  const { elt } = event.detail;
+  if (elt === searchBox.form && searchBox.value !== searchBox.defaultValue) {
+    event.preventDefault();
+    elt.requestSubmit();
+  }
+});
+
+// An answer without results is an error, and one from another address is a translation.
 // Let the browser load these as normal pages.
 addEventListener("htmx:beforeSwap", (event) => {
-  if (!event.detail.xhr.responseText.includes('id="results"')) {
+  const { pathInfo, xhr } = event.detail;
+  const address = new URL(pathInfo.finalRequestPath, location.href).href;
+  if (!xhr.responseText.includes('id="results"') || xhr.responseURL !== address) {
     event.preventDefault();
-    location.assign(event.detail.xhr.responseURL);
+    location.assign(xhr.responseURL);
   }
 });
 addEventListener("htmx:sendError", ({ detail }) => {
