@@ -178,20 +178,19 @@ def test_score_is_the_share_of_right_papers_among_the_first_results(
     assert results.calculate_score([{"kind": kind, "papers": papers}]) == score
 
 
-def test_a_few_papers_can_have_another_position(monkeypatch, tmp_path):
+def test_a_few_papers_can_have_another_position():
     def answer(*positions):
         papers = [{"id": n, "position": each} for n, each in enumerate(positions)]
         return [{"question": "Who?", "kind": "broad", "papers": papers}]
 
-    monkeypatch.setattr(results, "FOLDER", tmp_path)
-    results.save([], answer(*[7] * 100), notice="")
+    recorded = answer(*[7] * 100)
 
-    assert not results.have_changed(answer(*[7] * 98, 8, 5))
-    assert results.have_changed(answer(*[7] * 97, 8, 7, 8, 6))
-    assert results.have_changed(answer(*[7] * 97, 8, 8, 8))
-    assert results.have_changed(answer(*[7] * 99, 4))
-    assert results.have_changed(answer(*[7] * 99, None))
-    assert results.have_changed(answer(*[7] * 99))
+    assert not results.have_changed(answer(*[7] * 98, 8, 5), recorded)
+    assert results.have_changed(answer(*[7] * 97, 8, 7, 8, 6), recorded)
+    assert results.have_changed(answer(*[7] * 97, 8, 8, 8), recorded)
+    assert results.have_changed(answer(*[7] * 99, 4), recorded)
+    assert results.have_changed(answer(*[7] * 99, None), recorded)
+    assert results.have_changed(answer(*[7] * 99), recorded)
 
 
 @pytest.fixture

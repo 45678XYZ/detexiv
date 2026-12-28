@@ -32,7 +32,7 @@ class Command(BaseCommand):
 
         rankings = results.load_rankings()
         if any(ranking["name"] == RANKING for ranking in rankings):
-            if results.have_changed(questions):
+            if results.have_changed(questions, results.load_questions()):
                 raise CommandError(
                     "These are not the recorded results, so the ranking has changed. "
                     "Give it a new name in detexiv/search/query.py."

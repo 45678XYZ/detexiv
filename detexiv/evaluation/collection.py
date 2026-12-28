@@ -1,5 +1,6 @@
 """The papers of the benchmark LitSearch, searched with the same code as on the site."""
 
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -15,6 +16,10 @@ from . import litsearch
 
 FOLDER = settings.BASE_DIR / ".cache" / "litsearch"
 
+# The characters of Chinese and Japanese texts, and wide forms of others. Texts from
+# broken PDF files consist of them too.
+EAST_ASIAN = re.compile("[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+")
+
 
 class Collection:
     def __init__(self, report):
@@ -22,6 +27,17 @@ class Collection:
         self.model = meaning.Model(settings.MODEL_FOLDER, exact=True)
         self.papers = litsearch.load_papers(FOLDER)
         self.vectors = self.load_vectors(report)
+
+    def remove_chinese(self):
+        """Make the papers like those of arXiv, which have English titles and abstracts.
+
+        Of the papers in the benchmark, 0.6% also contain Chinese text.
+        """
+        for number, (id, paper) in enumerate(self.papers.items()):
+            english = {name: EAST_ASIAN.sub(" ", text) for name, text in paper.items()}
+            if english != paper:
+                self.papers[id] = english
+                self.vectors[number] = self.model.read_paper(**english)
 
     def find(self, texts):
         """Search for texts, and return the positions of papers by ID for each one."""
