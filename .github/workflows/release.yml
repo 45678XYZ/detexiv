@@ -50,7 +50,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
-      - run: curl --fail --remote-name "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/compose.yaml"
+      - run: curl --fail --retry 5 --retry-all-errors --remote-name "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/compose.yaml"
       - name: Write the settings
         run: |
           cat > .env <<EOF
