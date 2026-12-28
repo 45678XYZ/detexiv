@@ -19,7 +19,7 @@ x-health: &health
 
 x-detexiv: &detexiv
   <<: *service
-  image: ghcr.io/45678xyz/detexiv:v0.1.0-alpha.2
+  image: ghcr.io/45678xyz/detexiv:v0.1.0-alpha.3
   environment:
     ARXIV_CATEGORIES: ${ARXIV_CATEGORIES:-cs.IR,cs.CL}
     DJANGO_ALLOWED_HOSTS: "*"  # Caddy decides which addresses lead to the site
