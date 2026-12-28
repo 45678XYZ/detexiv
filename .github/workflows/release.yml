@@ -61,6 +61,15 @@ jobs:
           EOF
       - run: docker compose up --detach --wait caddy  # everything except the updates
       - run: curl --fail http://localhost/health | grep "\"$GITHUB_REF_NAME\""
+      - name: See whether the model works on this kind of processor
+        run: |
+          docker compose exec -T web python manage.py shell --no-imports --command "
+          from detexiv.web.views import get_model
+          model = get_model()
+          paper = model.read_paper('Dense retrieval', 'Finding texts by their meaning.')
+          question = model.read_question('How can I search for texts by meaning?')
+          print(paper @ question)
+          assert paper @ question > 0.4"
       - run: docker compose logs
         if: failure()
 
