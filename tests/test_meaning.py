@@ -44,6 +44,14 @@ def test_other_vectors_of_papers_need_another_name(model):
     assert vector[:4] == pytest.approx([0.0451, -0.0009, 0.1290, 0.0281], abs=0.0005)
 
 
+def test_model_does_not_use_the_part_of_openvino_that_can_crash(model):
+    operations = model.network.get_runtime_model().get_ops()
+    types = {each.get_rt_info()["layerType"].astype(str) for each in operations}
+
+    assert "FullyConnected" in types
+    assert "Subgraph" not in types
+
+
 def test_long_abstracts_are_cut(model):
     # The model reads 512 tokens, and three of them are not part of the abstract.
     longest = model.read_paper("Title", "word " * 509)

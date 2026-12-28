@@ -39,7 +39,12 @@ class Model:
         self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self.tokenizer.enable_truncation(MAX_TOKENS)
         self.tokenizer.no_padding()
-        options = {"INFERENCE_NUM_THREADS": MAX_THREADS}
+        options = {
+            "INFERENCE_NUM_THREADS": MAX_THREADS,
+            # With this optimization, two threads of OpenVINO change the same table when
+            # the model runs for the first time. That sometimes crashes the program.
+            "SNIPPETS_MODE": "DISABLE",
+        }
         if exact:
             options["INFERENCE_PRECISION_HINT"] = "f32"
         self.network = openvino.Core().compile_model(
