@@ -182,15 +182,32 @@ def arxiv_paper(request, arxiv_id):
 def evaluation(request):
     """Show how good the search is, and for which questions it misses papers."""
     questions = results.load_questions()
-    kinds = []
-    for name in results.FIRST_RESULTS:
-        these = [question for question in questions if question["kind"] == name]
-        missing = [(each["question"], results.find_missing(each)) for each in these]
-        wrong = [(question, papers) for question, papers in missing if papers]
-        kinds.append({"name": name, "total": len(these), "wrong": wrong})
+    titles = results.load_chinese_titles()
+    ways = {way: results.as_questions(titles, way) for way in titles[0]["positions"]}
+    groups = {
+        f"{kind} questions": [each for each in questions if each["kind"] == kind]
+        for kind in results.FIRST_RESULTS
+    }
+    groups["titles in Chinese"] = ways["model" if settings.TRANSLATOR_URL else "lists"]
     context = {
         "rankings": results.load_rankings(),
-        "kinds": kinds,
+        "titles": titles,
+        "title_scores": {
+            way: results.calculate_score(each) for way, each in ways.items()
+        },
+        "has_translator": bool(settings.TRANSLATOR_URL),
+        "groups": [
+            {
+                "name": name,
+                "total": len(group),
+                "wrong": [
+                    (each["question"], missing)
+                    for each in group
+                    if (missing := results.find_missing(each))
+                ],
+            }
+            for name, group in groups.items()
+        ],
         "depth": DEPTH,
     }
     return render(request, "web/evaluation.html", context)

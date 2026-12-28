@@ -175,3 +175,57 @@ def test_recorded_titles_are_complete():
             "model",
             "english",
         }
+
+
+@pytest.mark.parametrize(
+    ("server", "used", "missing"),
+    [
+        (
+            "",
+            "In every installation, used now",
+            {"乙": 'b.org">Second</a>, in position 6 ', "丁": "not in the first 200 "},
+        ),
+        (SERVER, "Optional, used now", {"丙": "not in the first 200 "}),
+    ],
+)
+def test_page_shows_the_results(
+    client, monkeypatch, settings, tmp_path, server, used, missing
+):
+    settings.TRANSLATOR_URL = server
+    monkeypatch.setattr(results, "FOLDER", tmp_path)
+    results.save([], [], notice="")
+    titles = [
+        ("甲", "First", "a.org", [None, 5, 1, 1]),
+        ("乙", "Second", "b.org", [None, 6, 1, 1]),
+        ("丙", "Third", "c.org", [None, 1, None, 1]),
+        ("丁", "Fourth", "d.org", [1, None, 1, 1]),
+    ]
+    ways = ["untranslated", "lists", "model", "english"]
+    write_titles(
+        tmp_path,
+        [
+            {
+                "chinese": chinese,
+                "english": english,
+                "source": source,
+                "id": id,
+                "positions": dict(zip(ways, positions, strict=True)),
+            }
+            for id, (chinese, english, source, positions) in enumerate(titles)
+        ],
+    )
+
+    text = " ".join(client.get("/evaluation").text.split())
+
+    assert "searches for 4 papers" in text
+    assert re.search("In every installation[^%]* 50.0%", text.replace("<td>", " "))
+    assert re.search("Optional[^%]* 75.0%", text.replace("<td>", " "))
+    assert re.search("No translation[^%]* 25.0%", text.replace("<td>", " "))
+    assert re.search("titles in English[^%]* 100.0%", text.replace("<td>", " "))
+    assert text.count("used now") == 1
+    assert used in text
+    assert f"{len(missing)} of 4 titles in Chinese" in text
+    for chinese, *_ in titles:
+        assert (f">{chinese}</a>" in text) == (chinese in missing)
+    for chinese, explanation in missing.items():
+        assert explanation in text.partition(f">{chinese}</a>")[2].partition("</li>")[0]

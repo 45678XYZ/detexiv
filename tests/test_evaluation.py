@@ -1,3 +1,4 @@
+import json
 import shutil
 
 import numpy as np
@@ -275,6 +276,14 @@ def test_page_shows_scores_and_questions_with_missing_papers(
         ],
         notice="",
     )
+    title = {
+        "chinese": "",
+        "english": "",
+        "source": "",
+        "id": 5,
+        "positions": {"lists": 1},
+    }
+    (tmp_path / "chinese_titles.json").write_text(json.dumps({"titles": [title]}))
 
     response = client.get("/evaluation")
 
