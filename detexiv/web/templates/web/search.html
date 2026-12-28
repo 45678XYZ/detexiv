@@ -37,6 +37,14 @@
     <strong>{{ query }}</strong>
     {% if page > 1 %}· page {{ page }}{% endif %}
   </h1>
+  {% if original %}
+    <p class="translation">
+      Translated from <strong>{{ original }}</strong><br>
+      You can correct the English text in the search box.
+      {% if left_out %}There is no translation for {{ left_out|join:", " }}.{% endif %}
+      <input type="hidden" id="original" name="original" value="{{ original }}">
+    </p>
+  {% endif %}
   <div id="results">
     {% if total %}
       <ol>
@@ -70,6 +78,9 @@
       {% endif %}
     {% else %}
       <p>
+        {% if not is_english %}
+          The papers are in English, and this site could not translate your question.
+        {% endif %}
         {% if options.cleaned_data.sort == "newest" %}
           Sort by relevance to find papers with some of the words.
         {% endif %}

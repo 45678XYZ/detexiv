@@ -1,4 +1,5 @@
 import logging
+import textwrap
 from functools import cache
 
 from django.conf import settings
@@ -15,8 +16,9 @@ from detexiv.evaluation import results
 from detexiv.papers.cleaning import clean_text
 from detexiv.papers.models import Paper, SourceRecord
 from detexiv.search.client import connect
-from detexiv.search.meaning import Model
+from detexiv.search.meaning import Model, can_read
 from detexiv.search.query import DEPTH, search
+from detexiv.search.translation import look_up
 from detexiv.sources import arxiv
 
 from .forms import SearchOptions
@@ -34,17 +36,28 @@ def home(request):
 
 
 def search_papers(request):
-    query = " ".join(request.GET.get("q", "").split())[:MAX_QUERY_LENGTH]
+    query = get_text(request, "q")
     if not query:
         return redirect("home")
     arxiv_id = arxiv.find_id(query)
     if arxiv_id and get_arxiv_records().filter(source_id=arxiv_id).exists():
         return redirect("arxiv-paper", arxiv_id)
+    if not can_read(query) and (translation := look_up(query)):
+        # The address contains the English text, so that people can correct it, and so
+        # that other pages and filters do not need another translation.
+        parameters = request.GET.copy()
+        parameters["q"], parameters["original"] = shorten(translation.text), query
+        return redirect(reverse("search", query=parameters))
 
     options = SearchOptions(request.GET)
     options.is_valid()  # fills cleaned_data
     page = PAGE_NUMBERS.get(request.GET.get("page"), 1)
-    context = {"query": query, "options": options}
+    context = {
+        "query": query,
+        "is_english": can_read(query),
+        "options": options,
+        **describe_translation(request),
+    }
     is_ranked = options.cleaned_data.get("sort") != "newest"
     try:
         found = search(
@@ -91,6 +104,23 @@ def search_papers(request):
         "next_page": page + 1 if page < pages else None,
     }
     return render(request, "web/search.html", context)
+
+
+def get_text(request, name):
+    """Return a parameter without unnecessary spaces, and not longer than allowed."""
+    return " ".join(request.GET.get(name, "").split())[:MAX_QUERY_LENGTH]
+
+
+def shorten(text):
+    """Return as many words of a text as a query can have."""
+    return textwrap.shorten(text, MAX_QUERY_LENGTH, placeholder="")
+
+
+def describe_translation(request):
+    """Return what a query was translated from, and which parts got no translation."""
+    original = get_text(request, "original")
+    known = look_up(original)
+    return {"original": original, "left_out": known.left_out if known else []}
 
 
 def explain(hit):
