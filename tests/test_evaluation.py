@@ -1,20 +1,26 @@
 import shutil
 
+import numpy as np
 import polars as pl
 import pytest
 from django.core.management import CommandError, call_command
 
 from detexiv.evaluation import litsearch, results
 from detexiv.evaluation.management.commands import evaluate
-from detexiv.search import query
+from detexiv.search import meaning, query
 
+# The search finds the first paper only by its meaning, and the second one only by the
+# words of its abstract.
 PAPERS = {
     1: {"title": "Query expansion", "abstract": "We add words."},
-    2: {"title": "Search logs", "abstract": "How people change a query."},
+    2: {
+        "title": "Speech recognition",
+        "abstract": "We write down what people say on the radio, and answer one query.",
+    },
     3: {"title": "Machine translation", "abstract": "From German to English."},
 }
 QUESTIONS = [
-    {"question": "Who expands a query?", "kind": "specific", "papers": [1]},
+    {"question": "Who makes search terms longer?", "kind": "specific", "papers": [1]},
     {"question": "What are queries like?", "kind": "broad", "papers": [2, 3]},
 ]
 
@@ -25,6 +31,7 @@ def benchmark(opensearch, monkeypatch, tmp_path):
     monkeypatch.setattr(litsearch, "load_papers", lambda folder: PAPERS)
     monkeypatch.setattr(litsearch, "load_questions", lambda folder: QUESTIONS)
     monkeypatch.setattr(results, "FOLDER", tmp_path)
+    monkeypatch.setattr(evaluate, "FOLDER", tmp_path)
     results.save([], [], notice="")
 
 
@@ -44,7 +51,7 @@ def test_evaluation_records_scores_and_positions(
     ]
     assert results.load_questions() == [
         {
-            "question": "Who expands a query?",
+            "question": "Who makes search terms longer?",
             "kind": "specific",
             "papers": [{"id": 1, "title": "Query expansion", "position": 1}],
         },
@@ -52,7 +59,7 @@ def test_evaluation_records_scores_and_positions(
             "question": "What are queries like?",
             "kind": "broad",
             "papers": [
-                {"id": 2, "title": "Search logs", "position": 2},
+                {"id": 2, "title": "Speech recognition", "position": 2},
                 {"id": 3, "title": "Machine translation", "position": None},
             ],
         },
@@ -69,16 +76,62 @@ def test_evaluation_passes_with_the_recorded_results(benchmark, capsys):
     assert "75.0% for all questions" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("record", [None, "Only titles"])
-def test_changed_rankings_need_a_new_name(benchmark, monkeypatch, record):
+@pytest.mark.parametrize("record", [None, "Another one"])
+@pytest.mark.parametrize(
+    ("name", "value"), [("FIELDS", ["title"]), ("MIN_SIMILARITY", 0.9)]
+)
+def test_changed_rankings_need_a_new_name(benchmark, monkeypatch, name, value, record):
     call_command("evaluate", record="Only an example")
     recorded = results.load_rankings()
-    monkeypatch.setattr(query, "FIELDS", ["title"])
+    monkeypatch.setattr(query, name, value)
 
-    with pytest.raises(CommandError, match="a new name"):
+    with pytest.raises(CommandError, match="the ranking has changed"):
         call_command("evaluate", record=record)
 
     assert results.load_rankings() == recorded
+
+
+def test_vectors_are_only_computed_once(benchmark, monkeypatch):
+    read_paper = meaning.Model.read_paper
+    titles = []
+
+    def read(self, title, abstract):
+        titles.append(title)
+        return read_paper(self, title, abstract)
+
+    monkeypatch.setattr(meaning.Model, "read_paper", read)
+
+    call_command("evaluate", record="Only an example")
+    assert len(titles) == 3
+    call_command("evaluate")
+    assert len(titles) == 4  # to see whether the model still gives the same vectors
+
+
+def test_interrupted_computations_start_again(benchmark, monkeypatch, tmp_path):
+    def stop(file, vectors):
+        file.write(b"incomplete")
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as patch:
+        patch.setattr(np, "save", stop)
+        with pytest.raises(KeyboardInterrupt):
+            call_command("evaluate", record="Only an example")
+
+    call_command("evaluate", record="Only an example")
+
+
+def test_changed_vectors_need_a_new_name(benchmark, monkeypatch):
+    call_command("evaluate", record="Only an example")
+    monkeypatch.setattr(
+        meaning.Model, "read_paper", lambda self, title, _: self.read(title)
+    )
+
+    with pytest.raises(CommandError, match="not the vectors of mdbr-leaf-ir-1"):
+        call_command("evaluate")
+
+    monkeypatch.setattr(meaning, "NAME", "another name")
+    monkeypatch.setattr(evaluate, "RANKING", "another ranking")
+    call_command("evaluate", record="Only titles")
 
 
 def test_new_rankings_must_be_recorded(benchmark, monkeypatch):
@@ -123,6 +176,22 @@ def test_score_is_the_share_of_right_papers_among_the_first_results(
     papers = [{"position": position} for position in positions]
 
     assert results.calculate_score([{"kind": kind, "papers": papers}]) == score
+
+
+def test_a_few_papers_can_have_another_position(monkeypatch, tmp_path):
+    def answer(*positions):
+        papers = [{"id": n, "position": each} for n, each in enumerate(positions)]
+        return [{"question": "Who?", "kind": "broad", "papers": papers}]
+
+    monkeypatch.setattr(results, "FOLDER", tmp_path)
+    results.save([], answer(*[7] * 100), notice="")
+
+    assert not results.have_changed(answer(*[7] * 98, 8, 5))
+    assert results.have_changed(answer(*[7] * 97, 8, 7, 8, 6))
+    assert results.have_changed(answer(*[7] * 97, 8, 8, 8))
+    assert results.have_changed(answer(*[7] * 99, 4))
+    assert results.have_changed(answer(*[7] * 99, None))
+    assert results.have_changed(answer(*[7] * 99))
 
 
 @pytest.fixture

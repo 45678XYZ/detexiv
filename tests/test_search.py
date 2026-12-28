@@ -1,16 +1,20 @@
 import re
 import subprocess
 import sys
+from copy import deepcopy
 
+import numpy as np
 import pytest
 from django.conf import settings
 from opensearchpy import NotFoundError
 from opensearchpy.helpers import BulkIndexError
 
 from detexiv.search import index as search_index
+from detexiv.search import query as search_query
 from detexiv.search.client import connect
 from detexiv.search.index import is_up_to_date, rebuild_index, update_index
-from detexiv.search.query import mark_cuts, search
+from detexiv.search.meaning import SIZE
+from detexiv.search.query import mark_cuts, merge, search
 
 IMPORT_SEARCH_PACKAGE = """
 import importlib
@@ -252,6 +256,162 @@ def test_newest_papers_contain_every_word(opensearch):
     assert find("“dense retrieval”") == ["old"]
     assert find("dense unknown") == []
     assert find("the") == []
+
+
+def make_vector(similarity):
+    """Return a vector that has this similarity to those that FakeModel returns."""
+    vector = np.zeros(SIZE)
+    vector[:2] = similarity, (1 - similarity**2) ** 0.5
+    return vector
+
+
+class FakeModel:
+    """Gives the same vector to all questions except those with Chinese characters."""
+
+    def read_question(self, question):
+        return make_vector(1) if question.isascii() else None
+
+
+@pytest.fixture
+def find_hits(opensearch):
+    """Index some papers with vectors, and return a function that searches them."""
+
+    def start(papers):
+        documents = {
+            id: {"title": title, "vector": make_vector(similarity).tolist(), **others}
+            for id, (title, similarity, others) in papers.items()
+        }
+        rebuild_index(opensearch, INDEX, documents.items())
+        return lambda query, **options: search(
+            opensearch, INDEX, query, FakeModel(), **options
+        )
+
+    return start
+
+
+def test_search_merges_the_rankings_by_words_and_by_meaning(find_hits):
+    find = find_hits(
+        {
+            "both": ("Dense retrieval and much more", 0.7, {}),
+            "meaning": ("Finding passages", 0.9, {"abstract": "With vectors."}),
+            "words": ("Dense retrieval", 0.1, {}),
+            "neither": ("Poetry", 0.2, {}),
+        }
+    )
+
+    results = find("dense retrieval")
+
+    assert results.total == 3
+    places = [
+        (hit.id, hit.place_by_words, hit.place_by_meaning) for hit in results.hits
+    ]
+    # The last two have the same points, and then words are more important.
+    assert places == [("both", 2, 2), ("words", 1, None), ("meaning", None, 1)]
+    meaning = results.hits[-1]
+    assert (meaning.found, meaning.missing) == ([], ["dense", "retrieval"])
+    assert meaning.passage == "With vectors."
+
+
+def test_papers_must_be_similar_enough(find_hits):
+    find = find_hits({"yes": ("One", 0.41, {}), "no": ("Two", 0.39, {})})
+
+    assert [hit.id for hit in find("dense retrieval").hits] == ["yes"]
+
+
+def test_most_similar_papers_come_first(find_hits):
+    order = [0.8, 0.5, 0.9, 0.45, 0.7]
+    find = find_hits({str(each): ("Paper", each, {}) for each in order})
+
+    hits = find("dense retrieval").hits
+
+    assert [float(hit.id) for hit in hits] == sorted(order, reverse=True)
+
+
+def test_filters_and_quotes_also_apply_to_the_ranking_by_meaning(find_hits):
+    find = find_hits(
+        {
+            "1": ("A survey of dense retrieval", 0.6, {"categories": ["cs.IR"]}),
+            "2": ("Dense vectors for retrieval", 0.8, {"categories": ["cs.IR"]}),
+            "3": ("Dense retrieval", 0.7, {"categories": ["cs.CL"]}),
+        }
+    )
+
+    def get_places(query, **filters):
+        hits = find(query, **filters).hits
+        return {hit.id: hit.place_by_meaning for hit in hits}
+
+    assert get_places("passages") == {"2": 1, "3": 2, "1": 3}
+    assert get_places("passages", categories=["cs.IR"]) == {"2": 1, "1": 2}
+    assert get_places('"dense retrieval"') == {"3": 1, "1": 2}
+    assert get_places('"dense retrieval"', categories=["cs.IR"]) == {"1": 1}
+
+
+def test_filters_apply_before_the_ranking_by_meaning_ends(find_hits, monkeypatch):
+    monkeypatch.setattr(search_query, "DEPTH", 2)
+    papers = {f"{n}": ("Paper", 0.9, {"categories": ["cs.CL"]}) for n in range(5)}
+    papers["last"] = ("Paper", 0.5, {"categories": ["cs.IR"]})
+    find = find_hits(papers)
+
+    hits = find("dense retrieval", categories=["cs.IR"]).hits
+
+    assert [hit.id for hit in hits] == ["last"]
+
+
+def test_only_words_count_without_a_vector(find_hits, opensearch):
+    find = find_hits({"1": ("Dense retrieval", 0.9, {}), "2": ("Passages", 0.8, {})})
+
+    def get_places(results):
+        assert results.total == len(results.hits)
+        return {
+            hit.id: (hit.place_by_words, hit.place_by_meaning) for hit in results.hits
+        }
+
+    assert get_places(find("dense")) == {"1": (1, 1), "2": (None, 2)}
+    assert get_places(find("dense 检索")) == {"1": (1, None)}
+    assert get_places(find("dense", sort="newest")) == {"1": (None, None)}
+    assert get_places(search(opensearch, INDEX, "dense")) == {"1": (1, None)}
+
+
+def test_papers_without_a_vector_can_still_be_found(opensearch):
+    papers = {
+        "new": {"title": "Dense retrieval"},
+        "old": {"title": "Passages", "vector": make_vector(0.9).tolist()},
+    }
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    hits = search(opensearch, INDEX, "dense", FakeModel()).hits
+
+    assert [hit.id for hit in hits] == ["new", "old"]
+
+
+def test_indexes_of_earlier_versions_have_no_vectors(opensearch, monkeypatch):
+    earlier = deepcopy(search_index.DEFINITION)
+    del earlier["settings"]["index.knn"]
+    del earlier["mappings"]["properties"]["vector"]
+    monkeypatch.setattr(search_index, "DEFINITION", earlier)
+    rebuild_index(opensearch, INDEX, PAPERS.items())
+
+    hits = search(opensearch, INDEX, '"query expansion"', FakeModel()).hits
+
+    assert [hit.id for hit in hits] == ["in title", "in abstract"]
+
+
+def test_rankings_end_at_some_point(find_hits, monkeypatch):
+    monkeypatch.setattr(search_query, "DEPTH", 3)
+    # The papers that contain the word are not those with a similar meaning.
+    papers = {f"word {n}": ("Dense", 0.1, {}) for n in range(5)}
+    papers |= {f"meaning {n}": ("Other", 0.9, {}) for n in range(5)}
+    find = find_hits(papers)
+
+    assert find("dense").total == len(find("dense").hits) == 3
+    assert find("dense", sort="newest").total == 5
+    assert len(find("dense", sort="newest").hits) == 3
+
+
+def test_merging_prefers_papers_that_are_in_several_rankings():
+    assert merge(["a", "b", "c"], ["d", "c", "e"]) == ["c", "a", "d", "b", "e"]
+    assert merge(["a", "b"], []) == ["a", "b"]
+    assert merge([], []) == []
 
 
 def test_rebuilding_replaces_the_index(opensearch):

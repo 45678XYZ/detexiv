@@ -75,13 +75,15 @@ services:
         condition: service_healthy
 
   # After the first start, this copies all papers of the chosen categories from arXiv.
-  # Then it looks for changes twice a day. To see what it is doing:
+  # Then it looks for changes twice a day. In between, it makes new papers searchable by
+  # meaning, which can take hours for the first ones. To see what it is doing:
   #
   #   docker compose logs --follow updates
   updates:
     <<: *detexiv
     command: python manage.py run_updates
     init: true  # passes on the signal to stop
+    cpu_shares: 128  # an eighth of the usual, so that searches do not have to wait
     depends_on:
       web:
         condition: service_healthy  # because it prepares the database

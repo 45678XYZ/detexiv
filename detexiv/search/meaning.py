@@ -1,0 +1,81 @@
+"""Turn texts into vectors. The more similar the meaning, the more similar the vectors.
+
+If a change in this module leads to other vectors for papers, they need another NAME.
+"""
+
+import unicodedata
+from pathlib import Path
+
+import numpy as np
+import openvino
+from tokenizers import Tokenizer
+
+from .model_files import download
+
+# Vectors can only be compared if they have the same name. Changing it makes every
+# installation compute the vectors of all its papers again, which can take hours.
+NAME = "mdbr-leaf-ir-1"
+
+# The model gives 768 numbers. It was trained so that the first ones are enough.
+SIZE = 256
+MAX_TOKENS = 512  # The model was not trained with longer texts.
+PROMPT = "Represent this sentence for searching relevant passages: "
+
+# More threads are hardly faster, and they are much slower if the time on the processors
+# is limited, as with "docker run --cpus 2".
+MAX_THREADS = 4
+
+
+class Model:
+    """The model from model_files.py. Several threads can use it at the same time."""
+
+    def __init__(self, folder: Path, exact: bool = False):
+        """Load the model from a folder, and download it first if it is not there.
+
+        Some processors calculate with shorter numbers, because it is faster. "exact"
+        turns this off, so that vectors are almost the same on all processors.
+        """
+        download(folder)
+        self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
+        self.tokenizer.enable_truncation(MAX_TOKENS)
+        self.tokenizer.no_padding()
+        options = {"INFERENCE_NUM_THREADS": MAX_THREADS}
+        if exact:
+            options["INFERENCE_PRECISION_HINT"] = "f32"
+        self.network = openvino.Core().compile_model(
+            folder / "model_fp16.onnx", "CPU", options
+        )
+
+    def read_paper(self, title: str, abstract: str) -> np.ndarray:
+        """Return the vector of a paper."""
+        return self.read(f"{title}\n{abstract}")
+
+    def read_question(self, question: str) -> np.ndarray | None:
+        """Return a vector that is similar to those of papers that answer a question.
+
+        The model only knows English. For other scripts, there is no vector, because it
+        would be similar to papers that have nothing to do with the question.
+        """
+        # People copy texts from PDF files, which can have special letters such as "𝛽".
+        question = unicodedata.normalize("NFKC", question)
+        if not all(map(is_familiar, question)):
+            return None
+        return self.read(PROMPT + question)
+
+    def read(self, text):
+        # One text at a time is as fast as many, and it needs the least memory.
+        tokens = np.array([self.tokenizer.encode(text).ids])
+        inputs = {
+            "input_ids": tokens,
+            "attention_mask": np.ones_like(tokens),
+            "token_type_ids": np.zeros_like(tokens),
+        }
+        outputs = self.network.create_infer_request().infer(inputs)
+        vector = outputs["sentence_embedding"][0, :SIZE]
+        return vector / np.linalg.norm(vector)
+
+
+def is_familiar(character):
+    """Return whether English texts could contain a character."""
+    name = unicodedata.name(character, "")
+    return not character.isalpha() or name.startswith(("LATIN", "GREEK", "MODIFIER"))

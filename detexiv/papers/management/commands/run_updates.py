@@ -9,13 +9,15 @@ from django.utils import timezone
 from detexiv.papers.indexing import update_index
 from detexiv.papers.locking import only_one_job
 from detexiv.papers.schedule import get_next_update
+from detexiv.papers.vectors import get_papers_without_vector
 
 
 class Command(BaseCommand):
     help = (
-        "Harvest every category twice a day, and at once if that is overdue. This "
-        "command only ends after an error, and Docker then starts it again. After a "
-        "failure, it waits for at least an hour before it asks arXiv again."
+        "Harvest every category twice a day, and at once if that is overdue. Between "
+        "the harvests, compute the vectors of new papers. This command only ends after "
+        "an error, and Docker then starts it again. After a failure, it waits for at "
+        "least an hour before it asks arXiv again."
     )
 
     def handle(self, **options):
@@ -28,6 +30,9 @@ class Command(BaseCommand):
             due = [name for name in times if times[name] <= timezone.now()]
             if due:
                 call_command("harvest", categories=due)
+            elif get_papers_without_vector().exists():
+                # Only a few at a time, so that the next harvest does not have to wait.
+                call_command("compute_vectors", limit=500)
             else:
                 self.wait_until(min(times.values()))
 

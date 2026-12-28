@@ -134,6 +134,10 @@ DATABASES = {
 OPENSEARCH_URL = env.str("OPENSEARCH_URL", "http://127.0.0.1:9200")
 SEARCH_INDEX = "papers"
 
+# The model for search by meaning. The image contains it. Everywhere else, the first use
+# downloads it.
+MODEL_FOLDER = BASE_DIR / ".cache" / "mdbr-leaf-ir"
+
 # User accounts, only used for the admin site
 
 AUTH_USER_MODEL = "accounts.User"

@@ -38,5 +38,6 @@ def rebuild_index():
 
 
 def get_documents(papers):
-    for paper in papers.prefetch_related("records").iterator(chunk_size=1000):
+    papers = papers.select_related("vector").prefetch_related("records")
+    for paper in papers.iterator(chunk_size=1000):
         yield paper.pk, paper.to_document()

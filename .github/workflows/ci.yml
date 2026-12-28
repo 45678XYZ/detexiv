@@ -29,6 +29,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/mdbr-leaf-ir
+          key: model-${{ hashFiles('detexiv/search/model_files.py') }}
       - run: cp .env.example .env
       - run: docker compose up --detach --wait db opensearch
       - run: uv run --locked pytest
@@ -37,7 +41,7 @@ jobs:
 
   evaluation:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 90  # usually 3, but more if there are no vectors in the cache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,11 +49,12 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .cache/litsearch
-          key: litsearch-${{ hashFiles('detexiv/evaluation/litsearch.py') }}
+          path: .cache
+          key: evaluation-${{ hashFiles('detexiv/evaluation/litsearch.py', 'detexiv/search/meaning.py', 'detexiv/search/model_files.py') }}
+          restore-keys: evaluation-
       - run: cp .env.example .env
       - run: docker compose up --detach --wait opensearch
-      - run: uv run --locked python manage.py evaluate
+      - run: uv run --locked python -u manage.py evaluate
       - run: docker compose logs
         if: failure()
 
@@ -88,6 +93,9 @@ jobs:
           docker compose exec -T web python manage.py harvest --file /dev/stdin < tests/data/arxiv_page.xml
           curl --fail 'http://localhost/search?q=google+distance' | grep 'href="/arxiv/cs/0412098"'
           curl --fail http://localhost/arxiv/cs/0412098 | grep '<h1>The Google Similarity Distance</h1>'
+          docker compose exec -T web python manage.py compute_vectors
+          curl --fail 'http://localhost/search?q=understanding+language+with+the+internet' |
+            grep --after-context=20 'href="/arxiv/cs/0412098"' | grep '1st by meaning'
       - name: See whether the updates start
         run: |
           docker compose up --detach --wait
