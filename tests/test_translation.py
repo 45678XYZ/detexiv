@@ -151,11 +151,12 @@ def test_questions_do_not_go_to_a_proxy(fake_model, monkeypatch):
     assert len(model.requests) == 1
 
 
-def test_quotes_of_the_model_do_not_become_exact_phrases(fake_model):
-    fake_model('Do "totoros" dream?')
+@pytest.mark.parametrize("answer", ['Do "totoros" dream?', "Do “totoros” dream?"])
+def test_quotes_of_the_model_do_not_become_exact_phrases(fake_model, answer):
+    fake_model(answer)
 
     assert translate("「龍貓」會作夢嗎？", SERVER).text == "Do totoros dream?"
-    assert translate('"龍貓"會作夢嗎？', SERVER).text == 'Do "totoros" dream?'
+    assert translate('"龍貓"會作夢嗎？', SERVER).text == answer
 
 
 @pytest.mark.parametrize("question", ["機械翻訳とは", "기계 번역", "перевод"])

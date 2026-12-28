@@ -205,6 +205,6 @@ def ask(server, text):
     finally:
         free_places.release()
     if not PHRASE.search(text):
-        # The search would only find papers with exactly these words.
-        answer = answer.replace('"', "")
+        # Papers do not have to contain a phrase only because the model quotes it.
+        answer = PHRASE.sub(r"\1", answer)
     return answer if can_read(answer) else None
