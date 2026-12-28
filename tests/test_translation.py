@@ -18,6 +18,7 @@ from detexiv.search.translation import (
     Translation,
     look_up,
     make_comparable,
+    read_both,
     translate,
     vary,
 )
@@ -85,12 +86,16 @@ def fake_model(monkeypatch):
         ("word to word 對齊", "word to word alignment"),
         ("機器翻譯・語音辨識", "machine translation speech recognition"),
         ("C# 與 R&D 的文件檢索", "C# R&D document retrieval"),
+        ("詩的情感分析", "poem sentiment analysis"),
         # The files only have these terms with words of Taiwan.
         ("图卷积神经网络", "graph convolutional network"),
         ("數據挖掘的遺傳算法", "data mining genetic algorithm"),
         ("数据转文本", "data-to-text generation"),
-        # This does not contain "了解" and "常識".
+        # These do not contain "了解", "常識", "區分", "大模型", and "地理".
         ("為了解決幻覺的異常識別", "hallucination anomaly detection"),
+        ("方言的地區分布", "dialect region distribution"),
+        ("擴大模型", "expansion model"),
+        ("更好地理解方言", "understanding dialect"),
     ],
 )
 def test_files_translate_chinese(question, text):
@@ -104,6 +109,8 @@ def test_files_translate_chinese(question, text):
         ("龍貓BERT模型", "BERT model", ["龍貓"]),
         ("用有機化學做檢索", "chemistry retrieval", ["有機"]),
         ("俄語 перевод 檢索", "Russian retrieval", ["перевод"]),
+        # A freshman, although the files know the words "大" and "一"
+        ("大一的語言學習", "language learning", ["大一"]),
         ("𠮷 檢索", "retrieval", ["𠮷"]),
     ],
 )
@@ -245,6 +252,4 @@ def test_files_have_one_name_for_every_term():
                         names[make_comparable(same_term)].add(english.strip())
 
     assert {term: each for term, each in names.items() if len(each) > 1} == {}
-    assert translation.read(translation.WORDS) | translation.read(
-        translation.TERMS
-    ) == {term: each.pop() for term, each in names.items()}
+    assert read_both() == {term: each.pop() for term, each in names.items()}

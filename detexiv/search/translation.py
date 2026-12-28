@@ -102,8 +102,7 @@ def simplify(part, english):
     word. Without this condition, "指標" would become a pointer instead of a metric.
     """
     word = get_converter("tw2sp").convert(part)
-    names, _ = read_both()
-    if english and names.get(word) == english:
+    if english and read_both().get(word) == english:
         return word
     return get_converter("t2s").convert(part)
 
@@ -136,34 +135,46 @@ def is_chinese(text):
 def split(question) -> Iterator[tuple[str, str | None]]:
     """Yield the parts of a question, with English names for those that files have."""
     question = unicodedata.normalize("NFKC", question)
-    names, pattern = read_both()
+    text = make_comparable(question)
+    names = read_both()
     end = 0
-    for found in pattern.finditer(make_comparable(question)):
-        yield from split_rest(question[end : found.start()], names)
-        end = found.end()
-        yield question[found.start() : end], names[found[0]]
-    yield from split_rest(question[end:], names)
+    for start, next_end in [*find_words(text, names), (len(text), len(text))]:
+        # Between two words, a single character has its own meaning. Several of them are
+        # a word that the files do not know.
+        for part in CHINESE_OR_NOT.findall(question[end:start]):
+            yield part, names.get(make_comparable(part))
+        if start < next_end:
+            yield question[start:next_end], names[text[start:next_end]]
+        end = next_end
 
 
-def split_rest(text, names):
-    """Yield the text between two terms, in single characters if the files know them."""
-    for part in CHINESE_OR_NOT.findall(text):
-        characters = make_comparable(part)
-        if all(character in names for character in characters):
-            yield from zip(part, map(names.get, characters), strict=True)
-        else:
-            yield part, None
+def find_words(text, names):
+    """Return the places of known words in a Chinese text.
+
+    There can be several ways to split a text. The best one leaves out the fewest
+    characters, above all unknown ones. If two ways are equal in this, the one with
+    fewer words is better, and then the one with longer words at the beginning.
+    """
+    longest = max(map(len, names))
+    separators = make_comparable(SEPARATORS)
+    # The best way for every beginning of the text: its costs and its words
+    ways = [(0, [])]
+    for end in range(1, len(text) + 1):
+        costs, words = ways[-1]
+        options = [(costs + (1 if text[end - 1] in names else 2), words)]
+        for start in range(end - 1, max(0, end - longest) - 1, -1):
+            word = text[start:end]
+            if word in names and (len(word) > 1 or word in separators):
+                costs, words = ways[start]
+                options.append((costs, [*words, (start, end)]))
+        ways.append(min(options, key=lambda way: (way[0], len(way[1]))))
+    return ways[-1][1]
 
 
 @cache
 def read_both():
-    """Return the English names of all terms and words, and a pattern to find them."""
-    names = read(WORDS) | read(TERMS)
-    # Of all terms that start at the same place, this finds the longest one.
-    longest_first = sorted(names, key=len, reverse=True)
-    separators = make_comparable(SEPARATORS)
-    terms = [term for term in longest_first if len(term) > 1 or term in separators]
-    return names, re.compile("|".join(map(re.escape, terms)))
+    """Return the English names of all technical terms and common words."""
+    return read(WORDS) | read(TERMS)
 
 
 @cache
