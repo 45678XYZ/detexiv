@@ -19,6 +19,10 @@ DEPTH = 200  # Rankings end after this many papers.
 # questions of the benchmark LitSearch, only 4% are.
 MIN_SIMILARITY = 0.4
 
+# Two papers about the same topic are usually more similar than that. Of random pairs,
+# only about 1 in 280 reaches this limit.
+MIN_SIMILARITY_OF_PAPERS = 0.6
+
 FIELDS = ["title^2", "abstract", "authors"]
 PHRASE = re.compile(r'["“”„]([^"“”„]+)["“”„]')
 NO_ABSTRACT = {"abstract": [""]}
@@ -89,7 +93,9 @@ def search(
         by_words, _ = rank(client, alias, some_words, filters, BEST_FIRST)
         vector = model.read_question(query) if model else None
         if vector is not None:
-            by_meaning = rank_by_meaning(client, alias, vector, filters)
+            by_meaning = rank_by_meaning(
+                client, alias, vector.tolist(), filters, MIN_SIMILARITY
+            )
         ranking = merge(by_words, by_meaning)[:DEPTH]
         total = len(ranking)
 
@@ -108,6 +114,29 @@ def search(
             )
         )
     return Results(total, hits)
+
+
+def find_similar(
+    client: OpenSearch,
+    alias: str,
+    id: str,
+    *,
+    categories: Iterable[str],
+    limit: int = 5,
+) -> list[str]:
+    """Return the IDs of the papers whose meaning is most similar to that of a paper.
+
+    Papers must be in at least one of the categories. If the paper has no vector yet, or
+    if no other one is similar enough, there are none.
+    """
+    paper = client.get(index=alias, id=id, _source="vector")["_source"]
+    if "vector" not in paper:
+        return []
+    filters = [{"terms": {"categories": [*categories]}}]
+    ranking = rank_by_meaning(
+        client, alias, paper["vector"], filters, MIN_SIMILARITY_OF_PAPERS
+    )
+    return [other for other in ranking if other != id][:limit]
 
 
 def get_words(client, alias, query):
@@ -164,10 +193,10 @@ def rank(client, alias, query, filters, order, **options):
     return [hit["_id"] for hit in hits["hits"]], hits["total"]["value"]
 
 
-def rank_by_meaning(client, alias, vector, filters):
+def rank_by_meaning(client, alias, vector, filters, min_similarity):
     """Return the IDs of the papers that are most similar to a vector."""
     nearest = {
-        "vector": vector.tolist(),
+        "vector": vector,
         "k": DEPTH,
         # Outside of this query, filters would only apply to the papers that it finds.
         "filter": {"bool": {"filter": filters}},
@@ -179,7 +208,7 @@ def rank_by_meaning(client, alias, vector, filters):
         {"knn": {"vector": nearest}},
         [],
         BEST_FIRST,
-        min_score=1 + MIN_SIMILARITY,  # In OpenSearch, scores are similarities plus 1.
+        min_score=1 + min_similarity,  # In OpenSearch, scores are similarities plus 1.
     )
     return ranking
 

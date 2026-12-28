@@ -357,6 +357,30 @@ def test_filters_apply_before_the_ranking_by_meaning_ends(find_hits, monkeypatch
     assert [hit.id for hit in hits] == ["last"]
 
 
+def test_similar_papers(find_hits, opensearch):
+    def find(id, **options):
+        return search_query.find_similar(
+            opensearch, INDEX, id, categories=["cs.IR", "cs.CL"], **options
+        )
+
+    find_hits(
+        {
+            "this": ("Dense retrieval", 1, {"categories": ["cs.IR"]}),
+            "close": ("Passages", 0.61, {"categories": ["cs.CV", "cs.CL"]}),
+            "closer": ("Vectors", 0.9, {"categories": ["cs.IR"]}),
+            "not close": ("Dense retrieval", 0.59, {"categories": ["cs.IR"]}),
+            "of another site": ("Dense retrieval", 0.95, {"categories": ["cs.CV"]}),
+        }
+    )
+    update_index(
+        opensearch, INDEX, [("new", {"title": "Vectors", "categories": ["cs.IR"]})]
+    )
+
+    assert find("this") == ["closer", "close"]
+    assert find("this", limit=1) == ["closer"]
+    assert find("new") == []
+
+
 def test_only_words_count_without_a_vector(find_hits, opensearch):
     find = find_hits({"1": ("Dense retrieval", 0.9, {}), "2": ("Passages", 0.8, {})})
 
