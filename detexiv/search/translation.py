@@ -140,10 +140,8 @@ def split(question) -> Iterator[tuple[str, str | None]]:
     names = read_both()
     end = 0
     for start, next_end in [*find_words(text, names), (len(text), len(text))]:
-        # Between two words, a single character has its own meaning. Several of them are
-        # a word that the files do not know.
         for part in CHINESE_OR_NOT.findall(question[end:start]):
-            yield part, names.get(make_comparable(part))
+            yield part, None
         if start < next_end:
             yield question[start:next_end], names[text[start:next_end]]
         end = next_end
@@ -153,23 +151,32 @@ def find_words(text, names):
     """Return the places of known words in a Chinese text.
 
     There can be several ways to split a text. The best one leaves out the fewest
-    characters, above all unknown ones. If two ways are equal in this, the one with
-    fewer words is better, and then the one with longer words at the beginning.
+    characters. If ways are equal in this, the one with the fewest unknown parts is
+    better, then the one with the fewest parts, and then the one whose first parts are
+    longer.
     """
     longest = max(map(len, names))
     separators = make_comparable(SEPARATORS)
-    # The best way for every beginning of the text: its costs and its words
-    ways = [(0, [])]
+    # The best way to split each beginning of the text: how many characters it leaves
+    # out, the number of unknown parts and of all parts, and the places of known words
+    ways = [(0, 0, 0, [])]
     for end in range(1, len(text) + 1):
-        costs, words = ways[-1]
-        options = [(costs + (1 if text[end - 1] in names else 2), words)]
+        options = []
         for start in range(end - 1, max(0, end - longest) - 1, -1):
-            word = text[start:end]
-            if word in names and (len(word) > 1 or word in separators):
-                costs, words = ways[start]
-                options.append((costs, [*words, (start, end)]))
-        ways.append(min(options, key=lambda way: (way[0], len(way[1]))))
-    return ways[-1][1]
+            left_out, unknown, parts, words = ways[start]
+            part = text[start:end]
+            if part in names:
+                # A single character can belong to a word that is not in the files.
+                left_out += len(part) == 1 and part not in separators
+                words = [*words, (start, end)]
+            elif CHINESE_OR_NOT.fullmatch(part):
+                left_out += len(part)
+                unknown += 1
+            else:
+                continue
+            options.append((left_out, unknown, parts + 1, words))
+        ways.append(min(options, key=lambda way: way[:3]))
+    return ways[-1][3]
 
 
 @cache

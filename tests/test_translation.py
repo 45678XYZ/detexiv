@@ -96,6 +96,8 @@ def fake_model(monkeypatch):
         ("方言的地區分布", "dialect region distribution"),
         ("擴大模型", "expansion model"),
         ("更好地理解方言", "understanding dialect"),
+        # Single characters are words if they are not next to unknown ones.
+        ("我要找方言", "dialect"),
     ],
 )
 def test_files_translate_chinese(question, text):
@@ -109,8 +111,10 @@ def test_files_translate_chinese(question, text):
         ("龍貓BERT模型", "BERT model", ["龍貓"]),
         ("用有機化學做檢索", "chemistry retrieval", ["有機"]),
         ("俄語 перевод 檢索", "Russian retrieval", ["перевод"]),
-        # A freshman, although the files know the words "大" and "一"
-        ("大一的語言學習", "language learning", ["大一"]),
+        # Stainless steel, although the files know the word "不"
+        ("不鏽鋼的瑕疵檢測", "defect detection", ["不鏽鋼"]),
+        # This does not contain "醫學".
+        ("中醫學院", "traditional Chinese medicine", ["學院"]),
         ("𠮷 檢索", "retrieval", ["𠮷"]),
     ],
 )
