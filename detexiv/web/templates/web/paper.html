@@ -39,5 +39,21 @@
         </dd>
       {% endif %}
     </dl>
+    {% if similar_papers %}
+      <h2>Similar papers</h2>
+      <p class="details">These are the closest in meaning, judged by title and abstract.</p>
+      <ul>
+        {% for similar in similar_papers %}
+          <li>
+            <a href="{{ similar.get_absolute_url }}">{{ similar.title }}</a>
+            <p class="details">
+              {{ similar.authors|slice:":3"|join:", " }}{% if similar.authors|length > 3 %}
+                and {{ similar.authors|length|add:"-3" }} more{% endif %}
+              · {{ similar.first_version_at|date:"Y" }}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   </article>
 {% endblock %}

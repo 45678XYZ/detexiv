@@ -229,6 +229,19 @@ article .labels {
   margin-top: 0.5rem;
 }
 
+article ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+article li {
+  margin: 0.5rem 0 1rem;
+}
+
+article li > a:not(:hover) {
+  text-decoration: none;
+}
+
 .links {
   display: flex;
   gap: 1.5rem;
@@ -289,19 +302,6 @@ th .details {
 summary {
   padding: 0.6rem 0;
   cursor: pointer;
-}
-
-.evaluation ul {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.evaluation li {
-  margin: 0.5rem 0 1rem;
-}
-
-.evaluation li > a:not(:hover) {
-  text-decoration: none;
 }
 
 .evaluation li p {
