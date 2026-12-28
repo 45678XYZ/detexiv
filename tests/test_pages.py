@@ -331,10 +331,23 @@ def test_chinese_questions_are_translated(client, index):
     assert "The Google Similarity Distance" in text
 
 
-def test_search_page_tells_which_parts_have_no_translation(client, index):
-    response = client.get("/search", {"q": "龍貓和獨角獸的語意相似度"}, follow=True)
+def test_search_page_tells_which_parts_have_no_translation(
+    client, index, settings, monkeypatch
+):
+    def search(question):
+        return get_text(client.get("/search", {"q": question}, follow=True))
 
-    assert "There is no translation for 龍貓, 獨角獸." in get_text(response)
+    question = "龍貓和獨角獸的語意相似度"
+    assert "There is no translation for 龍貓, 獨角獸." in search(question)
+
+    answer = "semantic similarity of totoros and unicorns"
+    settings.TRANSLATOR_URL = "http://translator:8080"
+    monkeypatch.setattr(translation, "ask", lambda server, text: answer)
+
+    text = search(question)
+    assert f"for <strong>{answer}</strong>" in text
+    assert f"Translated from <strong>{question}</strong>" in text
+    assert "There is no translation" not in text
 
 
 def test_long_translations_end_after_a_complete_word(client, index):

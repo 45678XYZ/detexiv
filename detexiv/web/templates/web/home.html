@@ -8,9 +8,14 @@
     <p class="tagline">Track down the right paper.</p>
     {% include "web/search_form.html" with autofocus=True %}
     <p class="hint">
-      Papers from arXiv in {{ categories }}. Enter keywords in English or Chinese, or
-      describe in English what you are looking for. Put words in "double quotes" to find
-      them in exactly this order.
+      Papers from arXiv in {{ categories }}.
+      {% if has_translator %}
+        Enter keywords, or describe what you are looking for, in English or Chinese.
+      {% else %}
+        Enter keywords in English or Chinese, or describe in English what you are looking
+        for.
+      {% endif %}
+      Put words in "double quotes" to find them in exactly this order.
     </p>
   </div>
 {% endblock %}

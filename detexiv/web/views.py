@@ -18,7 +18,7 @@ from detexiv.papers.models import Paper, SourceRecord
 from detexiv.search.client import connect
 from detexiv.search.meaning import Model, can_read
 from detexiv.search.query import DEPTH, search
-from detexiv.search.translation import look_up
+from detexiv.search.translation import look_up, translate
 from detexiv.sources import arxiv
 
 from .forms import SearchOptions
@@ -32,7 +32,8 @@ logger = logging.getLogger(__name__)
 
 
 def home(request):
-    return render(request, "web/home.html")
+    context = {"has_translator": bool(settings.TRANSLATOR_URL)}
+    return render(request, "web/home.html", context)
 
 
 def search_papers(request):
@@ -42,7 +43,9 @@ def search_papers(request):
     arxiv_id = arxiv.find_id(query)
     if arxiv_id and get_arxiv_records().filter(source_id=arxiv_id).exists():
         return redirect("arxiv-paper", arxiv_id)
-    if not can_read(query) and (translation := look_up(query)):
+    if not can_read(query) and (
+        translation := translate(query, settings.TRANSLATOR_URL)
+    ):
         # The address contains the English text, so that people can correct it, and so
         # that other pages and filters do not need another translation.
         parameters = request.GET.copy()
@@ -56,7 +59,7 @@ def search_papers(request):
         "query": query,
         "is_english": can_read(query),
         "options": options,
-        **describe_translation(request),
+        **describe_translation(request, query),
     }
     is_ranked = options.cleaned_data.get("sort") != "newest"
     try:
@@ -116,11 +119,15 @@ def shorten(text):
     return textwrap.shorten(text, MAX_QUERY_LENGTH, placeholder="")
 
 
-def describe_translation(request):
+def describe_translation(request, query):
     """Return what a query was translated from, and which parts got no translation."""
     original = get_text(request, "original")
     known = look_up(original)
-    return {"original": original, "left_out": known.left_out if known else []}
+    return {
+        "original": original,
+        # If the texts differ, the translation is by the model.
+        "left_out": known.left_out if known and shorten(known.text) == query else [],
+    }
 
 
 def explain(hit):

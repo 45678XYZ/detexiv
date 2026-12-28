@@ -12,10 +12,13 @@ def test_home_page(client):
     assert not response.cookies  # visitors get no cookies
 
 
-def test_home_page_tells_in_which_languages_people_can_ask(client):
-    hint = " ".join(client.get("/").text.split())
+def test_home_page_tells_in_which_languages_people_can_ask(client, settings):
+    def get_hint():
+        return " ".join(client.get("/").text.split())
 
-    assert "Enter keywords in English or Chinese, or describe in English" in hint
+    assert "Enter keywords in English or Chinese, or describe in English" in get_hint()
+    settings.TRANSLATOR_URL = "http://translator:8080"
+    assert "describe what you are looking for, in English or Chinese." in get_hint()
 
 
 @pytest.mark.django_db
