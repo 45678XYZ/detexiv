@@ -244,7 +244,7 @@ def test_only_a_few_threads_wait_for_the_model(fake_model, monkeypatch, caplog):
     assert translate("龍貓的情感分析", SERVER).text == "Do totoros have feelings?"
 
 
-def test_files_have_one_name_for_every_term():
+def test_files_have_every_term_once():
     names = defaultdict(set)
     for file in translation.TERMS, translation.WORDS:
         text = Path(translation.__file__).with_name(file).read_text("utf-8")
@@ -255,7 +255,7 @@ def test_files_have_one_name_for_every_term():
                 for term in chinese.strip().split("|"):
                     assert CHINESE.search(term)
                     for same_term in vary(term):
-                        names[make_comparable(same_term)].add(english.strip())
+                        names[make_comparable(same_term)].add((english.strip(), file))
 
     assert {term: each for term, each in names.items() if len(each) > 1} == {}
-    assert read_both() == {term: each.pop() for term, each in names.items()}
+    assert read_both() == {term: english for term, [(english, _)] in names.items()}
