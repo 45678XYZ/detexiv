@@ -19,14 +19,14 @@ addEventListener("htmx:configRequest", (event) => {
   }
 });
 
-// An answer without results is an error, and one for another query is a translation. Let
-// the browser load these as normal pages.
+// An answer without results is an error, and one from another address is a translation.
+// Let the browser load these as normal pages.
 addEventListener("htmx:beforeSwap", (event) => {
-  const { responseText, responseURL } = event.detail.xhr;
-  const query = new URL(responseURL).searchParams.get("q");
-  if (!responseText.includes('id="results"') || query !== searchBox.defaultValue) {
+  const { pathInfo, xhr } = event.detail;
+  const address = new URL(pathInfo.finalRequestPath, location.href).href;
+  if (!xhr.responseText.includes('id="results"') || xhr.responseURL !== address) {
     event.preventDefault();
-    location.assign(responseURL);
+    location.assign(xhr.responseURL);
   }
 });
 addEventListener("htmx:sendError", ({ detail }) => {
