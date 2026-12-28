@@ -1,6 +1,6 @@
 {
   "description": "144 papers with a title in Chinese and one in English by the same authors. These are all papers from 2016 on in the conferences CCL and ROCLING and in the journal IJCLCLP whose English title is in the collection of the benchmark LitSearch exactly once. \"id\" is the ID of the paper in LitSearch. \"positions\" tells where the paper is in the results of Detexiv for the title in Chinese, for its translations with two lists of words and with the model Hy-MT3 in addition, and for the title in English.",
-  "notice": "The titles come from the ACL Anthology (https://aclanthology.org) and are available under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). The page in \"source\" names the authors. Detexiv separated the two titles and did not change them otherwise.",
+  "notice": "The titles come from the ACL Anthology (https://aclanthology.org) and are available under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). The page in \"source\" names the authors. Detexiv separated the two titles and left out the note \"[In Chinese]\". It did not change them otherwise.",
   "titles": [
     {
       "chinese": "評估尺度相關最佳化方法於華語錯誤發音檢測之研究",
