@@ -9,7 +9,6 @@ from pathlib import Path
 from statistics import fmean
 
 FOLDER = Path(__file__).parent
-DEPTH = 200  # Positions are only known for as many results as the site shows.
 
 # According to its authors, at most 5 papers of the benchmark fit a specific question,
 # and at most 20 fit a broad one. They expect the right papers among as many results.
@@ -33,6 +32,29 @@ def calculate_score(questions: list[dict]) -> float:
     """
     missing = fmean(len(find_missing(each)) / len(each["papers"]) for each in questions)
     return round(100 * (1 - missing), 1)
+
+
+def have_changed(questions: list[dict]) -> bool:
+    """Return whether these results are others than the recorded ones.
+
+    Processors do not round numbers in the same way, which can swap papers that are
+    almost equally similar to a question. So up to 2% of the papers can be one or two
+    places away from where they were.
+    """
+    new, old = (
+        {
+            (question["question"], paper["id"]): paper["position"] or float("inf")
+            for question in each
+            for paper in question["papers"]
+        }
+        for each in (questions, load_questions())
+    )
+    moved = [key for key in old if new.get(key) != old[key]]
+    return (
+        new.keys() != old.keys()
+        or len(moved) > len(old) / 50
+        or any(abs(new[key] - old[key]) > 2 for key in moved)
+    )
 
 
 def load_rankings() -> list[dict]:

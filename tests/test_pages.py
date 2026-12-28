@@ -2,14 +2,17 @@
 
 import re
 from datetime import datetime
+from functools import cache
 
 import pytest
+from django.core.management import call_command
 from django.db import OperationalError
 from django.urls import reverse
 from django.utils.timezone import now
 
 from detexiv.papers.indexing import update_index
 from detexiv.papers.models import Paper, SourceRecord
+from detexiv.search import query as search_query
 from detexiv.web import views
 
 pytestmark = pytest.mark.django_db
@@ -44,6 +47,64 @@ def test_results_show_which_words_are_missing(client, index):
     assert "Contains every word" in get_words(q="google distance")
     assert get_words(q="google distance", sort="newest") == []
     assert get_words(q="google") == []
+
+
+def test_results_show_their_places_in_both_rankings(client, index):
+    def get_evidence(title, query, **parameters):
+        """Return the last line of a result, or None if there is no such line."""
+        text = get_text(client.get("/search", {"q": query, **parameters}))
+        [result] = re.findall(f"{title}</a>(.+?)</li>", text)
+        evidence = re.search('<p class="words">(.+?)</p>', result)
+        return evidence and evidence[1]
+
+    paper, query = "The Google Similarity Distance", "similarity of words"
+    assert get_evidence(paper, query) == "Contains every word"
+    assert get_evidence(paper, "google") is None
+
+    call_command("compute_vectors")
+
+    assert get_evidence(paper, query) == (
+        "Contains every word · 1st by meaning · 1st by words"
+    )
+    assert get_evidence(paper, "google") == "1st by meaning · 1st by words"
+    assert get_evidence(paper, query, sort="newest") is None
+    paper = "Fast evaluation of union-intersection expressions"
+    assert get_evidence(paper, query) == "Contains: words · Missing: similarity"
+
+
+def test_heading_says_if_there_could_be_more_papers(client, index, monkeypatch):
+    def get_heading(**parameters):
+        text = get_text(client.get("/search", parameters))
+        return re.search("<h1.*?> (.+?) </h1>", text)[1]
+
+    monkeypatch.setattr(views, "DEPTH", 37)
+    monkeypatch.setattr(search_query, "DEPTH", 37)
+
+    best = "The best 37 papers for <strong>we</strong>"
+    assert get_heading(q="we") == best
+    assert get_heading(q="we", sort="unknown") == best
+    assert get_heading(q="google") == "1 paper for <strong>google</strong>"
+    newest = "37 papers with every word of <strong>we</strong>"
+    assert get_heading(q="we", sort="newest") == newest
+
+
+def test_search_works_on_computers_that_cannot_use_the_model(
+    client, index, monkeypatch, caplog
+):
+    def fail(folder):
+        raise RuntimeError("unknown processor")
+
+    call_command("compute_vectors")
+    monkeypatch.setattr(views, "Model", fail)
+    monkeypatch.setattr(views, "get_model", cache(views.get_model.__wrapped__))
+
+    for _ in range(2):
+        text = get_text(client.get("/search", {"q": "google distance"}))
+
+    assert "The Google Similarity Distance" in text
+    assert "by meaning" not in text
+    assert caplog.text.count("Search by meaning does not work") == 1
+    assert "unknown processor" in caplog.text
 
 
 def get_labels(response):

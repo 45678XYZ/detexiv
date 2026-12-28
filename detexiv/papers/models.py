@@ -1,7 +1,10 @@
+import numpy as np
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
+
+from detexiv.search import meaning
 
 from .cleaning import clean_text, split_authors
 from .labels import find_links, find_venue
@@ -51,7 +54,7 @@ class Paper(models.Model):
         if not records:
             return None
         categories = {name for record in records for name in record.categories}
-        return {
+        document = {
             "title": self.title,
             "abstract": self.abstract,
             "authors": self.authors,
@@ -60,6 +63,38 @@ class Paper(models.Model):
             "published": any(record.venue for record in records),
             "code": any(record.links for record in records),
         }
+        # Until there is a vector, only words find the paper. After a change, the old
+        # vector stays until there is a new one, because most changes are small.
+        if hasattr(self, "vector") and self.vector.name == meaning.NAME:
+            document["vector"] = self.vector.numbers
+        return document
+
+
+class Vector(models.Model):
+    """The meaning of a paper as numbers, see detexiv/search/meaning.py.
+
+    They are stored because it can take hours to compute them for all papers.
+    """
+
+    paper = models.OneToOneField(Paper, models.CASCADE, primary_key=True)
+    name = models.CharField(
+        max_length=50, help_text="Only vectors with the same name can be compared."
+    )
+    content = models.BinaryField(help_text="The numbers, with 16 bits each.")
+    paper_changed_at = models.DateTimeField(
+        help_text="What changed_at was when the model read the paper."
+    )
+
+    def __str__(self):
+        return f"{self.name}, {self.paper}"
+
+    @property
+    def numbers(self):
+        return np.frombuffer(self.content, "<f2").tolist()
+
+    @numbers.setter
+    def numbers(self, numbers):
+        self.content = numbers.astype("<f2").tobytes()
 
 
 class SourceRecord(models.Model):

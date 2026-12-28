@@ -7,8 +7,11 @@ from itertools import batched
 from opensearchpy import NotFoundError, OpenSearch
 from opensearchpy.helpers import bulk
 
+from .meaning import SIZE
+
 DEFINITION = {
     "settings": {
+        "index.knn": True,  # allows searches for similar vectors
         # There is only one server, and rankings need word statistics over all papers.
         "number_of_shards": 1,
         "number_of_replicas": 0,
@@ -64,6 +67,17 @@ DEFINITION = {
             "submitted_at": {"type": "date"},
             "published": {"type": "boolean"},
             "code": {"type": "boolean"},
+            # The meaning of a paper, see meaning.py. The method "flat" compares a query
+            # with every paper. This takes about 10 ms for 150,000 papers, and unlike
+            # other methods, it always finds the most similar ones.
+            "vector": {
+                "type": "knn_vector",
+                "dimension": SIZE,
+                "data_type": "half_float",
+                "compression_level": "1x",
+                "space_type": "innerproduct",
+                "method": {"name": "flat"},
+            },
         },
     },
 }

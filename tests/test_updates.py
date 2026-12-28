@@ -10,6 +10,7 @@ from detexiv.papers import schedule
 from detexiv.papers.indexing import update_index
 from detexiv.papers.management.commands import run_updates
 from detexiv.papers.models import HarvestRun, SourceRecord
+from detexiv.papers.vectors import get_papers_without_vector
 
 
 class TimeIsUp(Exception):
@@ -112,6 +113,33 @@ def test_service_waits_longer_if_arxiv_asks_for_it(
         ("cs.IR", "complete", "26 08:00"),
         ("cs.CL", "complete", "26 08:00"),
     ]
+
+
+@pytest.mark.django_db(transaction=True)
+def test_service_computes_vectors_between_the_updates(
+    clock, fake_arxiv, last_answer, nothing_new, opensearch, monkeypatch
+):
+    commands = []
+
+    def call(name, **options):
+        commands.append(name)
+        if name == "compute_vectors":
+            options["limit"] = 15
+            clock.now += timedelta(hours=9)  # a slow computer
+        call_command(name, **options)
+
+    monkeypatch.setattr(run_updates, "call_command", call)
+    fake_arxiv(last_answer, last_answer, *[nothing_new] * 4)
+
+    clock.run_updates(hours=30)
+
+    # The updates come first, even if there are still papers without a vector.
+    assert commands == [
+        *["harvest", "compute_vectors", "compute_vectors"],
+        *["harvest", "compute_vectors"],
+        "harvest",
+    ]
+    assert not get_papers_without_vector().exists()
 
 
 @pytest.mark.django_db(transaction=True)

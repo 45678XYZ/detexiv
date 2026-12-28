@@ -19,7 +19,8 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 - **Self-hosting** with Docker Compose, without accounts or API keys
 - **Any arXiv category:** information retrieval (cs.IR) and natural language processing (cs.CL) are only the default
 - **Keyword search** over titles, abstracts, and authors, with quotes for exact phrases
-- **Evidence for every result:** a matching passage, the words of the query that the paper contains, and those that are missing
+- **Search by meaning**, so that questions in English also find papers that use other words. A small language model does this on your own computer, which needs no graphics card.
+- **Evidence for every result:** a matching passage, the words of the query that the paper contains, those that are missing, and how far up the paper is by words and by meaning
 - **Labels:** where a paper was accepted or published, in the words of its authors, and links to its code and data
 - **Filters** by category, year, and label, with results sorted by relevance or by newest
 - **Automatic updates** that make new papers searchable within a day of arXiv publishing their metadata
@@ -51,7 +52,7 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) 25 or newer, 
    docker compose up --detach --wait
    ```
 
-4. Open <http://localhost>. Detexiv is now collecting papers, about 15,000 per minute. Each category is searchable as soon as it is complete. This shows the progress:
+4. Open <http://localhost>. Detexiv is now collecting papers, about 15,000 per minute. Each category is searchable as soon as it is complete. After that, Detexiv prepares the search by meaning, starting with the newest papers. This can take hours, but you can already search in the meantime. To see the progress:
 
    ```sh
    docker compose logs --follow updates
@@ -84,6 +85,8 @@ To remove Detexiv with all its data, run `docker compose down --volumes`.
 ## Acknowledgements
 
 Paper metadata comes from arXiv, which offers it under CC0 1.0. Detexiv does not host papers and links to arXiv instead.
+
+Search by meaning uses the model [mdbr-leaf-ir](https://huggingface.co/MongoDB/mdbr-leaf-ir) by MongoDB Research, which is available under the Apache License 2.0.
 
 The questions and scores on the page about search quality are based on [LitSearch](https://github.com/princeton-nlp/LitSearch), which is available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/).
 
