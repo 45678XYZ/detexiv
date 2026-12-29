@@ -1,8 +1,11 @@
 """The model for search by meaning, and the vectors that it gives."""
 
+import time
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 from django.conf import settings
 
@@ -113,6 +116,29 @@ def test_threads_can_share_the_model(model):
         together = [vector.tolist() for vector in pool.map(model.read, texts)]
 
     assert together == [pytest.approx(vector, abs=1e-5) for vector in alone]
+
+
+def test_threads_take_turns(model, monkeypatch):
+    # Otherwise, they sometimes wait for each other forever.
+    running = []
+
+    class FakeRequest:
+        def __init__(self):
+            running.append(self)
+
+        def infer(self, inputs):
+            time.sleep(0.001)
+            alone = running == [self]
+            running.remove(self)
+            return {"sentence_embedding": np.full((1, 768), alone)}
+
+    network = SimpleNamespace(create_infer_request=FakeRequest)
+    monkeypatch.setattr(model, "network", network)
+
+    with ThreadPoolExecutor(8) as pool:
+        vectors = list(pool.map(model.read, ["text"] * 40))
+
+    assert all(vector.all() for vector in vectors)
 
 
 def test_model_does_not_use_all_processors_of_large_computers(model):

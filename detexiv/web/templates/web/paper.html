@@ -1,11 +1,18 @@
 {% extends "web/base.html" %}
+{% load humanize %}
 
 {% block title %}{{ paper.title }} · Detexiv{% endblock %}
 
 {% block content %}
   <article>
     <h1>{{ paper.title }}</h1>
-    <p class="authors">{{ paper.authors|join:", " }}</p>
+    <p class="authors">{{ paper.authors|slice:":50"|join:", " }}</p>
+    {% if paper.authors|length > 50 %}
+      <details class="authors">
+        <summary>{{ paper.authors|length|add:"-50"|intcomma }} more</summary>
+        {{ paper.authors|slice:"50:"|join:", " }}
+      </details>
+    {% endif %}
     {% include "web/labels.html" with venue=record.venue links=record.links %}
     <p class="links">
       <a href="https://arxiv.org/abs/{{ record.source_id }}">arXiv page</a>

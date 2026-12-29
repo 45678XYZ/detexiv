@@ -16,6 +16,24 @@ DEFINITION = {
         "number_of_shards": 1,
         "number_of_replicas": 0,
         "analysis": {
+            "char_filter": {
+                "no_apostrophes": {
+                    "type": "pattern_replace",
+                    "pattern": "[^\\p{L}\\p{N}\\s.-]+",
+                    "replacement": "",
+                },
+                "spaces_only": {
+                    "type": "pattern_replace",
+                    "pattern": "[\\s.-]+",
+                    "replacement": " ",
+                },
+                # If the first name is an initial too, the others make a difference.
+                "no_middle_initials": {
+                    "type": "pattern_replace",
+                    "pattern": "(?<=\\S\\S )(?:\\p{L} )+(?=\\S)",
+                    "replacement": "",
+                },
+            },
             "filter": {
                 "english_possessives": {
                     "type": "stemmer",
@@ -47,6 +65,19 @@ DEFINITION = {
                     ],
                 },
             },
+            "normalizer": {
+                # The same for "Jian-Yun Nie" and "Jian Yun Nie", for "Linyuan Lü" and
+                # "Linyuan Lu", for "Sean O'Brien" and "Sean OBrien", and for
+                # "Christopher D. Manning" with and without "D."
+                "whole_name": {
+                    "char_filter": [
+                        "no_apostrophes",
+                        "spaces_only",
+                        "no_middle_initials",
+                    ],
+                    "filter": ["lowercase", "asciifolding", "trim"],
+                },
+            },
         },
     },
     "mappings": {
@@ -54,7 +85,21 @@ DEFINITION = {
         "properties": {
             "title": {"type": "text", "analyzer": "english_text", "copy_to": "all"},
             "abstract": {"type": "text", "analyzer": "english_text", "copy_to": "all"},
-            "authors": {"type": "text", "analyzer": "names", "copy_to": "all"},
+            "authors": {
+                "type": "text",
+                "analyzer": "names",
+                "copy_to": "all",
+                # For queries that are the name of an author. The words of a name alone
+                # also match papers by two authors who share it, or titles.
+                "fields": {
+                    "whole": {
+                        "type": "keyword",
+                        "normalizer": "whole_name",
+                        # OpenSearch would refuse papers with extremely long names.
+                        "ignore_above": 256,
+                    },
+                },
+            },
             # For searches that need every word but do not rank, so it only stores which
             # papers contain a word.
             "all": {

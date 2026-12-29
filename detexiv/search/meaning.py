@@ -5,6 +5,7 @@ If a change in this module leads to other vectors for papers, they need another 
 
 import unicodedata
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 import openvino
@@ -28,6 +29,10 @@ LENGTH_STEP = 32
 # More threads are hardly faster, and they are much slower if the time on the processors
 # is limited, as with "docker run --cpus 2".
 MAX_THREADS = 4
+
+# If two threads ask OpenVINO for the first time at the same moment, they can wait for
+# each other forever. Taking turns costs nothing, because it reads one text at a time.
+turn = Lock()
 
 
 class Model:
@@ -77,8 +82,9 @@ class Model:
             "attention_mask": np.array([encoding.attention_mask]),
             "token_type_ids": np.array([encoding.type_ids]),
         }
-        outputs = self.network.create_infer_request().infer(inputs)
-        vector = outputs["sentence_embedding"][0, :SIZE]
+        with turn:
+            outputs = self.network.create_infer_request().infer(inputs)
+            vector = outputs["sentence_embedding"][0, :SIZE]
         return vector / np.linalg.norm(vector)
 
 
