@@ -70,8 +70,9 @@ def search(
     """Return the papers that match a query, the most relevant ones first.
 
     This merges two rankings: papers that contain words of the query, of which one is
-    enough, and papers with a similar meaning. Without a model, only words count. Words
-    in double quotes must appear in this order.
+    enough, and papers with a similar meaning. Without a model, only words count. So it
+    is for the whole name of an author, whose papers then come first. Words in double
+    quotes must appear in this order.
 
     If there are categories, papers must be in at least one of them. The years "since"
     and "until" are the first and the last one in which papers were submitted. With
@@ -95,8 +96,12 @@ def search(
         newest, total = rank(client, alias, every_word, filters, NEWEST_FIRST)
         ranking = [hit["_id"] for hit in newest]
     else:
-        by_words, have_vectors = rank_by_words(client, alias, single_words, filters)
-        vector = model.read_question(query) if model and have_vectors else None
+        conditions = [*single_words]
+        if is_name := is_author(client, alias, query):
+            conditions.append(give_points(1000, make_name_query(query)))
+        by_words, have_vectors = rank_by_words(client, alias, conditions, filters)
+        can_compare = model and have_vectors and not is_name
+        vector = model.read_question(query) if can_compare else None
         if vector is not None:
             by_meaning = rank_by_meaning(
                 client, alias, vector.tolist(), filters, MIN_SIMILARITY
@@ -196,6 +201,29 @@ def rank(client, alias, query, filters, order, **options):
     }
     hits = client.search(index=alias, body=body)["hits"]
     return hits["hits"], hits["total"]["value"]
+
+
+def is_author(client, alias, query):
+    """Return whether a query is the whole name of an author.
+
+    Some papers have a topic in their list of authors, such as "Saudi Arabia". So it
+    must be in the titles of fewer papers.
+    """
+    conditions = {
+        "authors": make_name_query(query),
+        "titles": {"match_phrase": {"title": query}},
+    }
+    body = {
+        "query": {"bool": {"should": [*conditions.values()]}},
+        "aggs": {name: {"filter": condition} for name, condition in conditions.items()},
+        "size": 0,
+    }
+    counts = client.search(index=alias, body=body)["aggregations"]
+    return counts["authors"]["doc_count"] > counts["titles"]["doc_count"]
+
+
+def make_name_query(name):
+    return {"term": {"authors.whole": name}}
 
 
 def give_points(points, condition, **options):

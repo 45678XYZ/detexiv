@@ -414,6 +414,73 @@ def test_meaning_only_counts_if_almost_all_papers_have_a_vector(
     assert (hits["old 0"].place_by_meaning is not None) == meaning_counts
 
 
+@pytest.mark.parametrize(
+    ("query", "name"),
+    [
+        ("marc najork", "Marc Najork"),
+        ("Marc A. Najork", "Marc Najork"),
+        ("Christopher Manning", "Christopher D. Manning"),
+        ("Jian Yun Nie", "Jian-Yun Nie"),
+        ("Linyuan Lu", "Linyuan Lü"),
+        ("Sean OBrien", "Sean O'Brien"),
+        ("Ting-Hao Kenneth Huang", 'Ting-Hao "Kenneth" Huang'),
+        ("ada kang jr", "Ada Kang Jr."),
+        ("An Yang", "An Yang"),
+    ],
+)
+def test_papers_by_an_author_come_first(find_hits, query, name):
+    first, *_, last = query.split()
+    others = ["Ann Lee", "Bo Chen", "Cy Young"]
+    find = find_hits(
+        {
+            "in title": (f"{first} {last}", 0.9, {"authors": others[:1]}),
+            "two people": ("One", 0.9, {"authors": [f"{first} Li", f"Bo {last}"]}),
+            "longer name": ("Two", 0.9, {"authors": [f"{first} {last} Li"]}),
+            "author": ("Three", 0.1, {"authors": [name]}),
+            "last author": ("Four", 0.1, {"authors": [*others, name]}),
+            "similar meaning": ("Five", 1, {}),
+        }
+    )
+
+    ids = [hit.id for hit in find(query).hits]
+
+    assert ids[:2] == ["author", "last author"]
+    assert "similar meaning" not in ids
+
+
+def test_initials_can_tell_authors_apart(find_hits):
+    find = find_hits(
+        {
+            "other author": ("J. Lee", 0.1, {"authors": ["C. K. Lee"]}),
+            "author": ("One", 0.1, {"authors": ["C.J. Lee"]}),
+        }
+    )
+
+    assert [hit.id for hit in find("C. J. Lee").hits] == ["author", "other author"]
+
+
+def test_topics_are_not_names_of_authors(find_hits):
+    find = find_hits(
+        {
+            "wrong author": ("One", 0.1, {"authors": ["Speech Processing"]}),
+            "title": ("The future of speech processing", 0.1, {}),
+            "similar meaning": ("Two", 1, {}),
+        }
+    )
+
+    ids = [hit.id for hit in find("speech processing").hits]
+
+    assert ids == ["title", "similar meaning", "wrong author"]
+
+
+def test_papers_can_have_extremely_long_author_names(opensearch):
+    papers = {"1": {"title": "Dense retrieval", "authors": ["x" * 40_000]}}
+
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    assert [hit.id for hit in search(opensearch, INDEX, "dense").hits] == ["1"]
+
+
 def test_indexes_of_earlier_versions_have_no_vectors(opensearch, monkeypatch):
     earlier = deepcopy(search_index.DEFINITION)
     del earlier["settings"]["index.knn"]
