@@ -23,6 +23,11 @@ MIN_SIMILARITY = 0.4
 # only about 1 in 280 reaches this limit.
 MIN_SIMILARITY_OF_PAPERS = 0.6
 
+# For hours after an installation, only some papers have a vector. Merged with the
+# ranking by meaning, these would push all others down, even those with the right title.
+# So the meaning only counts if this part of the papers with the right words has one.
+MIN_SHARE_OF_VECTORS = 0.95
+
 FIELDS = ["title^2", "abstract", "authors"]
 PHRASE = re.compile(r'["“”„]([^"“”„]+)["“”„]')
 NO_ABSTRACT = {"abstract": [""]}
@@ -87,11 +92,11 @@ def search(
     by_words, by_meaning = [], []
     if sort == "newest":
         every_word = {"match": {"all": {"query": query, "operator": "and"}}}
-        ranking, total = rank(client, alias, every_word, filters, NEWEST_FIRST)
+        newest, total = rank(client, alias, every_word, filters, NEWEST_FIRST)
+        ranking = [hit["_id"] for hit in newest]
     else:
-        some_words = {"bool": {"should": single_words}}
-        by_words, _ = rank(client, alias, some_words, filters, BEST_FIRST)
-        vector = model.read_question(query) if model else None
+        by_words, have_vectors = rank_by_words(client, alias, single_words, filters)
+        vector = model.read_question(query) if model and have_vectors else None
         if vector is not None:
             by_meaning = rank_by_meaning(
                 client, alias, vector.tolist(), filters, MIN_SIMILARITY
@@ -180,7 +185,7 @@ def match(text, type, **options):
 
 
 def rank(client, alias, query, filters, order, **options):
-    """Return the IDs of the first papers for a query, and how many papers match it."""
+    """Return the first hits for a query, and how many papers match it."""
     body = {
         "query": {"bool": {"must": query, "filter": filters}},
         "sort": order,
@@ -190,7 +195,28 @@ def rank(client, alias, query, filters, order, **options):
         **options,
     }
     hits = client.search(index=alias, body=body)["hits"]
-    return [hit["_id"] for hit in hits["hits"]], hits["total"]["value"]
+    return hits["hits"], hits["total"]["value"]
+
+
+def give_points(points, condition, **options):
+    return {"constant_score": {"filter": condition, "boost": points, **options}}
+
+
+def rank_by_words(client, alias, conditions, filters):
+    """Return the IDs of the best papers that meet at least one condition.
+
+    Also return whether enough of them have a vector, see MIN_SHARE_OF_VECTORS.
+    """
+    name = "has a vector"  # The names of words contain no spaces.
+    query = {
+        "bool": {
+            "must": {"bool": {"should": conditions}},
+            "should": give_points(0, {"exists": {"field": "vector"}}, _name=name),
+        }
+    }
+    hits, _ = rank(client, alias, query, filters, BEST_FIRST)
+    vectors = sum(name in hit.get("matched_queries", []) for hit in hits)
+    return [hit["_id"] for hit in hits], vectors >= MIN_SHARE_OF_VECTORS * len(hits)
 
 
 def rank_by_meaning(client, alias, vector, filters, min_similarity):
@@ -202,7 +228,7 @@ def rank_by_meaning(client, alias, vector, filters, min_similarity):
         "filter": {"bool": {"filter": filters}},
         "ignore_unmapped": True,  # Indexes of earlier versions have no vectors.
     }
-    ranking, _ = rank(
+    hits, _ = rank(
         client,
         alias,
         {"knn": {"vector": nearest}},
@@ -210,7 +236,7 @@ def rank_by_meaning(client, alias, vector, filters, min_similarity):
         BEST_FIRST,
         min_score=1 + min_similarity,  # In OpenSearch, scores are similarities plus 1.
     )
-    return ranking
+    return [hit["_id"] for hit in hits]
 
 
 def merge(*rankings):

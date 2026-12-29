@@ -396,16 +396,22 @@ def test_only_words_count_without_a_vector(find_hits, opensearch):
     assert get_places(search(opensearch, INDEX, "dense")) == {"1": (1, None)}
 
 
-def test_papers_without_a_vector_can_still_be_found(opensearch):
-    papers = {
-        "new": {"title": "Dense retrieval"},
-        "old": {"title": "Passages", "vector": make_vector(0.9).tolist()},
-    }
+@pytest.mark.parametrize(("new_papers", "meaning_counts"), [(1, True), (2, False)])
+def test_meaning_only_counts_if_almost_all_papers_have_a_vector(
+    opensearch, new_papers, meaning_counts
+):
+    vector = make_vector(0.9).tolist()
+    papers = {f"old {n}": {"title": "Dense text", "vector": vector} for n in range(19)}
+    papers |= {f"new {n}": {"title": "Dense"} for n in range(new_papers)}
+    papers["other words"] = {"title": "Passages", "vector": vector}
     rebuild_index(opensearch, INDEX, papers.items())
 
-    hits = search(opensearch, INDEX, "dense", FakeModel()).hits
+    results = search(opensearch, INDEX, "dense", FakeModel(), limit=30)
+    hits = {hit.id: hit for hit in results.hits}
 
-    assert [hit.id for hit in hits] == ["new", "old"]
+    assert hits["new 0"].place_by_words <= new_papers
+    assert ("other words" in hits) == meaning_counts
+    assert (hits["old 0"].place_by_meaning is not None) == meaning_counts
 
 
 def test_indexes_of_earlier_versions_have_no_vectors(opensearch, monkeypatch):
