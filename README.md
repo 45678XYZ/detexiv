@@ -5,6 +5,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/45678XYZ/detexiv/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/45678XYZ/detexiv?include_prereleases"></a>
   <a href="https://www.python.org/"><img alt="Made with Python" src="https://img.shields.io/badge/Made%20with-Python-purple"></a>
   <a href="LICENSE"><img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
 </p>
