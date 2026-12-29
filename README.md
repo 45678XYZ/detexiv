@@ -15,6 +15,13 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 > [!NOTE]
 > Detexiv is in early development. The current release is for testing, and later ones may need a new installation.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.png">
+    <img alt="The results for the question “verify scientific claims with evidence from papers”. Each paper has its venue, a link to its code or data, a matching passage, the words that it contains, those that are missing, and its place by meaning and by words." src="docs/images/search-light.png" width="800">
+  </picture>
+</p>
+
 ## Features
 
 - **Self-hosting** with Docker Compose, without accounts or API keys
