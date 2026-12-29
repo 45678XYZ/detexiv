@@ -448,6 +448,23 @@ def test_paper_page(client, papers):
     assert 'href="https://arxiv.org/pdf/cs/0412098"' in text
 
 
+def test_paper_page_does_not_start_with_hundreds_of_authors(client, papers):
+    def get_authors(number):
+        authors = [f"Author {n}" for n in range(1, number + 1)]
+        Paper.objects.filter(records__source_id="cs/0412098").update(authors=authors)
+        text = get_text(client.get("/arxiv/cs/0412098"))
+        return re.search(r'<p class="authors">(.*?)</p>(.*?)<p ', text).groups()
+
+    start, rest = get_authors(50)
+    assert start.endswith("Author 49, Author 50")
+    assert "<details" not in rest
+
+    start, rest = get_authors(1052)
+    assert start.endswith("Author 49, Author 50")
+    assert "<summary>1,002 more</summary> Author 51, Author 52, " in rest
+    assert rest.strip().endswith("Author 1051, Author 1052 </details>")
+
+
 def test_paper_page_lists_similar_papers(client, index):
     paper, similar = "/arxiv/2605.22511", "/arxiv/2604.15148"
     heading = "<h2>Similar papers</h2>"
