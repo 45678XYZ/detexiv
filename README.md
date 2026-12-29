@@ -18,7 +18,7 @@ Detexiv is an open-source search engine for research papers that everyone can ru
 
 - **Self-hosting** with Docker Compose, without accounts or API keys
 - **Any arXiv category:** information retrieval (cs.IR) and natural language processing (cs.CL) are only the default
-- **Keyword search** over titles, abstracts, and authors, with quotes for exact phrases
+- **Keyword search** over titles, abstracts, and authors, with quotes for exact phrases. If you enter the whole name of an author, their papers come first.
 - **Search by meaning**, so that questions in English also find papers that use other words. A small language model does this on your own computer, which needs no graphics card.
 - **Questions in Chinese:** Detexiv translates them into English, and shows the translation so that you can correct it. Without any setup, it knows many research terms. For whole sentences, you can add a translation model.
 - **Evidence for every result:** a matching passage, the words of the query that the paper contains, those that are missing, and how far up the paper is by words and by meaning
@@ -54,7 +54,7 @@ You need [Docker](https://docs.docker.com/get-started/get-docker/) 25 or newer, 
    docker compose up --detach --wait
    ```
 
-4. Open <http://localhost>. Detexiv is now collecting papers, about 15,000 per minute. Each category is searchable as soon as it is complete. After that, Detexiv prepares the search by meaning, starting with the newest papers. This can take hours, but you can already search in the meantime. To see the progress:
+4. Open <http://localhost>. Detexiv is now collecting papers, about 12,000 per minute. Each category is searchable as soon as it is complete. After that, Detexiv prepares the search by meaning, starting with the newest papers. This can take hours. Until then, it mostly searches by words. To see the progress:
 
    ```sh
    docker compose logs --follow updates
