@@ -38,6 +38,13 @@ PERCENT_AND_SIMILAR = re.compile(r"(?<!\\)[%&#]")
 # "Figure~1" uses the tilde as a space. After a space or a bracket it means "about".
 TILDE = re.compile(r"(?<![\w.,;:)}\]\\$'\"’”])~")
 
+# Many texts have such a space, but no other TeX. There, the tilde has other meanings
+# after a number or a single letter, as in "5~10" and "x~N(0,1)", and before "=" or "0",
+# as in "F1~=0.9" and "AUC~0.8".
+SPACE = re.compile(
+    rf"(?P<address>{ADDRESS.pattern})|(?:(?<=[^\W\d_]{{2}})|(?<=[.,;:)\]]))~(?![=0])"
+)
+
 # Dollar signs enclose formulas, but also stand for money. When a number follows, these
 # are Pandoc's rules, which tell "$5$ to $10$" from "$5 to $10".
 FORMULA_CHAR = r"(?:\\.|[^$\\])"
@@ -183,7 +190,7 @@ def clean_text(text):
     """
     text = convert_quotes(join_lines(text))
     if not re.search(r"[\\$]", text):
-        return text, True
+        return SPACE.sub(lambda match: match["address"] or " ", text), True
     original = text.translate(STAND_INS_BACK)
     try:
         cleaned = convert(text)
