@@ -1,11 +1,18 @@
 {% extends "web/base.html" %}
+{% load humanize %}
 
 {% block title %}{{ paper.title }} · Detexiv{% endblock %}
 
 {% block content %}
   <article>
     <h1>{{ paper.title }}</h1>
-    <p class="authors">{{ paper.authors|join:", " }}</p>
+    <p class="authors">{{ paper.authors|slice:":50"|join:", " }}</p>
+    {% if paper.authors|length > 50 %}
+      <details class="authors">
+        <summary>{{ paper.authors|length|add:"-50"|intcomma }} more</summary>
+        {{ paper.authors|slice:"50:"|join:", " }}
+      </details>
+    {% endif %}
     {% include "web/labels.html" with venue=record.venue links=record.links %}
     <p class="links">
       <a href="https://arxiv.org/abs/{{ record.source_id }}">arXiv page</a>
@@ -39,5 +46,21 @@
         </dd>
       {% endif %}
     </dl>
+    {% if similar_papers %}
+      <h2>Similar papers</h2>
+      <p class="details">These are the closest in meaning, judged by title and abstract.</p>
+      <ul>
+        {% for similar in similar_papers %}
+          <li>
+            <a href="{{ similar.get_absolute_url }}">{{ similar.title }}</a>
+            <p class="details">
+              {{ similar.authors|slice:":3"|join:", " }}{% if similar.authors|length > 3 %}
+                and {{ similar.authors|length|add:"-3" }} more{% endif %}
+              · {{ similar.first_version_at|date:"Y" }}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   </article>
 {% endblock %}

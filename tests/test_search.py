@@ -357,6 +357,30 @@ def test_filters_apply_before_the_ranking_by_meaning_ends(find_hits, monkeypatch
     assert [hit.id for hit in hits] == ["last"]
 
 
+def test_similar_papers(find_hits, opensearch):
+    def find(id, **options):
+        return search_query.find_similar(
+            opensearch, INDEX, id, categories=["cs.IR", "cs.CL"], **options
+        )
+
+    find_hits(
+        {
+            "this": ("Dense retrieval", 1, {"categories": ["cs.IR"]}),
+            "close": ("Passages", 0.61, {"categories": ["cs.CV", "cs.CL"]}),
+            "closer": ("Vectors", 0.9, {"categories": ["cs.IR"]}),
+            "not close": ("Dense retrieval", 0.59, {"categories": ["cs.IR"]}),
+            "of another site": ("Dense retrieval", 0.95, {"categories": ["cs.CV"]}),
+        }
+    )
+    update_index(
+        opensearch, INDEX, [("new", {"title": "Vectors", "categories": ["cs.IR"]})]
+    )
+
+    assert find("this") == ["closer", "close"]
+    assert find("this", limit=1) == ["closer"]
+    assert find("new") == []
+
+
 def test_only_words_count_without_a_vector(find_hits, opensearch):
     find = find_hits({"1": ("Dense retrieval", 0.9, {}), "2": ("Passages", 0.8, {})})
 
@@ -372,16 +396,89 @@ def test_only_words_count_without_a_vector(find_hits, opensearch):
     assert get_places(search(opensearch, INDEX, "dense")) == {"1": (1, None)}
 
 
-def test_papers_without_a_vector_can_still_be_found(opensearch):
-    papers = {
-        "new": {"title": "Dense retrieval"},
-        "old": {"title": "Passages", "vector": make_vector(0.9).tolist()},
-    }
+@pytest.mark.parametrize(("new_papers", "meaning_counts"), [(1, True), (2, False)])
+def test_meaning_only_counts_if_almost_all_papers_have_a_vector(
+    opensearch, new_papers, meaning_counts
+):
+    vector = make_vector(0.9).tolist()
+    papers = {f"old {n}": {"title": "Dense text", "vector": vector} for n in range(19)}
+    papers |= {f"new {n}": {"title": "Dense"} for n in range(new_papers)}
+    papers["other words"] = {"title": "Passages", "vector": vector}
     rebuild_index(opensearch, INDEX, papers.items())
 
-    hits = search(opensearch, INDEX, "dense", FakeModel()).hits
+    results = search(opensearch, INDEX, "dense", FakeModel(), limit=30)
+    hits = {hit.id: hit for hit in results.hits}
 
-    assert [hit.id for hit in hits] == ["new", "old"]
+    assert hits["new 0"].place_by_words <= new_papers
+    assert ("other words" in hits) == meaning_counts
+    assert (hits["old 0"].place_by_meaning is not None) == meaning_counts
+
+
+@pytest.mark.parametrize(
+    ("query", "name"),
+    [
+        ("marc najork", "Marc Najork"),
+        ("Marc A. Najork", "Marc Najork"),
+        ("Christopher Manning", "Christopher D. Manning"),
+        ("Jian Yun Nie", "Jian-Yun Nie"),
+        ("Linyuan Lu", "Linyuan Lü"),
+        ("Sean OBrien", "Sean O'Brien"),
+        ("Ting-Hao Kenneth Huang", 'Ting-Hao "Kenneth" Huang'),
+        ("ada kang jr", "Ada Kang Jr."),
+        ("An Yang", "An Yang"),
+    ],
+)
+def test_papers_by_an_author_come_first(find_hits, query, name):
+    first, *_, last = query.split()
+    others = ["Ann Lee", "Bo Chen", "Cy Young"]
+    find = find_hits(
+        {
+            "in title": (f"{first} {last}", 0.9, {"authors": others[:1]}),
+            "two people": ("One", 0.9, {"authors": [f"{first} Li", f"Bo {last}"]}),
+            "longer name": ("Two", 0.9, {"authors": [f"{first} {last} Li"]}),
+            "author": ("Three", 0.1, {"authors": [name]}),
+            "last author": ("Four", 0.1, {"authors": [*others, name]}),
+            "similar meaning": ("Five", 1, {}),
+        }
+    )
+
+    ids = [hit.id for hit in find(query).hits]
+
+    assert ids[:2] == ["author", "last author"]
+    assert "similar meaning" not in ids
+
+
+def test_initials_can_tell_authors_apart(find_hits):
+    find = find_hits(
+        {
+            "other author": ("J. Lee", 0.1, {"authors": ["C. K. Lee"]}),
+            "author": ("One", 0.1, {"authors": ["C.J. Lee"]}),
+        }
+    )
+
+    assert [hit.id for hit in find("C. J. Lee").hits] == ["author", "other author"]
+
+
+def test_topics_are_not_names_of_authors(find_hits):
+    find = find_hits(
+        {
+            "wrong author": ("One", 0.1, {"authors": ["Speech Processing"]}),
+            "title": ("The future of speech processing", 0.1, {}),
+            "similar meaning": ("Two", 1, {}),
+        }
+    )
+
+    ids = [hit.id for hit in find("speech processing").hits]
+
+    assert ids == ["title", "similar meaning", "wrong author"]
+
+
+def test_papers_can_have_extremely_long_author_names(opensearch):
+    papers = {"1": {"title": "Dense retrieval", "authors": ["x" * 40_000]}}
+
+    rebuild_index(opensearch, INDEX, papers.items())
+
+    assert [hit.id for hit in search(opensearch, INDEX, "dense").hits] == ["1"]
 
 
 def test_indexes_of_earlier_versions_have_no_vectors(opensearch, monkeypatch):

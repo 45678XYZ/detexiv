@@ -55,22 +55,65 @@
       broad one. The test uses the same code as this site, but not the same papers. How
       good the results are in other fields is unknown.
     </p>
+    <h2>Questions in Chinese</h2>
+    <p>
+      The site translates questions in Chinese into English. This test searches for
+      {{ titles|length }} papers of the same collection by the titles that their authors
+      wrote in Chinese.
+    </p>
+    <table>
+      <caption>Share of these papers that are among the first 5 results</caption>
+      <tbody>
+        <tr>
+          <th scope="row">
+            Translation with lists of research terms and common words
+            <span class="details">In every installation{% if not has_translator %}, used now{% endif %}</span>
+          </th>
+          <td>{{ title_scores.lists }}%</td>
+        </tr>
+        <tr>
+          <th scope="row">
+            Translation with the lists and the model Hy-MT3 by Tencent
+            <span class="details">Optional{% if has_translator %}, used now{% endif %}</span>
+          </th>
+          <td>{{ title_scores.model }}%</td>
+        </tr>
+      </tbody>
+      <tbody>
+        <tr>
+          <th scope="rowgroup" colspan="2" class="details">For comparison</th>
+        </tr>
+        <tr>
+          <th scope="row">No translation</th>
+          <td>{{ title_scores.untranslated }}%</td>
+        </tr>
+        <tr>
+          <th scope="row">The titles in English by the same authors</th>
+          <td>{{ title_scores.english }}%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      People rarely ask for a paper by its title, so the results for real questions can be
+      better or worse. Some papers of the collection also contain Chinese text, which this
+      test leaves out, because arXiv has titles and abstracts in English.
+    </p>
     <h2>Questions with missing papers</h2>
     <p>
       For these questions, right papers are not among the first results. Each question
       links to its results on this site.
     </p>
-    {% for kind in kinds %}
+    {% for group in groups %}
       <details>
-        <summary>{{ kind.wrong|length }} of {{ kind.total }} {{ kind.name }} questions</summary>
+        <summary>{{ group.wrong|length }} of {{ group.total }} {{ group.name }}</summary>
         <ul>
-          {% for question, missing in kind.wrong %}
+          {% for question, missing in group.wrong %}
             <li>
               <a href="{% url 'search' %}?q={{ question|urlencode }}" rel="nofollow">{{ question }}</a>
               {% for paper in missing %}
                 <p class="details">
                   Missing:
-                  <a href="https://api.semanticscholar.org/CorpusID:{{ paper.id }}">{{ paper.title|default:"a paper without a title" }}</a>,
+                  <a href="{% if paper.source %}{{ paper.source }}{% else %}https://api.semanticscholar.org/CorpusID:{{ paper.id }}{% endif %}">{{ paper.title|default:"a paper without a title" }}</a>,
                   {% if paper.position %}in position {{ paper.position }}{% else %}not in the first {{ depth }}{% endif %}
                 </p>
               {% endfor %}
@@ -84,6 +127,12 @@
       <a href="https://github.com/princeton-nlp/LitSearch">LitSearch</a>, which is available
       under the
       <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License</a>.
+      The titles in Chinese come from the
+      <a href="https://aclanthology.org">ACL Anthology</a> and are available under the
+      <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution License</a>.
+      You can use
+      <a href="https://github.com/45678XYZ/detexiv/blob/main/detexiv/evaluation/chinese_titles.json">this test</a>
+      for other search engines, too.
     </p>
   </article>
 {% endblock %}

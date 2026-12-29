@@ -1,7 +1,8 @@
 """The recorded results of the search on the benchmark, which the site shows.
 
 They consist of the scores of every ranking so far and, for the latest one, the
-positions of the right papers for each question.
+positions of the right papers for each question. Another test searches for papers by
+their titles in Chinese, with several ways to translate them.
 """
 
 import json
@@ -9,6 +10,7 @@ from pathlib import Path
 from statistics import fmean
 
 FOLDER = Path(__file__).parent
+CHINESE_TITLES = "chinese_titles.json"
 
 # According to its authors, at most 5 papers of the benchmark fit a specific question,
 # and at most 20 fit a broad one. They expect the right papers among as many results.
@@ -34,8 +36,8 @@ def calculate_score(questions: list[dict]) -> float:
     return round(100 * (1 - missing), 1)
 
 
-def have_changed(questions: list[dict]) -> bool:
-    """Return whether these results are others than the recorded ones.
+def have_changed(questions: list[dict], recorded: list[dict]) -> bool:
+    """Return whether results are others than the recorded ones.
 
     Processors do not round numbers in the same way, which can swap papers that are
     almost equally similar to a question. So up to 2% of the papers can be one or two
@@ -47,7 +49,7 @@ def have_changed(questions: list[dict]) -> bool:
             for question in each
             for paper in question["papers"]
         }
-        for each in (questions, load_questions())
+        for each in (questions, recorded)
     )
     moved = [key for key in old if new.get(key) != old[key]]
     return (
@@ -65,9 +67,40 @@ def load_questions() -> list[dict]:
     return json.loads((FOLDER / "questions.json").read_text("utf-8"))["questions"]
 
 
+def load_chinese_titles() -> list[dict]:
+    return json.loads((FOLDER / CHINESE_TITLES).read_text("utf-8"))["titles"]
+
+
+def as_questions(titles: list[dict], way: str) -> list[dict]:
+    """Return titles in Chinese like questions, with the results for one way.
+
+    The right answer to each of them is the paper with this title.
+    """
+    return [
+        {
+            "question": title["chinese"],
+            "kind": "specific",
+            "papers": [
+                {
+                    "id": title["id"],
+                    "title": title["english"],
+                    "source": title["source"],
+                    "position": title["positions"].get(way),
+                }
+            ],
+        }
+        for title in titles
+    ]
+
+
 def save(rankings: list[dict], questions: list[dict], notice: str) -> None:
     write("rankings.json", rankings)
     write("questions.json", {"notice": notice, "questions": questions})
+
+
+def save_chinese_titles(titles: list[dict]) -> None:
+    content = json.loads((FOLDER / CHINESE_TITLES).read_text("utf-8"))
+    write(CHINESE_TITLES, {**content, "titles": titles})
 
 
 def write(name, content):

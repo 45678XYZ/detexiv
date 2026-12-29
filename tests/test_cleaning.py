@@ -16,6 +16,8 @@ from detexiv.papers.cleaning import clean_text, split_authors
         "Run `pip install x` or `pip install y`, and don't stop",
         "We call `foo()`, and the users' own code",
         'the ``unfinished quote. They said "yes" and left',
+        "with 5~10 examples, where x~N(0,1), MCC~=0.7, and AUC~0.8",
+        "see https://a.org/~b/c~d and https://b.org/c/#:~:text=An%20Example",
     ],
 )
 def test_text_without_tex_stays_the_same(text):
@@ -28,6 +30,10 @@ def test_text_without_tex_stays_the_same(text):
         ("the ``focus of attention'' mechanism", "the “focus of attention” mechanism"),
         ('Focus on ``only" and ``Not"', "Focus on “only” and “Not”"),
         ("Nosofsky's `Context Model' (GCM)", "Nosofsky's ‘Context Model’ (GCM)"),
+        (
+            'translation~(NMT), e.g.~for SemEval~2012 and~"others"',
+            'translation (NMT), e.g. for SemEval 2012 and "others"',
+        ),
         ("say `we don't know', or", "say ‘we don't know’, or"),
         ("they ``call it `a cut' ''.", "they “call it ‘a cut’”."),
         ("```One' or two'' and ``not `three'''", "“‘One’ or two” and “not ‘three’”"),
@@ -137,8 +143,22 @@ def test_text_stays_the_same_if_content_gets_lost(monkeypatch, original, convert
             ["Andrei Mikheev", "Steven Finch"],
         ),
         ("Ann Lee (MIT) Bo Chen (CMU)", ["Ann Lee", "Bo Chen"]),
+        (
+            "Gyorgy Fazekas, Geraint A.~Wiggins",
+            ["Gyorgy Fazekas", "Geraint A. Wiggins"],
+        ),
         ("Shyong (Tony) K. Lam, David M Pennock", ["Shyong K. Lam", "David M Pennock"]),
         ("Aleph Alpha: Moritz Althaus", ["Aleph Alpha", "Moritz Althaus"]),
+        ("Ann Lee, Aleph Alpha: Bo Chen", ["Ann Lee", "Aleph Alpha", "Bo Chen"]),
+        (
+            "Network for Regional Language and Artificial Intelligence: Hans Boas and "
+            "Magnus Breder Birkenes",
+            [
+                "Network for Regional Language and Artificial Intelligence",
+                "Hans Boas",
+                "Magnus Breder Birkenes",
+            ],
+        ),
         (
             "Leandro von Werra, Alexandra Birch",
             ["Leandro von Werra", "Alexandra Birch"],

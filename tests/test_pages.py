@@ -448,6 +448,51 @@ def test_paper_page(client, papers):
     assert 'href="https://arxiv.org/pdf/cs/0412098"' in text
 
 
+def test_paper_page_does_not_start_with_hundreds_of_authors(client, papers):
+    def get_authors(number):
+        authors = [f"Author {n}" for n in range(1, number + 1)]
+        Paper.objects.filter(records__source_id="cs/0412098").update(authors=authors)
+        text = get_text(client.get("/arxiv/cs/0412098"))
+        return re.search(r'<p class="authors">(.*?)</p>(.*?)<p ', text).groups()
+
+    start, rest = get_authors(50)
+    assert start.endswith("Author 49, Author 50")
+    assert "<details" not in rest
+
+    start, rest = get_authors(1052)
+    assert start.endswith("Author 49, Author 50")
+    assert "<summary>1,002 more</summary> Author 51, Author 52, " in rest
+    assert rest.strip().endswith("Author 1051, Author 1052 </details>")
+
+
+def test_paper_page_lists_similar_papers(client, index):
+    paper, similar = "/arxiv/2605.22511", "/arxiv/2604.15148"
+    heading = "<h2>Similar papers</h2>"
+    assert heading not in client.get(paper).text
+
+    call_command("compute_vectors")
+
+    text = get_text(client.get(paper)).partition(heading)[2]
+    assert re.findall('<li> <a href="(.+?)">', text) == [similar]
+    title = "IG-Search: Step-Level Information Gain Rewards for Search-Augmented"
+    assert f"{title} Reasoning</a>" in text
+    assert "Zihan Liang, Yufei Ma, Ben Chen and 6 more · 2026" in text
+    assert paper in client.get(similar).text
+    assert heading not in client.get("/arxiv/cs/0412098").text
+
+    SourceRecord.objects.filter(source_id="2604.15148").update(deleted_at=now())
+    assert heading not in client.get(paper).text
+
+
+def test_paper_page_works_without_opensearch(client, papers, settings, caplog):
+    settings.OPENSEARCH_URL = "http://127.0.0.1:9"
+
+    response = client.get("/arxiv/cs/0412098")
+
+    assert response.status_code == 200
+    assert "Similar papers are missing: ConnectionError" in caplog.text
+
+
 def test_paper_page_links_to_code_and_to_the_published_version(client, papers):
     response = client.get("/arxiv/2612.28814")  # the abstract contains the link
 
