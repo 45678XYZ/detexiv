@@ -245,7 +245,10 @@ def split_authors(text):
     previous = None
     while text != previous:  # affiliations can contain further parentheses
         previous, text = text, re.sub(r"\(([^()]*)\)", remove_parentheses, text)
-    names = re.split(r"[,;:&]|\band\b", text)
+    # The name of a group at the start can contain "and", so it ends at the colon.
+    group = re.match(r"[^,;:]+:|", text)[0]
+    names = re.split(r"[,;:&]|\band\b", text.removeprefix(group))
+    names = [group.rstrip(":"), *names]
     return [name for name in map(join_lines, names) if name]
 
 

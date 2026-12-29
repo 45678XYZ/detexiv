@@ -149,6 +149,16 @@ def test_text_stays_the_same_if_content_gets_lost(monkeypatch, original, convert
         ),
         ("Shyong (Tony) K. Lam, David M Pennock", ["Shyong K. Lam", "David M Pennock"]),
         ("Aleph Alpha: Moritz Althaus", ["Aleph Alpha", "Moritz Althaus"]),
+        ("Ann Lee, Aleph Alpha: Bo Chen", ["Ann Lee", "Aleph Alpha", "Bo Chen"]),
+        (
+            "Network for Regional Language and Artificial Intelligence: Hans Boas and "
+            "Magnus Breder Birkenes",
+            [
+                "Network for Regional Language and Artificial Intelligence",
+                "Hans Boas",
+                "Magnus Breder Birkenes",
+            ],
+        ),
         (
             "Leandro von Werra, Alexandra Birch",
             ["Leandro von Werra", "Alexandra Birch"],
