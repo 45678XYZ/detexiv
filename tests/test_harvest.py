@@ -156,7 +156,7 @@ def test_command_continues_after_the_last_complete_run(
 
     (_, first), _, (_, last) = fake.requests
     assert "from" not in first
-    assert last["from"] == "2026-12-23"  # one day before the first run started
+    assert last["from"] == "2026-12-23"  # the last full day with papers
     first, last = HarvestRun.objects.order_by("started_at")
     assert (first.status, first.new, first.unchanged) == ("complete", 40, 40)
     assert first.source_date == date(2026, 12, 24)
@@ -177,25 +177,46 @@ def test_other_runs_do_not_change_where_the_next_one_starts():
             source=SourceRecord.Source.ARXIV,
             category=category,
             status=status,
-            source_date=date(2026, 12, day),
-            unchanged=1,
+            last_full_day=date(2026, 12, day),
         )
 
-    assert get_next_start("cs.IR") == date(2026, 12, 14)
+    assert get_next_start("cs.IR") == date(2026, 12, 15)
 
 
 @pytest.mark.django_db
-def test_days_are_repeated_until_arxiv_has_records(
+def test_updates_never_skip_days_without_papers(
     fake_arxiv, last_answer, nothing_new, opensearch
 ):
-    fake = fake_arxiv(last_answer, nothing_new, nothing_new, last_answer)
+    """Those days may be empty only because arXiv does not have the papers yet."""
+    status, headers, content = last_answer
+    four_days_later = content.replace(b"2026-12-24T16:28", b"2026-12-28T05:30")
+    fake = fake_arxiv(
+        last_answer,
+        (status, headers, four_days_later),  # still without papers after 2026-12-24
+        nothing_new,
+        last_answer,
+    )
 
     for _ in range(4):
         call_command("harvest", "--category=cs.IR")
 
-    # The empty answers are two days younger than the first one, and may be wrong.
     dates = [request.get("from") for _, request in fake.requests]
-    assert dates == [None, "2026-12-23", "2026-12-23", "2026-12-23"]
+    assert dates == [None, "2026-12-23", "2026-12-24", "2026-12-24"]
+
+
+@pytest.mark.django_db
+def test_updates_continue_after_runs_of_older_versions():
+    run = HarvestRun.objects.create(
+        source=SourceRecord.Source.ARXIV,
+        category="cs.IR",
+        status="complete",
+        source_date=date(2026, 12, 29),
+    )
+    assert get_next_start("cs.IR") == date(2026, 12, 28)
+
+    run.since = date(2026, 12, 27)
+    run.save()
+    assert get_next_start("cs.IR") == date(2026, 12, 27)
 
 
 @pytest.mark.django_db
