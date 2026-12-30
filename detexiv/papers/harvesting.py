@@ -56,11 +56,16 @@ def get_next_start(category):
     """Return the date from which the next run has to look for changes.
 
     This repeats one day, in case arXiv publishes some changes late. It costs nothing,
-    because saving a record again changes nothing.
+    because saving a record again changes nothing. After an answer without any records,
+    the date stays the same, because arXiv can say by mistake that nothing has changed.
     """
     runs = HarvestRun.objects.filter(source=ARXIV, category=category)
     last = runs.filter(status=HarvestRun.Status.COMPLETE).order_by("started_at").last()
-    return last.source_date - timedelta(days=1) if last else None
+    if last is None:
+        return None
+    if not any(getattr(last, name) for name in HarvestRun.COUNTS):
+        return last.since
+    return last.source_date - timedelta(days=1)
 
 
 @transaction.atomic
