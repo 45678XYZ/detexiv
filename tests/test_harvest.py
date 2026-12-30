@@ -205,6 +205,21 @@ def test_updates_never_skip_days_without_papers(
 
 
 @pytest.mark.django_db
+def test_pages_can_come_in_any_order(
+    fake_arxiv, first_answer, last_answer, nothing_new, opensearch
+):
+    status, headers, content = last_answer
+    older = content.replace(b"<datestamp>2026-", b"<datestamp>2025-")
+    fake = fake_arxiv(first_answer, (status, headers, older), nothing_new)
+
+    call_command("harvest", "--category=cs.IR")
+    call_command("harvest", "--category=cs.IR")
+
+    _, last = fake.requests[-1]
+    assert last["from"] == "2026-12-23"
+
+
+@pytest.mark.django_db
 def test_updates_continue_after_runs_of_older_versions():
     run = HarvestRun.objects.create(
         source=SourceRecord.Source.ARXIV,

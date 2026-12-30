@@ -30,14 +30,15 @@ def harvest(client, category, since=None, max_pages=None):
     run = HarvestRun.objects.create(
         source=ARXIV, category=category, since=since or get_next_start(category)
     )
+    days = set()
     try:
         for page in islice(client.get_pages(category, run.since), max_pages):
             counts = save_page(page)
             logger.info("%s: %s", category, describe(counts))
             run.source_date = run.source_date or page.sent_on
-            days = {record["modified_on"] for record in page.records}
-            days = [day for day in days if day < run.source_date]  # today is not over
-            run.last_full_day = max(days, default=run.last_full_day)
+            days.update(record["modified_on"] for record in page.records)
+            full_days = [day for day in days if day < run.source_date]  # without today
+            run.last_full_day = max(full_days, default=None)
             for name, count in counts.items():
                 setattr(run, name, getattr(run, name) + count)
             if page.unreadable:
