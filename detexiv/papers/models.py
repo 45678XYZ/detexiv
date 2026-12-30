@@ -177,6 +177,12 @@ class HarvestRun(models.Model):
         blank=True,
         help_text="The date at the source when this run started.",
     )
+    last_full_day = models.DateField(
+        null=True,
+        blank=True,
+        help_text="The last day with records before the source date. "
+        "The next run starts there.",
+    )
     error = models.TextField(blank=True)
 
     # How many records there were of each kind
