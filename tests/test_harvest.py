@@ -178,9 +178,24 @@ def test_other_runs_do_not_change_where_the_next_one_starts():
             category=category,
             status=status,
             source_date=date(2026, 12, day),
+            unchanged=1,
         )
 
     assert get_next_start("cs.IR") == date(2026, 12, 14)
+
+
+@pytest.mark.django_db
+def test_days_are_repeated_until_arxiv_has_records(
+    fake_arxiv, last_answer, nothing_new, opensearch
+):
+    fake = fake_arxiv(last_answer, nothing_new, nothing_new, last_answer)
+
+    for _ in range(4):
+        call_command("harvest", "--category=cs.IR")
+
+    # The empty answers are two days younger than the first one, and may be wrong.
+    dates = [request.get("from") for _, request in fake.requests]
+    assert dates == [None, "2026-12-23", "2026-12-23", "2026-12-23"]
 
 
 @pytest.mark.django_db
