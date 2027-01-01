@@ -30,11 +30,15 @@ def harvest(client, category, since=None, max_pages=None):
     run = HarvestRun.objects.create(
         source=ARXIV, category=category, since=since or get_next_start(category)
     )
+    days = set()
     try:
         for page in islice(client.get_pages(category, run.since), max_pages):
             counts = save_page(page)
             logger.info("%s: %s", category, describe(counts))
             run.source_date = run.source_date or page.sent_on
+            days.update(record["modified_on"] for record in page.records)
+            full_days = [day for day in days if day < run.source_date]  # without today
+            run.last_full_day = max(full_days, default=None)
             for name, count in counts.items():
                 setattr(run, name, getattr(run, name) + count)
             if page.unreadable:
@@ -55,12 +59,17 @@ def harvest(client, category, since=None, max_pages=None):
 def get_next_start(category):
     """Return the date from which the next run has to look for changes.
 
-    This repeats one day, in case arXiv publishes some changes late. It costs nothing,
-    because saving a record again changes nothing.
+    This is the last day, before the day of the last complete run, of which arXiv sent
+    any records. Reading it again costs almost nothing, and finds changes that arXiv
+    published late. The answer is then never empty, which matters because arXiv repeats
+    an empty answer until midnight UTC, even if new papers arrive in the meantime.
     """
     runs = HarvestRun.objects.filter(source=ARXIV, category=category)
     last = runs.filter(status=HarvestRun.Status.COMPLETE).order_by("started_at").last()
-    return last.source_date - timedelta(days=1) if last else None
+    if last is None:
+        return None
+    # The other dates are for runs without such a day, and for those of older versions.
+    return last.last_full_day or last.since or last.source_date - timedelta(days=1)
 
 
 @transaction.atomic
