@@ -5,15 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/45678XYZ/detexiv/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/45678XYZ/detexiv?include_prereleases"></a>
+  <a href="https://github.com/45678XYZ/detexiv/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/45678XYZ/detexiv"></a>
   <a href="https://www.python.org/"><img alt="Made with Python" src="https://img.shields.io/badge/Made%20with-Python-purple"></a>
   <a href="LICENSE"><img alt="License Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-green"></a>
 </p>
 
 Detexiv is an open-source search engine for research papers that everyone can run. Choose the categories of [arXiv](https://arxiv.org) that you care about. Detexiv collects their papers, keeps them up to date, and shows the evidence for every result.
-
-> [!NOTE]
-> Detexiv is in early development. The current release is for testing, and later ones may need a new installation.
 
 <p align="center">
   <picture>
